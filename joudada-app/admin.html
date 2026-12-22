@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Administration — Fiches.ma</title>
-  <meta name="description" content="Administration Fiches.ma : tableau de bord, utilisateurs, fiches et réglages.">
+  <meta name="description" content="Administration Fiches.ma : tableau de bord, utilisateurs, fiches, bibliothèque, messages et réglages.">
   <meta name="theme-color" content="#6A3D9A">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
       <span class="count-pill">Espace administrateur</span>
     </div>
     <hr class="doc-rule">
-    <p class="doc-lead">Tableau de bord, gestion des comptes et des fiches, contrôle de l'IA et des réglages du site.</p>
+    <p class="doc-lead">Tableau de bord, gestion des comptes et des fiches, bibliothèque officielle, messages et contrôle total du site.</p>
 
     <div id="admin-denied" class="card admin-denied hidden">
       <h2>Accès réservé</h2>
@@ -42,18 +42,51 @@
         <button class="admin-tab is-active" type="button" data-tab="overview" role="tab" aria-selected="true">Vue d'ensemble</button>
         <button class="admin-tab" type="button" data-tab="users" role="tab" aria-selected="false">Utilisateurs</button>
         <button class="admin-tab" type="button" data-tab="fiches" role="tab" aria-selected="false">Fiches</button>
+        <button class="admin-tab" type="button" data-tab="library" role="tab" aria-selected="false">Bibliothèque</button>
+        <button class="admin-tab" type="button" data-tab="messages" role="tab" aria-selected="false">Messages</button>
         <button class="admin-tab" type="button" data-tab="settings" role="tab" aria-selected="false">Réglages</button>
       </div>
 
-      <!-- Vue d'ensemble -->
+      <!-- ================= Vue d'ensemble ================= -->
       <section class="admin-panel" id="panel-overview" role="tabpanel">
+        <div class="admin-panel-head">
+          <div class="admin-actions">
+            <select class="select admin-inline-select" id="admin-period" aria-label="Période">
+              <option value="7">7 derniers jours</option>
+              <option value="30" selected>30 derniers jours</option>
+              <option value="all">Depuis le début</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="admin-export-users" type="button">CSV utilisateurs</button>
+            <button class="btn btn-secondary btn-sm" id="admin-export-fiches" type="button">CSV fiches</button>
+            <button class="btn btn-secondary btn-sm" id="admin-export-generations" type="button">CSV générations</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="admin-refresh" type="button">Actualiser</button>
+        </div>
+
         <div class="admin-chart-card">
-          <h3>Générations IA — 14 derniers jours</h3>
+          <h3>Générations IA &amp; coût estimé — <span id="admin-period-label">30 derniers jours</span></h3>
           <div class="admin-chart" id="admin-chart"></div>
         </div>
+
+        <div class="admin-chart-card">
+          <h3>Coût &amp; tokens par utilisateur</h3>
+          <div class="admin-table-wrap admin-table-noborder">
+            <table class="admin-table admin-table-mini" id="admin-peruser-table">
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Générations</th>
+                  <th>Tokens</th>
+                  <th>Coût estimé</th>
+                </tr>
+              </thead>
+              <tbody id="admin-peruser-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="admin-panel-head">
           <h2>Dernières générations</h2>
-          <button class="btn btn-secondary btn-sm" id="admin-refresh" type="button">Actualiser</button>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table admin-table-mini" id="admin-recent-table">
@@ -69,14 +102,68 @@
             <tbody id="admin-recent-body"></tbody>
           </table>
         </div>
+
+        <div class="admin-panel-head" style="margin-top:22px">
+          <h2>Journal d'activité admin</h2>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table admin-table-mini" id="admin-audit-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Cible</th>
+                <th>Détails</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-body"></tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- Utilisateurs -->
+      <!-- ================= Utilisateurs ================= -->
       <section class="admin-panel hidden" id="panel-users" role="tabpanel">
         <div class="admin-panel-head">
           <h2>Utilisateurs</h2>
-          <button class="btn btn-secondary btn-sm" id="admin-users-refresh" type="button">Actualiser</button>
+          <div class="admin-actions">
+            <button class="btn btn-primary btn-sm" id="admin-create-toggle" type="button">Créer un utilisateur</button>
+            <button class="btn btn-secondary btn-sm" id="admin-users-refresh" type="button">Actualiser</button>
+          </div>
         </div>
+
+        <form class="admin-settings-card hidden" id="admin-create-user-form" novalidate style="margin-bottom:16px;max-width:none">
+          <h3 style="margin:0 0 12px;font-size:1rem">Nouveau compte</h3>
+          <div class="admin-settings-grid">
+            <div class="field">
+              <label for="new-user-name">Nom complet</label>
+              <input class="input" id="new-user-name" type="text" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="new-user-email">E-mail</label>
+              <input class="input" id="new-user-email" type="email" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="new-user-password">Mot de passe</label>
+              <input class="input" id="new-user-password" type="text" maxlength="120" placeholder="6 caractères minimum" required>
+            </div>
+            <div class="field">
+              <label for="new-user-school">École (optionnel)</label>
+              <input class="input" id="new-user-school" type="text" maxlength="100">
+            </div>
+            <div class="field">
+              <label for="new-user-role">Rôle</label>
+              <select class="select" id="new-user-role">
+                <option value="teacher">Professeur</option>
+                <option value="admin">Administrateur</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions" style="margin-top:14px">
+            <button class="btn btn-primary" type="submit">Créer le compte</button>
+            <button class="btn btn-ghost" id="admin-create-cancel" type="button">Annuler</button>
+          </div>
+        </form>
+
         <div class="admin-toolbar">
           <input class="input" id="admin-user-search" type="search" placeholder="Rechercher nom, e-mail, école...">
         </div>
@@ -98,7 +185,7 @@
         </div>
       </section>
 
-      <!-- Fiches -->
+      <!-- ================= Fiches ================= -->
       <section class="admin-panel hidden" id="panel-fiches" role="tabpanel">
         <div class="admin-panel-head">
           <h2>Fiches</h2>
@@ -130,24 +217,138 @@
         </div>
       </section>
 
-      <!-- Réglages -->
+      <!-- ================= Bibliothèque officielle ================= -->
+      <section class="admin-panel hidden" id="panel-library" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Bibliothèque officielle</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-library-refresh" type="button">Actualiser</button>
+        </div>
+        <p class="hint" style="margin:0 0 12px">Pour ajouter une fiche à la bibliothèque publique : onglet <strong>Fiches</strong> → bouton <strong>Biblio +</strong>. Les fiches « À la une » apparaissent en premier sur la page Bibliothèque.</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-library-table">
+            <thead>
+              <tr>
+                <th>Fiche</th>
+                <th>Auteur</th>
+                <th>Niveau / Matière</th>
+                <th>À la une</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-library-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= Messages / notifications ================= -->
+      <section class="admin-panel hidden" id="panel-messages" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Envoyer un message à un utilisateur</h2>
+        </div>
+        <form class="admin-settings-card" id="admin-notification-form" novalidate style="margin-bottom:18px">
+          <div class="admin-settings-grid">
+            <div class="field">
+              <label for="notif-target">Destinataire</label>
+              <select class="select" id="notif-target">
+                <option value="">Tous les utilisateurs</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="notif-title">Titre</label>
+              <input class="input" id="notif-title" type="text" maxlength="120" required placeholder="Ex : Bienvenue sur Fiches.ma">
+            </div>
+            <div class="field field-full">
+              <label for="notif-body">Message</label>
+              <textarea class="textarea" id="notif-body" maxlength="800" required placeholder="Écris ton message ici..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="admin-notify-send" type="submit">Envoyer le message</button>
+          </div>
+        </form>
+
+        <div class="admin-panel-head">
+          <h2>Messages envoyés</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-notifications-refresh" type="button">Actualiser</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-notifications-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Destinataire</th>
+                <th>Titre</th>
+                <th>Message</th>
+                <th>Lu</th>
+              </tr>
+            </thead>
+            <tbody id="admin-notifications-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= Réglages ================= -->
       <section class="admin-panel hidden" id="panel-settings" role="tabpanel">
         <div class="admin-panel-head">
           <h2>Réglages du site</h2>
         </div>
         <form class="admin-settings-card" id="admin-settings-form" novalidate>
+          <h3 class="admin-settings-section">IA &amp; limites</h3>
           <div class="admin-settings-grid">
             <div class="field field-full">
               <label class="admin-toggle">
                 <input type="checkbox" id="set-ai-enabled">
                 <span>Activer la génération IA (DeepSeek)</span>
               </label>
-              <span class="hint">Si désactivée, le modèle local de secours prend le relais.</span>
+              <span class="hint">Si désactivée, la génération est bloquée (ou modèle local si autorisé ci-dessous).</span>
             </div>
             <div class="field">
-              <label for="set-limit">Limite de générations par heure et par visiteur</label>
+              <label for="set-ai-model">Modèle DeepSeek</label>
+              <select class="select" id="set-ai-model">
+                <option value="deepseek-chat">deepseek-chat (rapide, recommandé)</option>
+                <option value="deepseek-flash">deepseek-flash (raisonnement)</option>
+              </select>
+            </div>
+            <div class="field field-full">
+              <label class="admin-toggle">
+                <input type="checkbox" id="set-local-fallback">
+                <span>Autoriser le modèle local de secours si l'IA est indisponible</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="set-limit">Limite par visiteur (IP) / heure</label>
               <input class="input" id="set-limit" type="number" min="1" max="1000" step="1" required>
             </div>
+            <div class="field">
+              <label for="set-user-limit">Limite par utilisateur connecté / heure</label>
+              <input class="input" id="set-user-limit" type="number" min="1" max="1000" step="1" required>
+            </div>
+          </div>
+
+          <h3 class="admin-settings-section">Accès &amp; maintenance</h3>
+          <div class="admin-settings-grid">
+            <div class="field field-full">
+              <label class="admin-toggle">
+                <input type="checkbox" id="set-signups-enabled">
+                <span>Autoriser les nouvelles inscriptions</span>
+              </label>
+            </div>
+            <div class="field field-full">
+              <label class="admin-toggle">
+                <input type="checkbox" id="set-maintenance-mode">
+                <span>Activer le mode maintenance (site fermé aux visiteurs et professeurs)</span>
+              </label>
+              <span class="hint">Toi (admin) tu gardes l'accès. Les visiteurs voient un écran de maintenance avec ton message.</span>
+            </div>
+            <div class="field field-full">
+              <label for="set-maintenance-message">Message de maintenance</label>
+              <textarea class="textarea" id="set-maintenance-message" maxlength="300" placeholder="Le site est momentanément en maintenance..."></textarea>
+            </div>
+          </div>
+
+          <h3 class="admin-settings-section">Contenu &amp; apparence</h3>
+          <div class="admin-settings-grid">
             <div class="field">
               <label for="set-design">Design par défaut des nouvelles fiches</label>
               <select class="select" id="set-design">
@@ -158,21 +359,44 @@
               </select>
             </div>
             <div class="field">
-              <label for="set-color">Couleur par défaut</label>
+              <label for="set-color">Couleur par défaut des fiches</label>
               <div class="admin-color-row">
                 <input type="color" id="set-color" value="#6A3D9A">
                 <code id="set-color-code">#6A3D9A</code>
               </div>
+            </div>
+            <div class="field">
+              <label for="set-site-name">Nom du site</label>
+              <input class="input" id="set-site-name" type="text" maxlength="40" placeholder="Fiches.ma">
+            </div>
+            <div class="field">
+              <label for="set-site-color">Couleur principale du site</label>
+              <div class="admin-color-row">
+                <input type="color" id="set-site-color" value="#6A3D9A">
+                <code id="set-site-color-code">#6A3D9A</code>
+              </div>
+            </div>
+            <div class="field field-full">
+              <label for="set-site-tagline">Slogan (pied de page)</label>
+              <input class="input" id="set-site-tagline" type="text" maxlength="160">
             </div>
             <div class="field field-full">
               <label for="set-announcement">Annonce affichée en haut de toutes les pages (vide = aucune)</label>
               <textarea class="textarea" id="set-announcement" maxlength="300" placeholder="Ex : Nouvelle version disponible — bon courage pour la rentrée !"></textarea>
             </div>
           </div>
+
           <div class="form-actions">
             <button class="btn btn-primary" id="admin-settings-save" type="submit">Enregistrer les réglages</button>
           </div>
         </form>
+
+        <div class="admin-settings-card" style="margin-top:16px;max-width:none">
+          <h3 class="admin-settings-section" style="margin-top:0">Domaine personnalisé</h3>
+          <p class="hint" style="margin:0 0 8px">Adresse actuelle du site :</p>
+          <p><code id="admin-site-url">https://youssefdevelopper10.github.io/add_new_students/</code></p>
+          <p class="hint" style="margin:0">Pour utiliser un domaine personnalisé (ex. <code>fiches.ma</code>), il faut posséder le domaine, puis le brancher dans GitHub Pages (Settings → Pages → Custom domain) et ajouter un enregistrement CNAME/DNS chez ton registrar.</p>
+        </div>
       </section>
     </div>
   </main>
@@ -184,11 +408,88 @@
     <div class="modal-bar no-print">
       <span class="modal-bar-title">Aperçu de la fiche</span>
       <span class="spacer"></span>
-      <button class="btn btn-ghost btn-sm modal-close" id="admin-preview-close" type="button" aria-label="Fermer">
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="admin-preview-word" type="button">Télécharger Word</button>
+        <button class="btn btn-primary btn-sm" id="admin-preview-pdf" type="button">Télécharger PDF</button>
+        <button class="btn btn-ghost btn-sm modal-close" id="admin-preview-close" type="button" aria-label="Fermer">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="admin-preview-body"></div>
+  </div>
+
+  <!-- Modale : modifier une fiche -->
+  <div class="joudada-modal admin-form-modal" id="admin-edit" hidden role="dialog" aria-modal="true" aria-label="Modifier la fiche">
+    <div class="modal-bar">
+      <span class="modal-bar-title">Modifier la fiche</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm modal-close" id="admin-edit-close" type="button" aria-label="Fermer">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="modal-body" id="admin-preview-body"></div>
+    <div class="modal-body">
+      <form class="admin-settings-card" id="admin-edit-form" novalidate>
+        <input type="hidden" id="edit-id">
+        <div class="admin-settings-grid">
+          <div class="field field-full">
+            <label for="edit-title">Titre de la fiche</label>
+            <input class="input" id="edit-title" type="text" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="edit-unit">Unité</label>
+            <input class="input" id="edit-unit" type="text" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="edit-design">Design</label>
+            <select class="select" id="edit-design">
+              <option value="classic">Classique</option>
+              <option value="modern">Moderne</option>
+              <option value="minimal">Minimal</option>
+              <option value="royal">Prestigieux</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-color">Couleur</label>
+            <div class="admin-color-row">
+              <input type="color" id="edit-color" value="#6A3D9A">
+              <code id="edit-color-code">#6A3D9A</code>
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-visibility">Visibilité</label>
+            <select class="select" id="edit-visibility">
+              <option value="public">Publique</option>
+              <option value="private">Privée</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="edit-lecon">Leçon (résumé)</label>
+            <textarea class="textarea" id="edit-lecon" maxlength="800"></textarea>
+          </div>
+          <div class="field field-full">
+            <label for="edit-notes">Notes</label>
+            <textarea class="textarea" id="edit-notes" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+          <button class="btn btn-ghost" id="admin-edit-cancel" type="button">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : détail utilisateur -->
+  <div class="joudada-modal admin-form-modal" id="admin-detail" hidden role="dialog" aria-modal="true" aria-label="Détail utilisateur">
+    <div class="modal-bar">
+      <span class="modal-bar-title">Détail utilisateur</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm modal-close" id="admin-detail-close" type="button" aria-label="Fermer">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="admin-detail-body"></div>
   </div>
 
   <script src="assets/js/config.js"></script>
@@ -198,6 +499,8 @@
   <script src="locales/es.js"></script>
   <script src="assets/js/core.js"></script>
   <script src="assets/js/affiche.js"></script>
+  <script src="assets/js/export-word.js"></script>
+  <script src="assets/js/export-pdf.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>
 </html>

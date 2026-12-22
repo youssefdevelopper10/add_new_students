@@ -297,6 +297,10 @@
   /* ---------- Formulaire rapide de l'accueil ---------- */
   async function onQuickSubmit(event) {
     event.preventDefault();
+    if (!NS.session.get()) {
+      NS.showAuthRequiredModal();
+      return;
+    }
 
     const title = (el("q-title").value || "").trim();
     const duration = Number(el("q-duration").value) || 45;
@@ -330,6 +334,10 @@
       }
     } catch (err) {
       console.error(err);
+      if (err && err.code === "login_required") {
+        NS.showAuthRequiredModal();
+        return;
+      }
       NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
       setLoading(button, false);
     }
@@ -338,6 +346,10 @@
   /* ---------- Page générateur complète ---------- */
   async function onFullSubmit(event) {
     event.preventDefault();
+    if (!NS.session.get()) {
+      NS.showAuthRequiredModal();
+      return;
+    }
 
     const title = (el("gen-title").value || "").trim();
     const duration = Number(el("gen-duration").value) || 45;
@@ -369,6 +381,10 @@
       window.location.href = "joudada.html?id=" + encodeURIComponent(saved.id) + "&created=1";
     } catch (err) {
       console.error(err);
+      if (err && err.code === "login_required") {
+        NS.showAuthRequiredModal();
+        return;
+      }
       NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
       setLoading(button, false);
     }

@@ -37,11 +37,25 @@
     return CFG.offlineDemo === true || (typeof window !== "undefined" && window.location.protocol === "file:");
   }
 
+  function fallbackAllowed() {
+    return !(NS.siteSettings && NS.siteSettings.allow_local_fallback === false);
+  }
+
   NS.api = {
     endpoint: endpoint,
 
     async generate(payload) {
+      /* Génération réservée aux comptes connectés (protège les tokens IA). */
+      if (!NS.session.get()) {
+        const gateError = new Error(NS.i18n.t("authRequired.message"));
+        gateError.code = "login_required";
+        throw gateError;
+      }
+
       if (isOffline()) {
+        if (!fallbackAllowed()) {
+          throw new Error("Le service de génération est indisponible hors ligne.");
+        }
         await delay(250);
         return localResult(payload);
       }
@@ -72,7 +86,12 @@
             error.status = response.status;
             throw error;
           }
-          /* 5xx : le serveur est en difficulté -> repli local. */
+          /* 5xx : le serveur est en difficulté -> repli local (si autorisé par l'admin). */
+          if (!fallbackAllowed()) {
+            const unavailable = new Error("Le service de génération est momentanément indisponible. Réessayez.");
+            unavailable.status = response.status;
+            throw unavailable;
+          }
           console.warn("[joudada] API indisponible (" + response.status + "), repli local.");
           return localResult(payload);
         }
@@ -88,6 +107,10 @@
         };
       } catch (err) {
         if (err && err.status >= 400 && err.status < 500) throw err;
+        if (err && err.code === "login_required") throw err;
+        if (!fallbackAllowed()) {
+          throw new Error("Le service de génération est momentanément indisponible. Réessayez.");
+        }
         console.warn("[joudada] Erreur réseau, repli local :", err);
         return localResult(payload);
       } finally {

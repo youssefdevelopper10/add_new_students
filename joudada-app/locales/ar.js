@@ -117,6 +117,7 @@ window.JOUDADA_LOCALES.ar = {
   "common.close": "إغلاق",
 
   "library.title": "مكتبة الجذاذات",
+  "library.featured": "مميزة",
   "library.subtitle": "جذاذات جاهزة لكل المستويات والمواد: اختر واحدة وافتحها بنقرة واحدة.",
   "library.empty": "لا توجد جذاذات مطابقة للبحث.",
   "library.view": "عرض الجذاذة",
@@ -198,6 +199,12 @@ window.JOUDADA_LOCALES.ar = {
   "phases.construction": "البناء",
   "phases.exercisation": "التمرن",
   "phases.evaluation": "التقويم",
+
+  "authRequired.title": "حساب مطلوب",
+  "authRequired.message": "ليس لديك صلاحية للإنشاء بدون حساب. سجّل الدخول أو أنشئ حسابا لتوليد الجذاذات.",
+  "authRequired.login": "تسجيل الدخول",
+  "authRequired.signup": "إنشاء حساب",
+  "authRequired.cancel": "لاحقا",
 
   "auth.loginTitle": "تسجيل الدخول",
   "auth.signupTitle": "إنشاء حساب",

@@ -117,6 +117,7 @@ window.JOUDADA_LOCALES.fr = {
   "common.close": "Fermer",
 
   "library.title": "Bibliothèque de fiches",
+  "library.featured": "À la une",
   "library.subtitle": "Des fiches prêtes pour tous les niveaux et toutes les matières : choisissez-en une et ouvrez-la en un clic.",
   "library.empty": "Aucune fiche ne correspond à la recherche.",
   "library.view": "Voir la fiche",
@@ -198,6 +199,12 @@ window.JOUDADA_LOCALES.fr = {
   "phases.construction": "Construction",
   "phases.exercisation": "Exercisation",
   "phases.evaluation": "Évaluation",
+
+  "authRequired.title": "Compte requis",
+  "authRequired.message": "Vous n'avez pas accès à la génération sans compte. Connectez-vous ou créez un compte pour générer vos fiches.",
+  "authRequired.login": "Se connecter",
+  "authRequired.signup": "Créer un compte",
+  "authRequired.cancel": "Plus tard",
 
   "auth.loginTitle": "Connexion",
   "auth.signupTitle": "Créer un compte",

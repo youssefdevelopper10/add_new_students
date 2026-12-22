@@ -201,10 +201,19 @@ async function adminGetUser(uid: string): Promise<any | null> {
 // ---------- Réglages du site ----------
 const SETTING_DEFAULTS: Record<string, any> = {
   ai_enabled: true,
+  ai_model: "deepseek-chat",
+  allow_local_fallback: true,
   generate_limit_per_hour: 30,
+  user_limit_per_hour: 20,
   default_design: "classic",
   default_color: "#6A3D9A",
   announcement: "",
+  signups_enabled: true,
+  maintenance_mode: false,
+  maintenance_message: "Le site est momentanément en maintenance. Revenez dans quelques minutes.",
+  site_name: "Fiches.ma",
+  site_color: "#6A3D9A",
+  site_tagline: "Des fiches pédagogiques pour le primaire, le collège et le lycée.",
 };
 
 async function getSettings(): Promise<Record<string, any>> {
@@ -219,13 +228,48 @@ async function getSettings(): Promise<Record<string, any>> {
 }
 
 function publicSettings(s: Record<string, any>) {
+  const colorOk = (v: any) => COLOR_RE.test(String(v || ""));
   return {
     ai_enabled: s.ai_enabled !== false,
+    ai_model: s.ai_model === "deepseek-flash" ? "deepseek-flash" : "deepseek-chat",
+    allow_local_fallback: s.allow_local_fallback !== false,
     generate_limit_per_hour: Math.max(1, Number(s.generate_limit_per_hour) || 30),
+    user_limit_per_hour: Math.max(1, Number(s.user_limit_per_hour) || 20),
     default_design: DESIGNS.includes(s.default_design) ? s.default_design : "classic",
-    default_color: COLOR_RE.test(String(s.default_color || "")) ? String(s.default_color).toUpperCase() : "#6A3D9A",
+    default_color: colorOk(s.default_color) ? String(s.default_color).toUpperCase() : "#6A3D9A",
     announcement: String(s.announcement || "").slice(0, 300),
+    signups_enabled: s.signups_enabled !== false,
+    maintenance_mode: s.maintenance_mode === true,
+    maintenance_message: String(s.maintenance_message || SETTING_DEFAULTS.maintenance_message).slice(0, 300),
+    site_name: String(s.site_name || "Fiches.ma").slice(0, 40),
+    site_color: colorOk(s.site_color) ? String(s.site_color).toUpperCase() : "#6A3D9A",
+    site_tagline: String(s.site_tagline || SETTING_DEFAULTS.site_tagline).slice(0, 160),
   };
+}
+
+async function logAudit(
+  adminUid: string,
+  adminEmail: string,
+  action: string,
+  target = "",
+  details: Record<string, any> = {},
+): Promise<void> {
+  try {
+    await sbFetch(
+      "POST",
+      "/rest/v1/audit_log",
+      {
+        admin_id: adminUid || null,
+        admin_email: adminEmail || "",
+        action,
+        target,
+        details,
+      },
+      { Prefer: "return=minimal" },
+    );
+  } catch {
+    // le journal d'audit ne bloque jamais une action
+  }
 }
 
 async function saveSetting(key: string, value: any): Promise<boolean> {
@@ -274,6 +318,11 @@ async function handleSignup(req: Request): Promise<Response> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
   if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
 
+  const settings = await getSettings();
+  if (settings.signups_enabled === false) {
+    return json({ error: "Les inscriptions sont fermées pour le moment.", code: "signups_closed" }, 403);
+  }
+
   const { status, payload } = await sbFetch("POST", "/auth/v1/admin/users", {
     email,
     password,
@@ -310,7 +359,15 @@ async function handleLogin(req: Request): Promise<Response> {
     const user = publicUser(payload.user);
     const profile = await getProfile(user.id);
     if (profile && profile.suspended === true) {
-      return json({ error: "Compte suspendu. Contactez l'administrateur.", code: "account_suspended" }, 403);
+      return json(
+        {
+          error: profile.blocked_message || "Votre compte a été bloqué par l'administrateur.",
+          code: "account_suspended",
+          blocked: true,
+          message: profile.blocked_message || "",
+        },
+        403,
+      );
     }
     const token = await signSession(user.id);
     return json({ user: publicUser(payload.user, profile), token }, 200, { "Set-Cookie": sessionCookie(token) });
@@ -322,11 +379,22 @@ async function handleLogin(req: Request): Promise<Response> {
 }
 
 async function handleMe(req: Request): Promise<Response> {
-  const uid = await currentUid(req);
+  const uid = await verifyUid(req);
   if (!uid) return json({ user: null });
   const user = await adminGetUser(uid);
   if (!user) return json({ user: null }, 200, { "Set-Cookie": clearCookie() });
   const profile = await getProfile(uid);
+  if (profile && profile.suspended === true) {
+    return json(
+      {
+        blocked: true,
+        code: "account_suspended",
+        message: profile.blocked_message || "",
+        user: null,
+      },
+      403,
+    );
+  }
   return json({ user: publicUser(user, profile) });
 }
 
@@ -773,15 +841,64 @@ function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   return false;
 }
 
+const userRateHits = new Map<string, number[]>();
+
+function rateLimitedUser(uid: string, limit: number): boolean {
+  const now = Date.now();
+  const cutoff = now - 3600_000;
+  const list = (userRateHits.get(uid) || []).filter((t) => t > cutoff);
+  if (list.length >= limit) {
+    userRateHits.set(uid, list);
+    return true;
+  }
+  list.push(now);
+  userRateHits.set(uid, list);
+  return false;
+}
+
 async function handleGenerate(req: Request): Promise<Response> {
   const ip =
     req.headers.get("cf-connecting-ip") ||
     (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
     "unknown";
   const settings = await getSettings();
+
+  // Génération strictement réservée aux comptes connectés (protège les tokens DeepSeek).
+  const userId = await currentUid(req);
+  if (!userId) {
+    return json(
+      {
+        error: "Vous n'avez pas accès à la génération sans compte. Connectez-vous ou créez un compte.",
+        code: "login_required",
+      },
+      401,
+    );
+  }
+  const userProfile = await getProfile(userId);
+  const isAdmin = !!userProfile && userProfile.role === "admin";
+  if (settings.maintenance_mode === true && !isAdmin) {
+    return json(
+      {
+        error: String(settings.maintenance_message || "Le site est momentanément en maintenance."),
+        code: "maintenance",
+      },
+      503,
+    );
+  }
+
   const limit = Math.max(1, Number(settings.generate_limit_per_hour) || RATE_LIMIT);
   if (rateLimited(ip, limit)) {
     return json({ error: "Limite de générations atteinte pour le moment. Réessayez plus tard.", code: "rate_limit" }, 429);
+  }
+  const userLimit = Math.max(1, Number(settings.user_limit_per_hour) || 20);
+  if (rateLimitedUser(userId, userLimit)) {
+    return json(
+      {
+        error: "Limite de générations atteinte pour votre compte. Réessayez plus tard.",
+        code: "user_rate_limit",
+      },
+      429,
+    );
   }
   if (settings.ai_enabled === false) {
     return json({ error: "La génération IA est désactivée par l'administrateur.", code: "ai_disabled" }, 503);
@@ -797,18 +914,14 @@ async function handleGenerate(req: Request): Promise<Response> {
     return json({ error: err.message || "Requête invalide.", code: err.code || "validation.error" }, err.status || 400);
   }
 
-  let userId: string | null = null;
-  try {
-    userId = await currentUid(req);
-  } catch {
-    userId = null;
-  }
-
   const apiKey = env("DEEPSEEK_API_KEY");
   if (!apiKey) {
     return json({ error: "Service IA non configuré.", code: "ai_unavailable" }, 503);
   }
-  const model = env("DEEPSEEK_MODEL", "deepseek-chat") || "deepseek-chat";
+  const envModel = env("DEEPSEEK_MODEL", "deepseek-chat") || "deepseek-chat";
+  const model = settings.ai_model === "deepseek-flash" || settings.ai_model === "deepseek-chat"
+    ? settings.ai_model
+    : envModel;
   let base = env("DEEPSEEK_BASE_URL", "https://api.deepseek.com").replace(/\/+$/, "") || "https://api.deepseek.com";
   const url = base.endsWith("/chat/completions") ? base : base + "/chat/completions";
   const timeout = Math.max(5, Number(env("DEEPSEEK_TIMEOUT", "45")) || 45) * 1000;
@@ -883,17 +996,40 @@ async function handleGenerate(req: Request): Promise<Response> {
 }
 
 // ---------- Administration ----------
-async function handleAdminStats(): Promise<Response> {
+function estimateCostUsd(gens: any[]): number {
+  let prompt = 0, completion = 0, cached = 0;
+  for (const g of gens) {
+    prompt += Number(g.prompt_tokens) || 0;
+    completion += Number(g.completion_tokens) || 0;
+    cached += Number(g.cached_tokens) || 0;
+  }
+  const nonCached = Math.max(0, prompt - cached);
+  return (nonCached * 0.27 + cached * 0.07 + completion * 1.1) / 1e6;
+}
+
+function periodCutoff(period: string): number {
+  const p = ["7", "30", "all"].includes(period) ? period : "30";
+  if (p === "all") return 0;
+  return Date.now() - (p === "7" ? 7 : 30) * 86400000;
+}
+
+async function handleAdminStats(period = "30"): Promise<Response> {
   const [authRes, profRes, fichesRes, genRes] = await Promise.all([
     sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000"),
     sbFetch("GET", "/rest/v1/profiles?select=*"),
     sbFetch("GET", "/rest/v1/fiches?select=id,user_id,visibility,status,updated_at"),
-    sbFetch("GET", "/rest/v1/generations?select=*&order=created_at.desc&limit=5000"),
+    sbFetch("GET", "/rest/v1/generations?select=*&order=created_at.desc&limit=10000"),
   ]);
   const authUsers = authRes.payload && Array.isArray(authRes.payload.users) ? authRes.payload.users : [];
   const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
   const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
-  const gens = Array.isArray(genRes.payload) ? genRes.payload : [];
+  const allGens = Array.isArray(genRes.payload) ? genRes.payload : [];
+  const periodKey = ["7", "30", "all"].includes(period) ? period : "30";
+  const cutoff = periodCutoff(periodKey);
+  const gens = cutoff
+    ? allGens.filter((g: any) => new Date(g.created_at).getTime() >= cutoff)
+    : allGens;
+
   const now = new Date();
   const todayStart = new Date(now.toISOString().slice(0, 10) + "T00:00:00.000Z").getTime();
   const weekStart = now.getTime() - 7 * 86400000;
@@ -904,29 +1040,75 @@ async function handleAdminStats(): Promise<Response> {
     tokens.total += Number(g.total_tokens) || 0;
     tokens.cached += Number(g.cached_tokens) || 0;
   }
-  const nonCached = Math.max(0, tokens.prompt - tokens.cached);
-  // Estimation DeepSeek (deepseek-chat) : entrée non cachée 0,27 $/M, cache 0,07 $/M, sortie 1,10 $/M
-  const costUsd = (nonCached * 0.27 + tokens.cached * 0.07 + tokens.completion * 1.1) / 1e6;
-  const counts = new Map<string, number>();
-  for (const g of gens) {
-    const k = String(g.created_at || "").slice(0, 10);
-    if (k) counts.set(k, (counts.get(k) || 0) + 1);
-  }
-  const series: Array<{ date: string; label: string; count: number }> = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(now.getTime() - i * 86400000);
-    const key = d.toISOString().slice(0, 10);
-    series.push({ date: key, label: key.slice(5), count: counts.get(key) || 0 });
-  }
+  const costUsd = estimateCostUsd(gens);
+
   const profMap = new Map(profiles.map((p: any) => [p.id, p]));
   const authMap = new Map(authUsers.map((u: any) => [u.id, u]));
   const userLabel = (uid: string) => {
-    if (!uid) return "Invité";
+    if (!uid) return "Invit?";
     const p: any = profMap.get(uid);
     if (p && p.full_name) return p.full_name;
     const u: any = authMap.get(uid);
     return (u && u.email) || p?.full_name || "Utilisateur";
   };
+  const userEmail = (uid: string) => {
+    const u: any = authMap.get(uid);
+    if (u && u.email) return u.email;
+    const p: any = profMap.get(uid);
+    return (p && p.email) || "";
+  };
+
+  const dayCounts = new Map<string, number>();
+  const dayAgg = new Map<string, { count: number; prompt: number; completion: number; cached: number }>();
+  const perUserMap = new Map<string, any>();
+  for (const g of gens) {
+    const day = String(g.created_at || "").slice(0, 10);
+    if (day) {
+      dayCounts.set(day, (dayCounts.get(day) || 0) + 1);
+      const agg = dayAgg.get(day) || { count: 0, prompt: 0, completion: 0, cached: 0 };
+      agg.count += 1;
+      agg.prompt += Number(g.prompt_tokens) || 0;
+      agg.completion += Number(g.completion_tokens) || 0;
+      agg.cached += Number(g.cached_tokens) || 0;
+      dayAgg.set(day, agg);
+    }
+    if (g.user_id) {
+      const entry = perUserMap.get(g.user_id) || {
+        user_id: g.user_id,
+        user: userLabel(g.user_id),
+        email: userEmail(g.user_id),
+        generations: 0,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        cached_tokens: 0,
+        total_tokens: 0,
+      };
+      entry.generations += 1;
+      entry.prompt_tokens += Number(g.prompt_tokens) || 0;
+      entry.completion_tokens += Number(g.completion_tokens) || 0;
+      entry.cached_tokens += Number(g.cached_tokens) || 0;
+      entry.total_tokens += Number(g.total_tokens) || 0;
+      perUserMap.set(g.user_id, entry);
+    }
+  }
+  const perUser = Array.from(perUserMap.values())
+    .map((u: any) => ({ ...u, costUsd: estimateCostUsd([{ prompt_tokens: u.prompt_tokens, completion_tokens: u.completion_tokens, cached_tokens: u.cached_tokens }]) }))
+    .sort((a: any, b: any) => b.costUsd - a.costUsd);
+
+  const daysCount = periodKey === "7" ? 7 : 30;
+  const series: Array<{ date: string; label: string; count: number; costUsd: number }> = [];
+  for (let i = daysCount - 1; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const agg = dayAgg.get(key);
+    series.push({
+      date: key,
+      label: key.slice(5),
+      count: dayCounts.get(key) || 0,
+      costUsd: agg ? estimateCostUsd([{ prompt_tokens: agg.prompt, completion_tokens: agg.completion, cached_tokens: agg.cached }]) : 0,
+    });
+  }
+
   const recent = gens.slice(0, 12).map((g: any) => ({
     id: g.id,
     created_at: g.created_at,
@@ -937,19 +1119,23 @@ async function handleAdminStats(): Promise<Response> {
     completion_tokens: Number(g.completion_tokens) || 0,
     user: userLabel(g.user_id),
   }));
+
   return json({
+    period: periodKey,
     usersCount: authUsers.length,
     adminsCount: profiles.filter((p: any) => p.role === "admin").length,
     suspendedCount: profiles.filter((p: any) => p.suspended === true).length,
     fichesCount: fiches.length,
     publicFichesCount: fiches.filter((f: any) => f.visibility === "public" && f.status === "published").length,
     generationsCount: gens.length,
+    generationsAllTime: allGens.length,
     generationsToday: gens.filter((g: any) => new Date(g.created_at).getTime() >= todayStart).length,
     generationsWeek: gens.filter((g: any) => new Date(g.created_at).getTime() >= weekStart).length,
     tokens,
     costUsd,
     costMad: costUsd * 10,
     series,
+    perUser,
     recent,
   });
 }
@@ -977,6 +1163,7 @@ async function handleAdminUsers(): Promise<Response> {
         school: p.school || meta.school || "",
         role: p.role || "teacher",
         suspended: p.suspended === true,
+        blocked_message: p.blocked_message || "",
         created_at: u.created_at || "",
         last_sign_in_at: u.last_sign_in_at || "",
         fiches_count: counts.get(u.id) || 0,
@@ -984,6 +1171,40 @@ async function handleAdminUsers(): Promise<Response> {
     })
     .sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at)));
   return json({ users });
+}
+
+async function handleAdminUserDetails(targetId: string): Promise<Response> {
+  const authUser = await adminGetUser(targetId);
+  if (!authUser) return json({ error: "Utilisateur introuvable.", code: "not_found" }, 404);
+  const [profile, fichesRes, genRes] = await Promise.all([
+    getProfile(targetId),
+    sbFetch("GET", "/rest/v1/fiches?select=*&user_id=eq." + encodeURIComponent(targetId) + "&order=updated_at.desc"),
+    sbFetch("GET", "/rest/v1/generations?select=*&user_id=eq." + encodeURIComponent(targetId) + "&order=created_at.desc&limit=5000"),
+  ]);
+  const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
+  const gens = Array.isArray(genRes.payload) ? genRes.payload : [];
+  const tokens = { prompt: 0, completion: 0, total: 0, cached: 0 };
+  for (const g of gens) {
+    tokens.prompt += Number(g.prompt_tokens) || 0;
+    tokens.completion += Number(g.completion_tokens) || 0;
+    tokens.total += Number(g.total_tokens) || 0;
+    tokens.cached += Number(g.cached_tokens) || 0;
+  }
+  return json({
+    user: {
+      ...publicUser(authUser, profile || {}),
+      suspended: !!(profile && profile.suspended),
+      blocked_message: (profile && profile.blocked_message) || "",
+      last_sign_in_at: authUser.last_sign_in_at || "",
+    },
+    fiches: fiches.map(fichePublic),
+    stats: {
+      generations: gens.length,
+      tokens,
+      costUsd: estimateCostUsd(gens),
+      lastGeneration: gens.length ? gens[0].created_at : null,
+    },
+  });
 }
 
 async function handleAdminFiches(): Promise<Response> {
@@ -995,6 +1216,287 @@ async function handleAdminFiches(): Promise<Response> {
     return json({ error: "Lecture des fiches impossible.", code: "server_error" }, 503);
   }
   return json({ fiches: payload.map(fichePublic) });
+}
+
+// ---------- Biblioth?que officielle ----------
+function libraryPublic(row: any): any {
+  let content = row.content;
+  if (typeof content === "string") {
+    try {
+      content = JSON.parse(content);
+    } catch {
+      content = {};
+    }
+  }
+  if (!content || typeof content !== "object") content = {};
+  const meta = content.meta || {};
+  content.meta = {
+    ...meta,
+    title: meta.title || row.title || "",
+    level: meta.level || row.level || "ce2",
+    subject: meta.subject || row.subject || "francais",
+    unit: meta.unit !== undefined ? meta.unit : row.unit || "",
+    duration_min: meta.duration_min || 45,
+    language: meta.language || "fr",
+    date: meta.date || String(row.created_at || "").slice(0, 10),
+  };
+  return {
+    id: row.id,
+    author: row.author || "Fiches.ma",
+    author_email: "",
+    visibility: "public",
+    status: "published",
+    provider: "library",
+    design: row.design || "classic",
+    color: row.color || "#6A3D9A",
+    content,
+    featured: row.featured === true,
+    official: true,
+    created_at: row.created_at || "",
+    updated_at: row.updated_at || "",
+  };
+}
+
+async function handleLibraryList(): Promise<Response> {
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/library_fiches?select=*&order=featured.desc,updated_at.desc",
+  );
+  if (status !== 200 || !Array.isArray(payload)) return json({ fiches: [] });
+  return json({ fiches: payload.map(libraryPublic) });
+}
+
+async function handleAdminLibraryAdd(data: Record<string, any>): Promise<Response> {
+  const ficheId = String(data.fiche_id || "").trim();
+  if (!ficheId) return json({ error: "Fiche manquante.", code: "validation.fiche_id" }, 400);
+  const { status: fs, payload: fp } = await sbFetch(
+    "GET",
+    "/rest/v1/fiches?select=*&id=eq." + encodeURIComponent(ficheId) + "&limit=1",
+  );
+  const fiche = fs === 200 && Array.isArray(fp) ? fp[0] : null;
+  if (!fiche) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+  let content = fiche.content;
+  if (typeof content === "string") {
+    try { content = JSON.parse(content); } catch { content = {}; }
+  }
+  const meta = (content && content.meta) || {};
+  const row = {
+    id: "lib-" + ficheId,
+    title: meta.title || "Fiche",
+    level: meta.level || "ce2",
+    subject: meta.subject || "francais",
+    unit: meta.unit || "",
+    content: content || {},
+    design: fiche.design || "classic",
+    color: fiche.color || "#6A3D9A",
+    author: data.author || fiche.author || "Fiches.ma",
+    featured: data.featured === true,
+    updated_at: new Date().toISOString(),
+  };
+  const { status, payload } = await sbFetch(
+    "POST",
+    "/rest/v1/library_fiches?on_conflict=id",
+    row,
+    { Prefer: "resolution=merge-duplicates,return=representation" },
+  );
+  if (status !== 200 && status !== 201) {
+    return json({ error: "Ajout ? la biblioth?que impossible.", code: "server_error" }, 503);
+  }
+  return json({ fiche: libraryPublic(Array.isArray(payload) ? payload[0] : row) });
+}
+
+async function handleAdminLibraryUpdate(req: Request, id: string): Promise<Response> {
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const current = await sbFetch(
+    "GET",
+    "/rest/v1/library_fiches?select=*&id=eq." + encodeURIComponent(id) + "&limit=1",
+  );
+  const existing = current.status === 200 && Array.isArray(current.payload) ? current.payload[0] : null;
+  if (!existing) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+  const patch: Record<string, any> = {};
+  if ("featured" in data) patch.featured = data.featured === true;
+  if ("title" in data && String(data.title || "").trim()) patch.title = String(data.title).trim().slice(0, 160);
+  if ("level" in data && LEVELS.includes(data.level)) patch.level = data.level;
+  if ("subject" in data && SUBJECTS.includes(data.subject)) patch.subject = data.subject;
+  if ("unit" in data) patch.unit = String(data.unit || "").slice(0, 80);
+  if ("design" in data && DESIGNS.includes(data.design)) patch.design = data.design;
+  if ("color" in data && COLOR_RE.test(String(data.color || ""))) patch.color = String(data.color).toUpperCase();
+  if ("content" in data && data.content && typeof data.content === "object") patch.content = data.content;
+  if (patch.title || patch.level || patch.subject || patch.unit !== undefined) {
+    let content = existing.content;
+    if (typeof content === "string") {
+      try { content = JSON.parse(content); } catch { content = {}; }
+    }
+    content = content && typeof content === "object" ? content : {};
+    content.meta = {
+      ...(content.meta || {}),
+      ...(patch.title ? { title: patch.title } : {}),
+      ...(patch.level ? { level: patch.level } : {}),
+      ...(patch.subject ? { subject: patch.subject } : {}),
+      ...(patch.unit !== undefined ? { unit: patch.unit } : {}),
+    };
+    patch.content = content;
+  }
+  if (!Object.keys(patch).length) return json({ error: "Rien ? modifier.", code: "validation.payload" }, 400);
+  patch.updated_at = new Date().toISOString();
+  const { status, payload } = await sbFetch(
+    "PATCH",
+    "/rest/v1/library_fiches?id=eq." + encodeURIComponent(id),
+    patch,
+    { Prefer: "return=representation" },
+  );
+  if (status !== 200 || !Array.isArray(payload) || !payload.length) {
+    return json({ error: "Mise ? jour impossible.", code: "server_error" }, 503);
+  }
+  return json({ fiche: libraryPublic(payload[0]) });
+}
+
+// ---------- Notifications ----------
+async function handleNotificationsList(req: Request): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/notifications?select=*&user_id=eq." + encodeURIComponent(uid) + "&read_at=is.null&order=created_at.desc&limit=10",
+  );
+  if (status !== 200 || !Array.isArray(payload)) return json({ notifications: [] });
+  return json({
+    notifications: payload.map((n: any) => ({
+      id: n.id,
+      title: n.title || "",
+      body: n.body || "",
+      created_at: n.created_at || "",
+    })),
+  });
+}
+
+async function handleNotificationRead(req: Request, id: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  await sbFetch(
+    "PATCH",
+    "/rest/v1/notifications?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid),
+    { read_at: new Date().toISOString() },
+    { Prefer: "return=minimal" },
+  );
+  return json({ ok: true });
+}
+
+async function handleAdminNotificationsList(): Promise<Response> {
+  const [notifRes, profRes] = await Promise.all([
+    sbFetch("GET", "/rest/v1/notifications?select=*&order=created_at.desc&limit=80"),
+    sbFetch("GET", "/rest/v1/profiles?select=id,full_name"),
+  ]);
+  const notifications = Array.isArray(notifRes.payload) ? notifRes.payload : [];
+  const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
+  const profMap = new Map(profiles.map((p: any) => [p.id, p]));
+  return json({
+    notifications: notifications.map((n: any) => ({
+      id: n.id,
+      user_id: n.user_id,
+      user_name: (profMap.get(n.user_id) as any)?.full_name || "Utilisateur",
+      title: n.title || "",
+      body: n.body || "",
+      created_at: n.created_at || "",
+      read_at: n.read_at || null,
+    })),
+  });
+}
+
+async function handleAdminNotificationsSend(data: Record<string, any>, adminUid: string): Promise<Response> {
+  const title = String(data.title || "").trim().slice(0, 120);
+  const body = String(data.body || "").trim().slice(0, 800);
+  const target = String(data.user_id || "").trim();
+  if (!title || !body) return json({ error: "Titre et message requis.", code: "validation.message" }, 400);
+  let userIds: string[] = [];
+  if (target) {
+    userIds = [target];
+  } else {
+    const { status, payload } = await sbFetch("GET", "/rest/v1/profiles?select=id");
+    if (status === 200 && Array.isArray(payload)) userIds = payload.map((p: any) => p.id);
+  }
+  if (!userIds.length) return json({ error: "Aucun destinataire.", code: "no_recipient" }, 400);
+  const rows = userIds.map((uid) => ({
+    user_id: uid,
+    title,
+    body,
+    created_by: adminUid,
+  }));
+  const { status } = await sbFetch("POST", "/rest/v1/notifications", rows, { Prefer: "return=minimal" });
+  if (status !== 201 && status !== 200) {
+    return json({ error: "Envoi impossible.", code: "server_error" }, 503);
+  }
+  return json({ ok: true, count: rows.length });
+}
+
+// ---------- Export CSV ----------
+function csvCell(value: any): string {
+  const s = String(value ?? "");
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+async function handleAdminExport(type: string, period = "30"): Promise<Response> {
+  let header: string[] = [];
+  let rows: any[][] = [];
+  if (type === "users") {
+    const [authRes, profRes, fichesRes] = await Promise.all([
+      sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000"),
+      sbFetch("GET", "/rest/v1/profiles?select=*"),
+      sbFetch("GET", "/rest/v1/fiches?select=user_id"),
+    ]);
+    const authUsers = authRes.payload?.users || [];
+    const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
+    const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
+    const counts = new Map<string, number>();
+    for (const f of fiches) counts.set(f.user_id, (counts.get(f.user_id) || 0) + 1);
+    const profMap = new Map(profiles.map((p: any) => [p.id, p]));
+    header = ["id", "email", "nom", "ecole", "role", "suspendu", "fiches", "inscription", "derniere_connexion"];
+    rows = authUsers.map((u: any) => {
+      const p: any = profMap.get(u.id) || {};
+      return [
+        u.id, u.email || "", p.full_name || u.user_metadata?.full_name || "", p.school || "",
+        p.role || "teacher", p.suspended === true ? "oui" : "non", counts.get(u.id) || 0,
+        u.created_at || "", u.last_sign_in_at || "",
+      ];
+    });
+  } else if (type === "fiches") {
+    const { status, payload } = await sbFetch("GET", "/rest/v1/fiches?select=*&order=updated_at.desc");
+    const fiches = status === 200 && Array.isArray(payload) ? payload : [];
+    header = ["id", "titre", "niveau", "matiere", "unite", "auteur", "email_auteur", "visibilite", "statut", "design", "couleur", "fournisseur", "creation", "modification"];
+    rows = fiches.map((f: any) => {
+      const m = (f.content && f.content.meta) || {};
+      return [
+        f.id, m.title || "", m.level || "", m.subject || "", m.unit || "", f.author || "",
+        f.author_email || "", f.visibility || "", f.status || "", f.design || "", f.color || "",
+        f.provider || "", f.created_at || "", f.updated_at || "",
+      ];
+    });
+  } else if (type === "generations") {
+    const cutoff = periodCutoff(period);
+    const { status, payload } = await sbFetch("GET", "/rest/v1/generations?select=*&order=created_at.desc&limit=10000");
+    const gens = status === 200 && Array.isArray(payload) ? payload : [];
+    const filtered = cutoff ? gens.filter((g: any) => new Date(g.created_at).getTime() >= cutoff) : gens;
+    const authRes = await sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000");
+    const authUsers = authRes.payload?.users || [];
+    const emailMap = new Map(authUsers.map((u: any) => [u.id, u.email || ""]));
+    header = ["id", "date", "utilisateur", "email", "modele", "statut", "tokens_entree", "tokens_sortie", "tokens_total", "tokens_cache", "duree_ms"];
+    rows = filtered.map((g: any) => [
+      g.id, g.created_at || "", g.user_id || "", emailMap.get(g.user_id) || "", g.model || "",
+      g.status || "", g.prompt_tokens || 0, g.completion_tokens || 0, g.total_tokens || 0,
+      g.cached_tokens || 0, g.duration_ms || 0,
+    ]);
+  } else {
+    return json({ error: "Type d'export invalide.", code: "validation.type" }, 400);
+  }
+  const csv = "\uFEFF" + [header.map(csvCell).join(",")].concat(rows.map((r) => r.map(csvCell).join(","))).join("\r\n");
+  return new Response(csv, {
+    status: 200,
+    headers: {
+      ...CORS,
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="fiches-ma-' + type + '.csv"',
+    },
+  });
 }
 
 function randomPassword(): string {
@@ -1042,9 +1544,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (req.method === "POST" && path === "/generate") return await handleGenerate(req);
 
-    // Réglages publics (design/couleur par défaut, annonce, IA activée)
+    // Réglages publics + bibliothèque + notifications
     if (req.method === "GET" && path === "/settings") {
       return json(publicSettings(await getSettings()));
+    }
+    if (req.method === "GET" && path === "/library") return await handleLibraryList();
+    if (req.method === "GET" && path === "/notifications") return await handleNotificationsList(req);
+    const notifReadMatch = path.match(/^\/notifications\/([^/]+)\/read$/);
+    if (req.method === "POST" && notifReadMatch) {
+      return await handleNotificationRead(req, decodeURIComponent(notifReadMatch[1]));
     }
 
     // ---------- Routes admin ----------
@@ -1052,42 +1560,75 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const admin = await requireAdmin(req);
       if (admin instanceof Response) return admin;
       const adminUid = admin.uid;
+      const adminAuthUser = await adminGetUser(adminUid);
+      const adminEmail = (adminAuthUser && adminAuthUser.email) || "";
 
-      if (req.method === "GET" && path === "/admin/stats") return await handleAdminStats();
-      if (req.method === "GET" && path === "/admin/users") return await handleAdminUsers();
-      if (req.method === "GET" && path === "/admin/fiches") return await handleAdminFiches();
+      if (req.method === "GET" && path === "/admin/stats") {
+        return await handleAdminStats(url.searchParams.get("period") || "30");
+      }
+      if (req.method === "GET" && path === "/admin/audit") {
+        const { status, payload } = await sbFetch(
+          "GET",
+          "/rest/v1/audit_log?select=*&order=created_at.desc&limit=100",
+        );
+        return json({ logs: status === 200 && Array.isArray(payload) ? payload : [] });
+      }
+      if (req.method === "GET" && path === "/admin/export") {
+        return await handleAdminExport(
+          url.searchParams.get("type") || "",
+          url.searchParams.get("period") || "30",
+        );
+      }
 
-      if (path === "/admin/settings") {
-        if (req.method === "GET") return json(publicSettings(await getSettings()));
+      // ----- Utilisateurs -----
+      if (path === "/admin/users") {
+        if (req.method === "GET") return await handleAdminUsers();
         if (req.method === "POST") {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
-          const updates: Array<[string, any]> = [];
-          if ("ai_enabled" in data) updates.push(["ai_enabled", data.ai_enabled === true]);
-          if ("generate_limit_per_hour" in data) {
-            const n = Number(data.generate_limit_per_hour);
-            if (!Number.isFinite(n) || n < 1 || n > 1000) {
-              return json({ error: "La limite doit être entre 1 et 1000.", code: "validation.limit" }, 400);
-            }
-            updates.push(["generate_limit_per_hour", Math.floor(n)]);
+          const name = String(data.name || "").trim().slice(0, 80);
+          const email = String(data.email || "").trim().toLowerCase().slice(0, 120);
+          const password = String(data.password || "").trim();
+          const school = String(data.school || "").trim().slice(0, 100);
+          const role = data.role === "admin" ? "admin" : "teacher";
+          if (name.length < 2) return json({ error: "Le nom est requis (2 caractères minimum).", code: "validation.name" }, 400);
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
+          if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+          const { status, payload } = await sbFetch("POST", "/auth/v1/admin/users", {
+            email,
+            password,
+            email_confirm: true,
+            user_metadata: { full_name: name, school },
+          });
+          if (status === 422) return json({ error: "Cet e-mail est déjà utilisé.", code: "email_exists" }, 409);
+          if ((status !== 200 && status !== 201) || !payload || !payload.id) {
+            return json({ error: "Création impossible.", code: "server_error" }, 503);
           }
-          if ("default_design" in data) {
-            if (!DESIGNS.includes(data.default_design)) {
-              return json({ error: "Design invalide.", code: "validation.design" }, 400);
-            }
-            updates.push(["default_design", data.default_design]);
-          }
-          if ("default_color" in data) {
-            const c = String(data.default_color || "").trim();
-            if (!COLOR_RE.test(c)) return json({ error: "Couleur invalide.", code: "validation.color" }, 400);
-            updates.push(["default_color", c.toUpperCase()]);
-          }
-          if ("announcement" in data) updates.push(["announcement", String(data.announcement || "").slice(0, 300)]);
-          for (const [key, value] of updates) {
-            const ok = await saveSetting(key, value);
-            if (!ok) return json({ error: "Enregistrement des réglages impossible.", code: "server_error" }, 503);
-          }
-          return json(publicSettings(await getSettings()));
+          await sbFetch(
+            "POST",
+            "/rest/v1/profiles",
+            { id: payload.id, full_name: name, school, role },
+            { Prefer: "resolution=merge-duplicates,return=minimal" },
+          );
+          await logAudit(adminUid, adminEmail, "create_user", payload.id, { email, role });
+          const user = publicUser(payload, { full_name: name, school, role });
+          return json({ user }, 201);
         }
+      }
+
+      const detailsMatch = path.match(/^\/admin\/users\/([^/]+)\/details$/);
+      if (req.method === "GET" && detailsMatch) {
+        return await handleAdminUserDetails(decodeURIComponent(detailsMatch[1]));
+      }
+
+      const impMatch = path.match(/^\/admin\/users\/([^/]+)\/impersonate$/);
+      if (req.method === "POST" && impMatch) {
+        const targetId = decodeURIComponent(impMatch[1]);
+        const targetAuth = await adminGetUser(targetId);
+        if (!targetAuth) return json({ error: "Utilisateur introuvable.", code: "not_found" }, 404);
+        const profile = await getProfile(targetId);
+        const token = await signSession(targetId);
+        await logAudit(adminUid, adminEmail, "impersonate", targetId, { email: targetAuth.email || "" });
+        return json({ token, user: publicUser(targetAuth, profile || {}) });
       }
 
       const userMatch = path.match(/^\/admin\/users\/([^/]+)(?:\/(role|suspend|password))?$/);
@@ -1108,22 +1649,29 @@ Deno.serve(async (req: Request): Promise<Response> => {
             { Prefer: "return=minimal" },
           );
           if (status !== 204 && status !== 200) return json({ error: "Mise à jour impossible.", code: "server_error" }, 503);
+          await logAudit(adminUid, adminEmail, "set_role", targetId, { role });
           return json({ ok: true, role });
         }
         if (req.method === "POST" && action === "suspend") {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
           const suspended = data.suspended === true;
+          const message = String(data.message || "").trim().slice(0, 300);
           if (targetId === adminUid && suspended) {
             return json({ error: "Impossible de vous suspendre vous-même.", code: "self_suspend" }, 400);
           }
           const { status } = await sbFetch(
             "PATCH",
             "/rest/v1/profiles?id=eq." + encodeURIComponent(targetId),
-            { suspended },
+            {
+              suspended,
+              blocked_message: suspended ? message : "",
+              suspended_at: suspended ? new Date().toISOString() : null,
+            },
             { Prefer: "return=minimal" },
           );
           if (status !== 204 && status !== 200) return json({ error: "Mise à jour impossible.", code: "server_error" }, 503);
-          return json({ ok: true, suspended });
+          await logAudit(adminUid, adminEmail, suspended ? "suspend_user" : "unsuspend_user", targetId, { message });
+          return json({ ok: true, suspended, message: suspended ? message : "" });
         }
         if (req.method === "POST" && action === "password") {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
@@ -1137,6 +1685,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
             { password },
           );
           if (status !== 200) return json({ error: "Réinitialisation impossible.", code: "server_error" }, 503);
+          await logAudit(adminUid, adminEmail, "reset_password", targetId, {});
           return json({ ok: true, password });
         }
         if (req.method === "DELETE" && !action) {
@@ -1145,10 +1694,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
           }
           const { status } = await sbFetch("DELETE", "/auth/v1/admin/users/" + encodeURIComponent(targetId));
           if (status !== 200 && status !== 204) return json({ error: "Suppression impossible.", code: "server_error" }, 503);
+          await logAudit(adminUid, adminEmail, "delete_user", targetId, {});
           return json({ ok: true });
         }
       }
 
+      // ----- Fiches -----
+      if (req.method === "GET" && path === "/admin/fiches") return await handleAdminFiches();
       const ficheMatch = path.match(/^\/admin\/fiches\/([^/]+)$/);
       if (ficheMatch) {
         const ficheId = decodeURIComponent(ficheMatch[1]);
@@ -1162,6 +1714,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
             patch.visibility = data.visibility;
             patch.status = data.visibility === "public" ? "published" : "draft";
           }
+          if ("content" in data) {
+            const content = data.content;
+            if (!content || typeof content !== "object" || !content.meta || !String(content.meta.title || "").trim()) {
+              return json({ error: "Contenu de fiche invalide.", code: "validation.content" }, 400);
+            }
+            patch.content = content;
+          }
+          if ("design" in data) {
+            if (!DESIGNS.includes(data.design)) return json({ error: "Design invalide.", code: "validation.design" }, 400);
+            patch.design = data.design;
+          }
+          if ("color" in data) {
+            if (!COLOR_RE.test(String(data.color || ""))) return json({ error: "Couleur invalide.", code: "validation.color" }, 400);
+            patch.color = String(data.color).toUpperCase();
+          }
           if (!Object.keys(patch).length) return json({ error: "Rien à modifier.", code: "validation.payload" }, 400);
           const { status, payload } = await sbFetch(
             "PATCH",
@@ -1172,6 +1739,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           if (status !== 200 || !Array.isArray(payload) || !payload.length) {
             return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
           }
+          await logAudit(adminUid, adminEmail, "edit_fiche", ficheId, { fields: Object.keys(patch) });
           return json({ fiche: fichePublic(payload[0]) });
         }
         if (req.method === "DELETE") {
@@ -1183,7 +1751,125 @@ Deno.serve(async (req: Request): Promise<Response> => {
           );
           const deleted = status === 200 && Array.isArray(payload) && payload.length > 0;
           if (!deleted) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+          await logAudit(adminUid, adminEmail, "delete_fiche", ficheId, {});
           return json({ ok: true });
+        }
+      }
+
+      // ----- Bibliothèque officielle -----
+      if (path === "/admin/library") {
+        if (req.method === "GET") return await handleLibraryList();
+        if (req.method === "POST") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const response = await handleAdminLibraryAdd(data);
+          const cloned = await response.clone().json().catch(() => null);
+          if (response.ok) {
+            await logAudit(adminUid, adminEmail, "library_add", String(data.fiche_id || ""), {});
+          }
+          return json(cloned || { error: "Erreur" }, response.status);
+        }
+      }
+      const libMatch = path.match(/^\/admin\/library\/([^/]+)$/);
+      if (libMatch) {
+        const libId = decodeURIComponent(libMatch[1]);
+        if (req.method === "POST") {
+          const response = await handleAdminLibraryUpdate(req, libId);
+          const cloned = await response.clone().json().catch(() => null);
+          if (response.ok) await logAudit(adminUid, adminEmail, "library_update", libId, {});
+          return json(cloned || { error: "Erreur" }, response.status);
+        }
+        if (req.method === "DELETE") {
+          const { status, payload } = await sbFetch(
+            "DELETE",
+            "/rest/v1/library_fiches?id=eq." + encodeURIComponent(libId),
+            undefined,
+            { Prefer: "return=representation" },
+          );
+          const deleted = status === 200 && Array.isArray(payload) && payload.length > 0;
+          if (!deleted) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+          await logAudit(adminUid, adminEmail, "library_delete", libId, {});
+          return json({ ok: true });
+        }
+      }
+
+      // ----- Notifications -----
+      if (req.method === "GET" && path === "/admin/notifications") {
+        return await handleAdminNotificationsList();
+      }
+      if (req.method === "POST" && path === "/admin/notifications") {
+        const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+        const response = await handleAdminNotificationsSend(data, adminUid);
+        const cloned = await response.clone().json().catch(() => null);
+        if (response.ok) {
+          await logAudit(adminUid, adminEmail, "notify", String(data.user_id || "all"), { title: data.title || "" });
+        }
+        return json(cloned || { error: "Erreur" }, response.status);
+      }
+
+      // ----- Réglages -----
+      if (path === "/admin/settings") {
+        if (req.method === "GET") return json(publicSettings(await getSettings()));
+        if (req.method === "POST") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const updates: Array<[string, any]> = [];
+          if ("ai_enabled" in data) updates.push(["ai_enabled", data.ai_enabled === true]);
+          if ("ai_model" in data) {
+            if (!["deepseek-chat", "deepseek-flash"].includes(data.ai_model)) {
+              return json({ error: "Modèle IA invalide.", code: "validation.model" }, 400);
+            }
+            updates.push(["ai_model", data.ai_model]);
+          }
+          if ("allow_local_fallback" in data) updates.push(["allow_local_fallback", data.allow_local_fallback !== false]);
+          if ("generate_limit_per_hour" in data) {
+            const n = Number(data.generate_limit_per_hour);
+            if (!Number.isFinite(n) || n < 1 || n > 1000) {
+              return json({ error: "La limite doit être entre 1 et 1000.", code: "validation.limit" }, 400);
+            }
+            updates.push(["generate_limit_per_hour", Math.floor(n)]);
+          }
+          if ("user_limit_per_hour" in data) {
+            const n = Number(data.user_limit_per_hour);
+            if (!Number.isFinite(n) || n < 1 || n > 1000) {
+              return json({ error: "La limite utilisateur doit être entre 1 et 1000.", code: "validation.limit" }, 400);
+            }
+            updates.push(["user_limit_per_hour", Math.floor(n)]);
+          }
+          if ("default_design" in data) {
+            if (!DESIGNS.includes(data.default_design)) {
+              return json({ error: "Design invalide.", code: "validation.design" }, 400);
+            }
+            updates.push(["default_design", data.default_design]);
+          }
+          if ("default_color" in data) {
+            const c = String(data.default_color || "").trim();
+            if (!COLOR_RE.test(c)) return json({ error: "Couleur invalide.", code: "validation.color" }, 400);
+            updates.push(["default_color", c.toUpperCase()]);
+          }
+          if ("announcement" in data) updates.push(["announcement", String(data.announcement || "").slice(0, 300)]);
+          if ("signups_enabled" in data) updates.push(["signups_enabled", data.signups_enabled !== false]);
+          if ("maintenance_mode" in data) updates.push(["maintenance_mode", data.maintenance_mode === true]);
+          if ("maintenance_message" in data) {
+            updates.push(["maintenance_message", String(data.maintenance_message || "").slice(0, 300) || SETTING_DEFAULTS.maintenance_message]);
+          }
+          if ("site_name" in data) {
+            const name = String(data.site_name || "").trim().slice(0, 40);
+            if (!name) return json({ error: "Nom du site requis.", code: "validation.site_name" }, 400);
+            updates.push(["site_name", name]);
+          }
+          if ("site_color" in data) {
+            const c = String(data.site_color || "").trim();
+            if (!COLOR_RE.test(c)) return json({ error: "Couleur du site invalide.", code: "validation.site_color" }, 400);
+            updates.push(["site_color", c.toUpperCase()]);
+          }
+          if ("site_tagline" in data) updates.push(["site_tagline", String(data.site_tagline || "").slice(0, 160)]);
+          for (const [key, value] of updates) {
+            const ok = await saveSetting(key, value);
+            if (!ok) return json({ error: "Enregistrement des réglages impossible.", code: "server_error" }, 503);
+          }
+          if (updates.length) {
+            await logAudit(adminUid, adminEmail, "update_settings", "site", { keys: updates.map((u) => u[0]) });
+          }
+          return json(publicSettings(await getSettings()));
         }
       }
     }
@@ -1194,3 +1880,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ error: "Erreur serveur.", code: "server_error" }, 500);
   }
 });
+

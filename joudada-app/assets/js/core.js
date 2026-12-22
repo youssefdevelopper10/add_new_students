@@ -338,6 +338,15 @@
       .join("");
 
     const user = NS.session.get();
+    let adminBackup = null;
+    try {
+      adminBackup = JSON.parse(localStorage.getItem("joudada.admin_backup") || "null");
+    } catch (e) {
+      adminBackup = null;
+    }
+    const returnAdminHtml = adminBackup
+      ? '<button class="btn btn-accent btn-sm topbar-return-admin" id="admin-return-btn" type="button">Revenir admin</button>'
+      : "";
     const adminHtml =
       user && user.role === "admin"
         ? '<a class="btn btn-secondary btn-sm topbar-admin" href="admin.html" data-i18n="nav.admin"></a>'
@@ -365,6 +374,7 @@
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
       "</a>" +
       '<div class="topbar-actions">' +
+      returnAdminHtml +
       '<select class="lang-select" id="lang-select" aria-label="Language">' + langOptions + "</select>" +
       authHtml +
       '<a class="btn btn-primary btn-sm topbar-cta" id="header-cta" href="generator.html">' +
@@ -384,6 +394,18 @@
     if (select) {
       select.addEventListener("change", function (e) {
         i18n.set(e.target.value);
+      });
+    }
+
+    const returnAdmin = host.querySelector("#admin-return-btn");
+    if (returnAdmin) {
+      returnAdmin.addEventListener("click", function () {
+        try {
+          if (adminBackup && adminBackup.token) NS.authToken.set(adminBackup.token);
+          if (adminBackup && adminBackup.user) NS.session.set(adminBackup.user);
+        } catch (e) {}
+        localStorage.removeItem("joudada.admin_backup");
+        window.location.href = "admin.html";
       });
     }
 
@@ -418,9 +440,21 @@
       headers: NS.authHeaders()
     })
       .then(function (r) {
-        return r.ok ? r.json() : null;
+        return r
+          .json()
+          .catch(function () {
+            return null;
+          })
+          .then(function (data) {
+            return { ok: r.ok, status: r.status, data: data };
+          });
       })
-      .then(function (data) {
+      .then(function (res) {
+        if (res && res.data && res.data.blocked) {
+          NS.showBlockedScreen(res.data.message);
+          return;
+        }
+        const data = res && res.data;
         const serverUser = data && data.user ? data.user : null;
         const cached = NS.session.get();
         if (serverUser) {
@@ -482,7 +516,7 @@
     i18n.apply(host);
   }
 
-  /* ---------- Réglages publics du site (annonce, etc.) ---------- */
+  /* ---------- Réglages publics du site (annonce, marque, maintenance…) ---------- */
   function applyAnnouncement(text) {
     const message = String(text || "").trim();
     const existing = document.getElementById("site-announcement");
@@ -507,6 +541,196 @@
     if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
   }
 
+  function themeMix(hex, target, ratio) {
+    const h = String(hex || "#6A3D9A").replace("#", "");
+    const rgb = [
+      parseInt(h.slice(0, 2), 16) || 106,
+      parseInt(h.slice(2, 4), 16) || 61,
+      parseInt(h.slice(4, 6), 16) || 154
+    ];
+    return (
+      "#" +
+      rgb
+        .map(function (v) {
+          const n = Math.max(0, Math.min(255, Math.round(v + (target - v) * ratio)));
+          return (n < 16 ? "0" : "") + n.toString(16);
+        })
+        .join("")
+    );
+  }
+
+  function applyThemeColor(color) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(color || ""))) return;
+    const c = String(color).toUpperCase();
+    const styles = document.documentElement.style;
+    const set = function (name, value) {
+      styles.setProperty(name, value);
+    };
+    set("--brand-50", themeMix(c, 255, 0.95));
+    set("--brand-100", themeMix(c, 255, 0.88));
+    set("--brand-200", themeMix(c, 255, 0.74));
+    set("--brand-300", themeMix(c, 255, 0.54));
+    set("--brand-500", themeMix(c, 255, 0.14));
+    set("--brand-600", c);
+    set("--brand-700", themeMix(c, 0, 0.18));
+    set("--brand-800", themeMix(c, 0, 0.32));
+    set("--brand-900", themeMix(c, 0, 0.48));
+    set("--accent", c);
+    set("--accent-soft", themeMix(c, 255, 0.88));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", c);
+  }
+
+  function applySiteBranding(settings) {
+    if (!settings) return;
+    const name = String(settings.site_name || "Fiches.ma");
+    const safe = escapeHtml(name);
+    const dot = safe.indexOf(".");
+    const brandHtml = dot > 0 ? safe.slice(0, dot) + "<span>" + safe.slice(dot) + "</span>" : safe;
+    Array.prototype.forEach.call(document.querySelectorAll(".brand-text"), function (el) {
+      el.innerHTML = brandHtml;
+    });
+    document.title = document.title.replace(/Fiches\.ma/g, name);
+    if (settings.site_tagline) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-i18n="footer.tagline"]'), function (el) {
+        el.textContent = settings.site_tagline;
+      });
+    }
+    applyThemeColor(settings.site_color || "#6A3D9A");
+  }
+
+  function showGateScreen(id, variant, title, message, footHtml) {
+    if (document.getElementById(id)) return;
+    const siteName = (NS.siteSettings && NS.siteSettings.site_name) || "Fiches.ma";
+    const overlay = document.createElement("div");
+    overlay.id = id;
+    overlay.className = "gate-screen gate-" + variant;
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    const icon =
+      variant === "blocked"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg>';
+    overlay.innerHTML =
+      '<div class="gate-orb gate-orb-a" aria-hidden="true"></div>' +
+      '<div class="gate-orb gate-orb-b" aria-hidden="true"></div>' +
+      '<div class="gate-card">' +
+      '<div class="gate-icon" aria-hidden="true">' + icon + "</div>" +
+      '<span class="gate-brand">' + escapeHtml(siteName) + "</span>" +
+      "<h1>" + escapeHtml(title) + "</h1>" +
+      '<p class="gate-message">' + escapeHtml(message) + "</p>" +
+      (footHtml ? '<div class="gate-foot">' + footHtml + "</div>" : "") +
+      "</div>";
+    document.body.appendChild(overlay);
+    document.body.classList.add("has-gate");
+  }
+
+  NS.showBlockedScreen = function (message) {
+    showGateScreen(
+      "blocked-screen",
+      "blocked",
+      "Accès bloqué",
+      String(message || "").trim() ||
+        "Votre compte a été bloqué par l'administrateur. Contactez-le pour rétablir votre accès.",
+      "Votre compte est temporairement suspendu."
+    );
+  };
+
+  NS.showMaintenanceScreen = function (message) {
+    showGateScreen(
+      "maintenance-screen",
+      "maintenance",
+      "Maintenance en cours",
+      String(message || "").trim() || "Le site est momentanément en maintenance. Revenez dans quelques minutes.",
+      '<a href="auth.html?admin=1">Connexion administrateur</a>'
+    );
+  };
+
+  NS.showAuthRequiredModal = function () {
+    if (document.getElementById("auth-gate")) return;
+    const tr = function (key) {
+      return i18n.t(key);
+    };
+    const overlay = document.createElement("div");
+    overlay.id = "auth-gate";
+    overlay.className = "auth-gate";
+    overlay.innerHTML =
+      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.user + "</div>" +
+      "<h2>" + escapeHtml(tr("authRequired.title")) + "</h2>" +
+      "<p>" + escapeHtml(tr("authRequired.message")) + "</p>" +
+      '<div class="auth-gate-actions">' +
+      '<a class="btn btn-primary" href="auth.html">' + escapeHtml(tr("authRequired.login")) + "</a>" +
+      '<a class="btn btn-secondary" href="auth.html?tab=signup">' + escapeHtml(tr("authRequired.signup")) + "</a>" +
+      "</div>" +
+      '<button class="btn btn-ghost btn-sm" type="button" data-close-gate>' + escapeHtml(tr("authRequired.cancel")) + "</button>" +
+      "</div>";
+    const close = function () {
+      overlay.remove();
+      document.body.classList.remove("modal-open");
+    };
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay || (event.target.closest && event.target.closest("[data-close-gate]"))) close();
+    });
+    document.addEventListener("keydown", function onKey(event) {
+      if (event.key === "Escape") {
+        close();
+        document.removeEventListener("keydown", onKey);
+      }
+    });
+    document.body.appendChild(overlay);
+    document.body.classList.add("modal-open");
+  };
+
+  /* ---------- Notifications admin pour l'utilisateur connecté ---------- */
+  let notifQueue = [];
+
+  function showNextNotification() {
+    if (document.getElementById("site-notification") || !notifQueue.length) return;
+    const item = notifQueue.shift();
+    const box = document.createElement("div");
+    box.id = "site-notification";
+    box.className = "site-notification";
+    box.setAttribute("role", "alert");
+    box.innerHTML =
+      '<div class="site-notification-head"><strong></strong><button type="button" aria-label="Fermer">×</button></div>' +
+      "<p></p>";
+    box.querySelector("strong").textContent = item.title || "Notification";
+    box.querySelector("p").textContent = item.body || "";
+    const close = function () {
+      box.remove();
+      if (NS.session.get() || NS.authToken.get()) {
+        fetch(NS.apiUrl("/api/notifications/" + encodeURIComponent(item.id) + "/read"), {
+          method: "POST",
+          credentials: "same-origin",
+          headers: NS.authHeaders()
+        }).catch(function () {});
+      }
+      showNextNotification();
+    };
+    box.querySelector("button").addEventListener("click", close);
+    document.body.appendChild(box);
+  }
+
+  NS.loadNotifications = function () {
+    if ((!NS.session.get() && !NS.authToken.get()) || typeof fetch !== "function") return;
+    if (typeof window !== "undefined" && window.location.protocol === "file:") return;
+    fetch(NS.apiUrl("/api/notifications"), {
+      credentials: "same-origin",
+      headers: NS.authHeaders()
+    })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (data && Array.isArray(data.notifications) && data.notifications.length) {
+          notifQueue = data.notifications.slice();
+          showNextNotification();
+        }
+      })
+      .catch(function () {});
+  };
+
   NS.loadSiteSettings = function () {
     if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) {
       return Promise.resolve(null);
@@ -516,9 +740,21 @@
         return r.ok ? r.json() : null;
       })
       .then(function (settings) {
-        if (settings) {
-          NS.siteSettings = settings;
-          applyAnnouncement(settings.announcement || "");
+        if (!settings) return null;
+        NS.siteSettings = settings;
+        applySiteBranding(settings);
+        applyAnnouncement(settings.announcement || "");
+        const user = NS.session.get();
+        const isAdmin = !!(user && user.role === "admin");
+        const onAdminLogin =
+          /\/auth\.html$/i.test(window.location.pathname || "") &&
+          /(?:^|[?&])admin=1(?:&|$)/.test(window.location.search || "");
+        const existing = document.getElementById("maintenance-screen");
+        if (settings.maintenance_mode === true && !isAdmin && !onAdminLogin) {
+          NS.showMaintenanceScreen(settings.maintenance_message || "");
+        } else if (existing) {
+          existing.remove();
+          document.body.classList.remove("has-gate");
         }
         return settings;
       })
@@ -551,5 +787,6 @@
     /* Compte connecté : récupère ses fiches depuis la base du serveur. */
     if (NS.cloud && NS.session.get()) NS.cloud.sync();
     if (NS.loadSiteSettings) NS.loadSiteSettings();
+    if (NS.loadNotifications) NS.loadNotifications();
   });
 })();
