@@ -20,10 +20,10 @@
   async function pushFiche(fiche) {
     if (!enabled() || !userId() || !fiche || !fiche.id) return false;
     try {
-      const response = await fetch("/api/fiches", {
+      const response = await fetch(NS.apiUrl("/api/fiches"), {
         method: "POST",
         credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
+        headers: NS.authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           id: fiche.id,
           author: fiche.author || "",
@@ -47,9 +47,10 @@
   async function removeFiche(id) {
     if (!enabled() || !userId() || !id) return false;
     try {
-      const response = await fetch("/api/fiches/" + encodeURIComponent(id), {
+      const response = await fetch(NS.apiUrl("/api/fiches") + "/" + encodeURIComponent(id), {
         method: "DELETE",
-        credentials: "same-origin"
+        credentials: "same-origin",
+        headers: NS.authHeaders()
       });
       return response.ok || response.status === 404;
     } catch (err) {
@@ -58,7 +59,10 @@
   }
 
   async function pullFiches() {
-    const response = await fetch("/api/fiches", { credentials: "same-origin" });
+    const response = await fetch(NS.apiUrl("/api/fiches"), {
+      credentials: "same-origin",
+      headers: NS.authHeaders()
+    });
     if (!response.ok) throw new Error("sync failed");
     const data = await response.json();
     return Array.isArray(data.fiches) ? data.fiches : [];

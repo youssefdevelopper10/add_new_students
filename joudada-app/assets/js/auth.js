@@ -77,9 +77,9 @@
   }
 
   async function postJson(path, body) {
-    const response = await fetch(path, {
+    const response = await fetch(NS.apiUrl(path), {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: NS.authHeaders({ "Content-Type": "application/json" }),
       credentials: "same-origin",
       body: JSON.stringify(body || {})
     });
@@ -103,6 +103,7 @@
   }
 
   function loginSuccess(data) {
+    if (data && data.token) NS.authToken.set(data.token);
     if (data && data.user) NS.session.set(data.user);
     window.location.href = "mes-fiches.html";
   }
@@ -182,7 +183,10 @@
 
     /* Déjà connecté côté serveur ? -> directement "Fiches générées". */
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
-      fetch("/api/auth/me", { credentials: "same-origin" })
+      fetch(NS.apiUrl("/api/auth/me"), {
+        credentials: "same-origin",
+        headers: NS.authHeaders()
+      })
         .then(function (r) {
           return r.ok ? r.json() : null;
         })
@@ -191,6 +195,7 @@
             NS.session.set(data.user);
             window.location.href = "mes-fiches.html";
           } else {
+            NS.authToken.clear();
             NS.session.clear();
           }
         })

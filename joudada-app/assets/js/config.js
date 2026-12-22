@@ -87,9 +87,25 @@ window.JOUDADA_CONFIG = {
   storageKeys: {
     locale: "joudada.locale",
     session: "joudada.session",
+    token: "joudada.token",
     users: "joudada.users",
     fiches: "joudada.fiches",
     favorites: "joudada.favorites",
     history: "joudada.history"
   }
 };
+
+/* En ligne :
+   - hébergé sur *.supabase.co : API = Edge Function /functions/v1/api (même origine) ;
+   - hébergé sur GitHub Pages (*.github.io) : API = Edge Function Supabase (cross-origin, token) ;
+   - en local (Flask, 127.0.0.1 / LAN) ou file:// : même origine / repli hors ligne. */
+(function () {
+  var cfg = window.JOUDADA_CONFIG;
+  if (!cfg || cfg.apiBase || typeof window === "undefined") return;
+  var host = window.location.hostname || "";
+  if (/\.supabase\.co$/i.test(host)) {
+    cfg.apiBase = "/functions/v1";
+  } else if (/\.github\.io$/i.test(host)) {
+    cfg.apiBase = "https://bqkpmqfctcqyxdiwuwjf.supabase.co/functions/v1";
+  }
+})();

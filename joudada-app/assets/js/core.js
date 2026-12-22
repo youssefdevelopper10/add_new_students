@@ -58,6 +58,40 @@
   NS.uid = uid;
   NS.getParam = getParam;
 
+  /* URL d'un endpoint API (Flask local : /api/... ; Supabase : /functions/v1/api/...). */
+  NS.apiUrl = function (path) {
+    var base = String((NS.config && NS.config.apiBase) || "").replace(/\/+$/, "");
+    return base + path;
+  };
+
+  /* Jeton de session ( utilisé quand le site et l'API sont sur des domaines différents,
+     ex. GitHub Pages -> Edge Function Supabase ; le cookie reste utilisé en même origine). */
+  NS.authToken = {
+    get: function () {
+      try {
+        return localStorage.getItem(KEYS.token || "joudada.token") || "";
+      } catch (e) {
+        return "";
+      }
+    },
+    set: function (value) {
+      try {
+        if (value) localStorage.setItem(KEYS.token || "joudada.token", value);
+        else localStorage.removeItem(KEYS.token || "joudada.token");
+      } catch (e) {}
+    },
+    clear: function () {
+      this.set("");
+    }
+  };
+
+  NS.authHeaders = function (extra) {
+    var headers = Object.assign({}, extra || {});
+    var token = NS.authToken.get();
+    if (token) headers.Authorization = "Bearer " + token;
+    return headers;
+  };
+
   /* ---------- Détection de langue (arabe / français / anglais) ---------- */
   const ARABIC_RE = /[\u0600-\u06FF]/;
 
@@ -352,11 +386,16 @@
     if (logout) {
       logout.addEventListener("click", function () {
         function finish() {
+          NS.authToken.clear();
           NS.session.clear();
           window.location.href = "index.html";
         }
         if (typeof fetch === "function" && window.location.protocol !== "file:") {
-          fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+          fetch(NS.apiUrl("/api/auth/logout"), {
+            method: "POST",
+            credentials: "same-origin",
+            headers: NS.authHeaders()
+          })
             .then(finish)
             .catch(finish);
         } else {
@@ -369,7 +408,10 @@
   /* Synchronise le compte connecté avec le serveur (cookie de session). */
   NS.syncSession = function () {
     if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) return;
-    fetch("/api/auth/me", { credentials: "same-origin" })
+    fetch(NS.apiUrl("/api/auth/me"), {
+      credentials: "same-origin",
+      headers: NS.authHeaders()
+    })
       .then(function (r) {
         return r.ok ? r.json() : null;
       })
@@ -387,7 +429,8 @@
             renderHeader();
             if (NS.cloud) NS.cloud.sync();
           }
-        } else if (cached) {
+        } else if (cached || NS.authToken.get()) {
+          NS.authToken.clear();
           NS.session.clear();
           renderHeader();
         }

@@ -70,9 +70,9 @@
 
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
       try {
-        const res = await fetch("/api/auth/profile", {
+        const res = await fetch(NS.apiUrl("/api/auth/profile"), {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: NS.authHeaders({ "Content-Type": "application/json" }),
           credentials: "same-origin",
           body: JSON.stringify({ name: name, school: school })
         });
@@ -80,6 +80,7 @@
           return {};
         });
         if (res.status === 401) {
+          NS.authToken.clear();
           NS.session.clear();
           NS.toast(NS.i18n.t("toast.loginRequired"), "error");
           return;
@@ -107,6 +108,7 @@
     if (!window.confirm(NS.i18n.t("settings.clearConfirm"))) return;
 
     function finish() {
+      NS.authToken.clear();
       Object.keys(KEYS).forEach(function (key) {
         NS.store.remove(KEYS[key]);
       });
@@ -114,7 +116,11 @@
     }
 
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
-      fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+      fetch(NS.apiUrl("/api/auth/logout"), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: NS.authHeaders()
+      })
         .then(finish)
         .catch(finish);
     } else {
