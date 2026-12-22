@@ -27,6 +27,7 @@
   let selectedDesign =
     DESIGNS.indexOf(NS.config.defaultDesign) >= 0 ? NS.config.defaultDesign : "classic";
   let selectedColor = normalizeColor(NS.config.defaultColor || "#6A3D9A");
+  let styleTouched = false;
 
   const MESSAGES = {
     ar: {
@@ -177,7 +178,10 @@
     if (picker) {
       picker.addEventListener("click", function (event) {
         const button = event.target.closest("[data-design]");
-        if (button) setDesign(button.getAttribute("data-design"));
+        if (button) {
+          styleTouched = true;
+          setDesign(button.getAttribute("data-design"));
+        }
       });
     }
 
@@ -185,15 +189,38 @@
     if (swatches) {
       swatches.addEventListener("click", function (event) {
         const button = event.target.closest("[data-color]");
-        if (button) setColor(button.getAttribute("data-color"));
+        if (button) {
+          styleTouched = true;
+          setColor(button.getAttribute("data-color"));
+        }
       });
     }
 
     const customColor = el("gen-color-custom");
     if (customColor) {
       customColor.addEventListener("input", function () {
+        styleTouched = true;
         setColor(customColor.value);
       });
+    }
+
+    /* Design/couleur par défaut définis par l'administrateur. */
+    if (typeof fetch === "function" && window.location.protocol !== "file:") {
+      fetch(NS.apiUrl("/api/settings"), { credentials: "same-origin" })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (settings) {
+          if (!settings || editingId || styleTouched) return;
+          if (DESIGNS.indexOf(settings.default_design) >= 0) {
+            selectedDesign = settings.default_design;
+          }
+          if (/^#[0-9a-fA-F]{6}$/.test(settings.default_color || "")) {
+            selectedColor = normalizeColor(settings.default_color);
+          }
+          renderStylePicker();
+        })
+        .catch(function () {});
     }
   }
 

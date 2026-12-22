@@ -39,6 +39,7 @@ PUBLIC_FILES = {
     "mes-fiches.html",
     "auth.html",
     "settings.html",
+    "admin.html",
 }
 PUBLIC_DIRS = ("assets", "locales")
 

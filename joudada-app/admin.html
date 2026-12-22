@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration — Fiches.ma</title>
+  <meta name="description" content="Administration Fiches.ma : tableau de bord, utilisateurs, fiches et réglages.">
+  <meta name="theme-color" content="#6A3D9A">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body data-page="admin">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container doc-page">
+    <div class="doc-title-row">
+      <h1>Administration</h1>
+      <span class="count-pill">Espace administrateur</span>
+    </div>
+    <hr class="doc-rule">
+    <p class="doc-lead">Tableau de bord, gestion des comptes et des fiches, contrôle de l'IA et des réglages du site.</p>
+
+    <div id="admin-denied" class="card admin-denied hidden">
+      <h2>Accès réservé</h2>
+      <p class="muted">Cette page est réservée à l'administrateur du site. Connecte-toi avec ton compte admin.</p>
+      <a class="btn btn-primary" href="auth.html">Se connecter</a>
+    </div>
+
+    <div id="admin-content" class="hidden">
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Sections administration">
+        <button class="admin-tab is-active" type="button" data-tab="overview" role="tab" aria-selected="true">Vue d'ensemble</button>
+        <button class="admin-tab" type="button" data-tab="users" role="tab" aria-selected="false">Utilisateurs</button>
+        <button class="admin-tab" type="button" data-tab="fiches" role="tab" aria-selected="false">Fiches</button>
+        <button class="admin-tab" type="button" data-tab="settings" role="tab" aria-selected="false">Réglages</button>
+      </div>
+
+      <!-- Vue d'ensemble -->
+      <section class="admin-panel" id="panel-overview" role="tabpanel">
+        <div class="admin-chart-card">
+          <h3>Générations IA — 14 derniers jours</h3>
+          <div class="admin-chart" id="admin-chart"></div>
+        </div>
+        <div class="admin-panel-head">
+          <h2>Dernières générations</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-refresh" type="button">Actualiser</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table admin-table-mini" id="admin-recent-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Utilisateur</th>
+                <th>Modèle</th>
+                <th>Tokens</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="admin-recent-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Utilisateurs -->
+      <section class="admin-panel hidden" id="panel-users" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Utilisateurs</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-users-refresh" type="button">Actualiser</button>
+        </div>
+        <div class="admin-toolbar">
+          <input class="input" id="admin-user-search" type="search" placeholder="Rechercher nom, e-mail, école...">
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-users-table">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>École</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Fiches</th>
+                <th>Inscription</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Fiches -->
+      <section class="admin-panel hidden" id="panel-fiches" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Fiches</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-fiches-refresh" type="button">Actualiser</button>
+        </div>
+        <div class="admin-toolbar">
+          <input class="input" id="admin-fiche-search" type="search" placeholder="Rechercher titre, auteur, matière...">
+          <select class="select" id="admin-fiche-visibility">
+            <option value="all">Toutes les visibilités</option>
+            <option value="public">Publiques</option>
+            <option value="private">Privées</option>
+          </select>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-fiches-table">
+            <thead>
+              <tr>
+                <th>Fiche</th>
+                <th>Auteur</th>
+                <th>Niveau / Matière</th>
+                <th>Design</th>
+                <th>Visibilité</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-fiches-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Réglages -->
+      <section class="admin-panel hidden" id="panel-settings" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Réglages du site</h2>
+        </div>
+        <form class="admin-settings-card" id="admin-settings-form" novalidate>
+          <div class="admin-settings-grid">
+            <div class="field field-full">
+              <label class="admin-toggle">
+                <input type="checkbox" id="set-ai-enabled">
+                <span>Activer la génération IA (DeepSeek)</span>
+              </label>
+              <span class="hint">Si désactivée, le modèle local de secours prend le relais.</span>
+            </div>
+            <div class="field">
+              <label for="set-limit">Limite de générations par heure et par visiteur</label>
+              <input class="input" id="set-limit" type="number" min="1" max="1000" step="1" required>
+            </div>
+            <div class="field">
+              <label for="set-design">Design par défaut des nouvelles fiches</label>
+              <select class="select" id="set-design">
+                <option value="classic">Classique</option>
+                <option value="modern">Moderne</option>
+                <option value="minimal">Minimal</option>
+                <option value="royal">Prestigieux</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-color">Couleur par défaut</label>
+              <div class="admin-color-row">
+                <input type="color" id="set-color" value="#6A3D9A">
+                <code id="set-color-code">#6A3D9A</code>
+              </div>
+            </div>
+            <div class="field field-full">
+              <label for="set-announcement">Annonce affichée en haut de toutes les pages (vide = aucune)</label>
+              <textarea class="textarea" id="set-announcement" maxlength="300" placeholder="Ex : Nouvelle version disponible — bon courage pour la rentrée !"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="admin-settings-save" type="submit">Enregistrer les réglages</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- Aperçu d'une fiche (admin) -->
+  <div class="joudada-modal" id="admin-preview" hidden role="dialog" aria-modal="true" aria-label="Aperçu de la fiche">
+    <div class="modal-bar no-print">
+      <span class="modal-bar-title">Aperçu de la fiche</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm modal-close" id="admin-preview-close" type="button" aria-label="Fermer">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="admin-preview-body"></div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/affiche.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

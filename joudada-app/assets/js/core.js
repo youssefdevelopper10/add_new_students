@@ -338,8 +338,13 @@
       .join("");
 
     const user = NS.session.get();
+    const adminHtml =
+      user && user.role === "admin"
+        ? '<a class="btn btn-secondary btn-sm topbar-admin" href="admin.html" data-i18n="nav.admin"></a>'
+        : "";
     const authHtml = user
-      ? '<span class="user-chip"><span class="avatar">' +
+      ? adminHtml +
+        '<span class="user-chip"><span class="avatar">' +
         escapeHtml((user.name || "?").trim().charAt(0).toUpperCase()) +
         '</span><span class="name">' +
         escapeHtml(user.name || "") +
@@ -423,7 +428,8 @@
             !cached ||
             cached.email !== serverUser.email ||
             cached.name !== serverUser.name ||
-            (cached.school || "") !== (serverUser.school || "");
+            (cached.school || "") !== (serverUser.school || "") ||
+            (cached.role || "") !== (serverUser.role || "");
           if (changed) {
             NS.session.set(serverUser);
             renderHeader();
@@ -476,6 +482,51 @@
     i18n.apply(host);
   }
 
+  /* ---------- Réglages publics du site (annonce, etc.) ---------- */
+  function applyAnnouncement(text) {
+    const message = String(text || "").trim();
+    const existing = document.getElementById("site-announcement");
+    if (!message) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) {
+      const inner = existing.querySelector(".container");
+      if (inner) inner.textContent = message;
+      return;
+    }
+    const bar = document.createElement("div");
+    bar.id = "site-announcement";
+    bar.className = "site-announcement";
+    bar.setAttribute("role", "status");
+    const inner = document.createElement("div");
+    inner.className = "container";
+    inner.textContent = message;
+    bar.appendChild(inner);
+    const header = document.getElementById("site-header");
+    if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
+  }
+
+  NS.loadSiteSettings = function () {
+    if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) {
+      return Promise.resolve(null);
+    }
+    return fetch(NS.apiUrl("/api/settings"), { credentials: "same-origin" })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (settings) {
+        if (settings) {
+          NS.siteSettings = settings;
+          applyAnnouncement(settings.announcement || "");
+        }
+        return settings;
+      })
+      .catch(function () {
+        return null;
+      });
+  };
+
   /* ---------- Démarrage ---------- */
   const queue = [];
   NS.ready = function (fn) {
@@ -499,5 +550,6 @@
 
     /* Compte connecté : récupère ses fiches depuis la base du serveur. */
     if (NS.cloud && NS.session.get()) NS.cloud.sync();
+    if (NS.loadSiteSettings) NS.loadSiteSettings();
   });
 })();

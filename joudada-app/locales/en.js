@@ -11,6 +11,7 @@ window.JOUDADA_LOCALES.en = {
   "docs.explore": "Explore",
   "nav.login": "Log in",
   "nav.logout": "Log out",
+  "nav.admin": "Admin panel",
   "nav.menu": "Menu",
 
   "home.eyebrow": "For teachers",
@@ -95,8 +96,8 @@ window.JOUDADA_LOCALES.en = {
   "subjects.art": "Art education",
   "subjects.sport": "Physical education",
 
-  "common.pdf": "PDF",
-  "common.word": "Word",
+  "common.pdf": "Download PDF",
+  "common.word": "Download Word",
   "common.print": "Print",
   "common.save": "Save",
   "common.cancel": "Cancel",

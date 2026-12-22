@@ -467,6 +467,21 @@
 .empty .icon { width: 42px; height: 42px; color: var(--brand-300); margin-bottom: 10px; }
 .empty p { margin-bottom: 12px; }
 
+/* Bandeau d'annonce (réglage admin) */
+.site-announcement {
+  background: linear-gradient(135deg, var(--brand-700), var(--brand-800));
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 9px 0;
+}
+.site-announcement .container {
+  text-align: center;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Affiche joudada (document) ---------- */
 .affiche {
   --doc-accent: #6a3d9a;

@@ -140,7 +140,7 @@ function clearCookie(): string {
   return "joudada_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 }
 
-async function currentUid(req: Request): Promise<string | null> {
+async function verifyUid(req: Request): Promise<string | null> {
   const auth = req.headers.get("authorization") || "";
   if (/^bearer\s+/i.test(auth)) {
     const uid = await verifySession(auth.replace(/^bearer\s+/i, "").trim());
@@ -149,15 +149,45 @@ async function currentUid(req: Request): Promise<string | null> {
   return await verifySession(getCookie(req, "joudada_session"));
 }
 
-function publicUser(u: any): any {
+async function getProfile(uid: string): Promise<any | null> {
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/profiles?select=*&id=eq." + encodeURIComponent(uid) + "&limit=1",
+  );
+  if (status === 200 && Array.isArray(payload)) return payload[0] || null;
+  return null;
+}
+
+async function currentUid(req: Request): Promise<string | null> {
+  const uid = await verifyUid(req);
+  if (!uid) return null;
+  const prof = await getProfile(uid);
+  if (!prof || prof.suspended === true) return null;
+  return uid;
+}
+
+async function requireAdmin(req: Request): Promise<{ uid: string } | Response> {
+  const uid = await verifyUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const prof = await getProfile(uid);
+  if (!prof || prof.role !== "admin" || prof.suspended === true) {
+    return json({ error: "Accès réservé à l'administrateur.", code: "forbidden" }, 403);
+  }
+  return { uid };
+}
+
+function publicUser(u: any, profile?: any): any {
   const meta = (u && u.user_metadata) || {};
   const email = String((u && u.email) || "");
-  const name = String(meta.full_name || meta.name || email.split("@")[0] || "");
+  const name = String(
+    (profile && profile.full_name) || meta.full_name || meta.name || email.split("@")[0] || "",
+  );
   return {
     id: u.id,
     name,
     email,
-    school: String(meta.school || ""),
+    school: String((profile && profile.school) || meta.school || ""),
+    role: (profile && profile.role) || "teacher",
     created_at: String((u && u.created_at) || ""),
   };
 }
@@ -166,6 +196,70 @@ async function adminGetUser(uid: string): Promise<any | null> {
   const { status, payload } = await sbFetch("GET", "/auth/v1/admin/users/" + encodeURIComponent(uid));
   if (status === 200 && payload && payload.id) return payload;
   return null;
+}
+
+// ---------- Réglages du site ----------
+const SETTING_DEFAULTS: Record<string, any> = {
+  ai_enabled: true,
+  generate_limit_per_hour: 30,
+  default_design: "classic",
+  default_color: "#6A3D9A",
+  announcement: "",
+};
+
+async function getSettings(): Promise<Record<string, any>> {
+  const settings: Record<string, any> = { ...SETTING_DEFAULTS };
+  const { status, payload } = await sbFetch("GET", "/rest/v1/settings?select=key,value");
+  if (status === 200 && Array.isArray(payload)) {
+    for (const row of payload) {
+      if (row && row.key in settings && row.value !== undefined) settings[row.key] = row.value;
+    }
+  }
+  return settings;
+}
+
+function publicSettings(s: Record<string, any>) {
+  return {
+    ai_enabled: s.ai_enabled !== false,
+    generate_limit_per_hour: Math.max(1, Number(s.generate_limit_per_hour) || 30),
+    default_design: DESIGNS.includes(s.default_design) ? s.default_design : "classic",
+    default_color: COLOR_RE.test(String(s.default_color || "")) ? String(s.default_color).toUpperCase() : "#6A3D9A",
+    announcement: String(s.announcement || "").slice(0, 300),
+  };
+}
+
+async function saveSetting(key: string, value: any): Promise<boolean> {
+  const { status } = await sbFetch(
+    "POST",
+    "/rest/v1/settings?on_conflict=key",
+    { key, value, updated_at: new Date().toISOString() },
+    { Prefer: "resolution=merge-duplicates,return=minimal" },
+  );
+  return status === 200 || status === 201;
+}
+
+async function logGeneration(record: Record<string, any>): Promise<void> {
+  try {
+    await sbFetch(
+      "POST",
+      "/rest/v1/generations",
+      {
+        user_id: record.user_id || null,
+        provider: record.provider || "deepseek",
+        model: record.model || "",
+        status: record.status || "ok",
+        prompt_tokens: record.prompt_tokens || 0,
+        completion_tokens: record.completion_tokens || 0,
+        total_tokens: record.total_tokens || 0,
+        cached_tokens: record.cached_tokens || 0,
+        reasoning_tokens: record.reasoning_tokens || 0,
+        duration_ms: record.duration_ms || 0,
+      },
+      { Prefer: "return=minimal" },
+    );
+  } catch {
+    // le journal ne doit jamais bloquer une génération
+  }
 }
 
 // ---------- Auth routes ----------
@@ -190,13 +284,14 @@ async function handleSignup(req: Request): Promise<Response> {
   if ((status !== 200 && status !== 201) || !payload || !payload.id) {
     return json({ error: "Service de comptes indisponible. Réessayez.", code: "server_error" }, 503);
   }
-  const user = publicUser(payload);
   await sbFetch(
     "POST",
     "/rest/v1/profiles",
-    { id: user.id, full_name: name, school },
+    { id: payload.id, full_name: name, school },
     { Prefer: "resolution=merge-duplicates,return=minimal" },
   );
+  const profile = await getProfile(payload.id);
+  const user = publicUser(payload, profile);
   const token = await signSession(user.id);
   return json({ user, token }, 201, { "Set-Cookie": sessionCookie(token) });
 }
@@ -213,8 +308,12 @@ async function handleLogin(req: Request): Promise<Response> {
   );
   if (status === 200 && payload && payload.user) {
     const user = publicUser(payload.user);
+    const profile = await getProfile(user.id);
+    if (profile && profile.suspended === true) {
+      return json({ error: "Compte suspendu. Contactez l'administrateur.", code: "account_suspended" }, 403);
+    }
     const token = await signSession(user.id);
-    return json({ user, token }, 200, { "Set-Cookie": sessionCookie(token) });
+    return json({ user: publicUser(payload.user, profile), token }, 200, { "Set-Cookie": sessionCookie(token) });
   }
   if ([400, 401, 422].includes(status)) {
     return json({ error: "Identifiants incorrects.", code: "invalid_credentials" }, 401);
@@ -227,7 +326,8 @@ async function handleMe(req: Request): Promise<Response> {
   if (!uid) return json({ user: null });
   const user = await adminGetUser(uid);
   if (!user) return json({ user: null }, 200, { "Set-Cookie": clearCookie() });
-  return json({ user: publicUser(user) });
+  const profile = await getProfile(uid);
+  return json({ user: publicUser(user, profile) });
 }
 
 async function handleProfile(req: Request): Promise<Response> {
@@ -251,7 +351,8 @@ async function handleProfile(req: Request): Promise<Response> {
     { full_name: name, school },
     { Prefer: "return=minimal" },
   );
-  return json({ user: publicUser(payload) });
+  const profile = await getProfile(uid);
+  return json({ user: publicUser(payload, profile) });
 }
 
 // ---------- Fiches ----------
@@ -652,11 +753,11 @@ function normalizeContent(data: any, payload: Record<string, any>): any {
 const rateHits = new Map<string, number[]>();
 const RATE_LIMIT = Math.max(1, Number(env("GENERATE_LIMIT_PER_HOUR", "30")) || 30);
 
-function rateLimited(ip: string): boolean {
+function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   const now = Date.now();
   const cutoff = now - 3600_000;
   const list = (rateHits.get(ip) || []).filter((t) => t > cutoff);
-  if (list.length >= RATE_LIMIT) {
+  if (list.length >= limit) {
     rateHits.set(ip, list);
     return true;
   }
@@ -677,8 +778,13 @@ async function handleGenerate(req: Request): Promise<Response> {
     req.headers.get("cf-connecting-ip") ||
     (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
     "unknown";
-  if (rateLimited(ip)) {
+  const settings = await getSettings();
+  const limit = Math.max(1, Number(settings.generate_limit_per_hour) || RATE_LIMIT);
+  if (rateLimited(ip, limit)) {
     return json({ error: "Limite de générations atteinte pour le moment. Réessayez plus tard.", code: "rate_limit" }, 429);
+  }
+  if (settings.ai_enabled === false) {
+    return json({ error: "La génération IA est désactivée par l'administrateur.", code: "ai_disabled" }, 503);
   }
   const raw = (await req.json().catch(() => null)) as Record<string, any> | null;
   if (!raw || typeof raw !== "object") {
@@ -689,6 +795,13 @@ async function handleGenerate(req: Request): Promise<Response> {
     payload = validatePayload(raw);
   } catch (err: any) {
     return json({ error: err.message || "Requête invalide.", code: err.code || "validation.error" }, err.status || 400);
+  }
+
+  let userId: string | null = null;
+  try {
+    userId = await currentUid(req);
+  } catch {
+    userId = null;
   }
 
   const apiKey = env("DEEPSEEK_API_KEY");
@@ -743,11 +856,152 @@ async function handleGenerate(req: Request): Promise<Response> {
     const parsed = parseJsonObject(text);
     if (!parsed) throw new Error("invalid JSON");
     const content = normalizeContent(parsed, payload);
+    await logGeneration({
+      user_id: userId,
+      provider: "deepseek",
+      model,
+      status: "ok",
+      prompt_tokens: usage.prompt_tokens,
+      completion_tokens: usage.completion_tokens,
+      total_tokens: usage.total_tokens,
+      cached_tokens: usage.cached_tokens,
+      reasoning_tokens: usage.reasoning_tokens,
+      duration_ms: usage.duration_ms,
+    });
     return json({ content, provider: "deepseek", usage });
   } catch (err) {
     console.error("[generate] fallback:", err instanceof Error ? err.message : String(err));
+    await logGeneration({
+      user_id: userId,
+      provider: "deepseek",
+      model,
+      status: "error",
+      duration_ms: Date.now() - started,
+    });
     return json({ error: "Génération IA indisponible.", code: "generation_failed" }, 502);
   }
+}
+
+// ---------- Administration ----------
+async function handleAdminStats(): Promise<Response> {
+  const [authRes, profRes, fichesRes, genRes] = await Promise.all([
+    sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000"),
+    sbFetch("GET", "/rest/v1/profiles?select=*"),
+    sbFetch("GET", "/rest/v1/fiches?select=id,user_id,visibility,status,updated_at"),
+    sbFetch("GET", "/rest/v1/generations?select=*&order=created_at.desc&limit=5000"),
+  ]);
+  const authUsers = authRes.payload && Array.isArray(authRes.payload.users) ? authRes.payload.users : [];
+  const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
+  const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
+  const gens = Array.isArray(genRes.payload) ? genRes.payload : [];
+  const now = new Date();
+  const todayStart = new Date(now.toISOString().slice(0, 10) + "T00:00:00.000Z").getTime();
+  const weekStart = now.getTime() - 7 * 86400000;
+  const tokens = { prompt: 0, completion: 0, total: 0, cached: 0 };
+  for (const g of gens) {
+    tokens.prompt += Number(g.prompt_tokens) || 0;
+    tokens.completion += Number(g.completion_tokens) || 0;
+    tokens.total += Number(g.total_tokens) || 0;
+    tokens.cached += Number(g.cached_tokens) || 0;
+  }
+  const nonCached = Math.max(0, tokens.prompt - tokens.cached);
+  // Estimation DeepSeek (deepseek-chat) : entrée non cachée 0,27 $/M, cache 0,07 $/M, sortie 1,10 $/M
+  const costUsd = (nonCached * 0.27 + tokens.cached * 0.07 + tokens.completion * 1.1) / 1e6;
+  const counts = new Map<string, number>();
+  for (const g of gens) {
+    const k = String(g.created_at || "").slice(0, 10);
+    if (k) counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const series: Array<{ date: string; label: string; count: number }> = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    series.push({ date: key, label: key.slice(5), count: counts.get(key) || 0 });
+  }
+  const profMap = new Map(profiles.map((p: any) => [p.id, p]));
+  const authMap = new Map(authUsers.map((u: any) => [u.id, u]));
+  const userLabel = (uid: string) => {
+    if (!uid) return "Invité";
+    const p: any = profMap.get(uid);
+    if (p && p.full_name) return p.full_name;
+    const u: any = authMap.get(uid);
+    return (u && u.email) || p?.full_name || "Utilisateur";
+  };
+  const recent = gens.slice(0, 12).map((g: any) => ({
+    id: g.id,
+    created_at: g.created_at,
+    status: g.status,
+    model: g.model,
+    total_tokens: Number(g.total_tokens) || 0,
+    prompt_tokens: Number(g.prompt_tokens) || 0,
+    completion_tokens: Number(g.completion_tokens) || 0,
+    user: userLabel(g.user_id),
+  }));
+  return json({
+    usersCount: authUsers.length,
+    adminsCount: profiles.filter((p: any) => p.role === "admin").length,
+    suspendedCount: profiles.filter((p: any) => p.suspended === true).length,
+    fichesCount: fiches.length,
+    publicFichesCount: fiches.filter((f: any) => f.visibility === "public" && f.status === "published").length,
+    generationsCount: gens.length,
+    generationsToday: gens.filter((g: any) => new Date(g.created_at).getTime() >= todayStart).length,
+    generationsWeek: gens.filter((g: any) => new Date(g.created_at).getTime() >= weekStart).length,
+    tokens,
+    costUsd,
+    costMad: costUsd * 10,
+    series,
+    recent,
+  });
+}
+
+async function handleAdminUsers(): Promise<Response> {
+  const [authRes, profRes, fichesRes] = await Promise.all([
+    sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000"),
+    sbFetch("GET", "/rest/v1/profiles?select=*"),
+    sbFetch("GET", "/rest/v1/fiches?select=user_id"),
+  ]);
+  const authUsers = authRes.payload && Array.isArray(authRes.payload.users) ? authRes.payload.users : [];
+  const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
+  const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
+  const counts = new Map<string, number>();
+  for (const f of fiches) counts.set(f.user_id, (counts.get(f.user_id) || 0) + 1);
+  const profMap = new Map(profiles.map((p: any) => [p.id, p]));
+  const users = authUsers
+    .map((u: any) => {
+      const p: any = profMap.get(u.id) || {};
+      const meta = u.user_metadata || {};
+      return {
+        id: u.id,
+        email: u.email || "",
+        name: p.full_name || meta.full_name || "",
+        school: p.school || meta.school || "",
+        role: p.role || "teacher",
+        suspended: p.suspended === true,
+        created_at: u.created_at || "",
+        last_sign_in_at: u.last_sign_in_at || "",
+        fiches_count: counts.get(u.id) || 0,
+      };
+    })
+    .sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at)));
+  return json({ users });
+}
+
+async function handleAdminFiches(): Promise<Response> {
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/fiches?select=*&order=updated_at.desc",
+  );
+  if (status !== 200 || !Array.isArray(payload)) {
+    return json({ error: "Lecture des fiches impossible.", code: "server_error" }, 503);
+  }
+  return json({ fiches: payload.map(fichePublic) });
+}
+
+function randomPassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes).map((b) => chars[b % chars.length]).join("");
 }
 
 // ---------- Routeur ----------
@@ -787,6 +1041,153 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return await handleFicheDelete(req, id);
     }
     if (req.method === "POST" && path === "/generate") return await handleGenerate(req);
+
+    // Réglages publics (design/couleur par défaut, annonce, IA activée)
+    if (req.method === "GET" && path === "/settings") {
+      return json(publicSettings(await getSettings()));
+    }
+
+    // ---------- Routes admin ----------
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      const admin = await requireAdmin(req);
+      if (admin instanceof Response) return admin;
+      const adminUid = admin.uid;
+
+      if (req.method === "GET" && path === "/admin/stats") return await handleAdminStats();
+      if (req.method === "GET" && path === "/admin/users") return await handleAdminUsers();
+      if (req.method === "GET" && path === "/admin/fiches") return await handleAdminFiches();
+
+      if (path === "/admin/settings") {
+        if (req.method === "GET") return json(publicSettings(await getSettings()));
+        if (req.method === "POST") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const updates: Array<[string, any]> = [];
+          if ("ai_enabled" in data) updates.push(["ai_enabled", data.ai_enabled === true]);
+          if ("generate_limit_per_hour" in data) {
+            const n = Number(data.generate_limit_per_hour);
+            if (!Number.isFinite(n) || n < 1 || n > 1000) {
+              return json({ error: "La limite doit être entre 1 et 1000.", code: "validation.limit" }, 400);
+            }
+            updates.push(["generate_limit_per_hour", Math.floor(n)]);
+          }
+          if ("default_design" in data) {
+            if (!DESIGNS.includes(data.default_design)) {
+              return json({ error: "Design invalide.", code: "validation.design" }, 400);
+            }
+            updates.push(["default_design", data.default_design]);
+          }
+          if ("default_color" in data) {
+            const c = String(data.default_color || "").trim();
+            if (!COLOR_RE.test(c)) return json({ error: "Couleur invalide.", code: "validation.color" }, 400);
+            updates.push(["default_color", c.toUpperCase()]);
+          }
+          if ("announcement" in data) updates.push(["announcement", String(data.announcement || "").slice(0, 300)]);
+          for (const [key, value] of updates) {
+            const ok = await saveSetting(key, value);
+            if (!ok) return json({ error: "Enregistrement des réglages impossible.", code: "server_error" }, 503);
+          }
+          return json(publicSettings(await getSettings()));
+        }
+      }
+
+      const userMatch = path.match(/^\/admin\/users\/([^/]+)(?:\/(role|suspend|password))?$/);
+      if (userMatch) {
+        const targetId = decodeURIComponent(userMatch[1]);
+        const action = userMatch[2];
+        if (req.method === "POST" && action === "role") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const role = data.role === "admin" ? "admin" : data.role === "teacher" ? "teacher" : "";
+          if (!role) return json({ error: "Rôle invalide.", code: "validation.role" }, 400);
+          if (targetId === adminUid && role !== "admin") {
+            return json({ error: "Impossible de retirer votre propre rôle admin.", code: "self_role" }, 400);
+          }
+          const { status } = await sbFetch(
+            "PATCH",
+            "/rest/v1/profiles?id=eq." + encodeURIComponent(targetId),
+            { role },
+            { Prefer: "return=minimal" },
+          );
+          if (status !== 204 && status !== 200) return json({ error: "Mise à jour impossible.", code: "server_error" }, 503);
+          return json({ ok: true, role });
+        }
+        if (req.method === "POST" && action === "suspend") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const suspended = data.suspended === true;
+          if (targetId === adminUid && suspended) {
+            return json({ error: "Impossible de vous suspendre vous-même.", code: "self_suspend" }, 400);
+          }
+          const { status } = await sbFetch(
+            "PATCH",
+            "/rest/v1/profiles?id=eq." + encodeURIComponent(targetId),
+            { suspended },
+            { Prefer: "return=minimal" },
+          );
+          if (status !== 204 && status !== 200) return json({ error: "Mise à jour impossible.", code: "server_error" }, 503);
+          return json({ ok: true, suspended });
+        }
+        if (req.method === "POST" && action === "password") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const password = String(data.password || "").trim() || randomPassword();
+          if (password.length < 6) {
+            return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+          }
+          const { status } = await sbFetch(
+            "PUT",
+            "/auth/v1/admin/users/" + encodeURIComponent(targetId),
+            { password },
+          );
+          if (status !== 200) return json({ error: "Réinitialisation impossible.", code: "server_error" }, 503);
+          return json({ ok: true, password });
+        }
+        if (req.method === "DELETE" && !action) {
+          if (targetId === adminUid) {
+            return json({ error: "Impossible de supprimer votre propre compte.", code: "self_delete" }, 400);
+          }
+          const { status } = await sbFetch("DELETE", "/auth/v1/admin/users/" + encodeURIComponent(targetId));
+          if (status !== 200 && status !== 204) return json({ error: "Suppression impossible.", code: "server_error" }, 503);
+          return json({ ok: true });
+        }
+      }
+
+      const ficheMatch = path.match(/^\/admin\/fiches\/([^/]+)$/);
+      if (ficheMatch) {
+        const ficheId = decodeURIComponent(ficheMatch[1]);
+        if (req.method === "POST") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const patch: Record<string, any> = {};
+          if ("visibility" in data) {
+            if (!["public", "private"].includes(data.visibility)) {
+              return json({ error: "Visibilité invalide.", code: "validation.visibility" }, 400);
+            }
+            patch.visibility = data.visibility;
+            patch.status = data.visibility === "public" ? "published" : "draft";
+          }
+          if (!Object.keys(patch).length) return json({ error: "Rien à modifier.", code: "validation.payload" }, 400);
+          const { status, payload } = await sbFetch(
+            "PATCH",
+            "/rest/v1/fiches?id=eq." + encodeURIComponent(ficheId),
+            patch,
+            { Prefer: "return=representation" },
+          );
+          if (status !== 200 || !Array.isArray(payload) || !payload.length) {
+            return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+          }
+          return json({ fiche: fichePublic(payload[0]) });
+        }
+        if (req.method === "DELETE") {
+          const { status, payload } = await sbFetch(
+            "DELETE",
+            "/rest/v1/fiches?id=eq." + encodeURIComponent(ficheId),
+            undefined,
+            { Prefer: "return=representation" },
+          );
+          const deleted = status === 200 && Array.isArray(payload) && payload.length > 0;
+          if (!deleted) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+          return json({ ok: true });
+        }
+      }
+    }
+
     return json({ error: "Introuvable.", code: "not_found" }, 404);
   } catch (err) {
     console.error("[api] unexpected error:", err);
