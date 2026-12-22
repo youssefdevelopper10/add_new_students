@@ -258,7 +258,7 @@ window.JOUDADA_LOCALES.en = {
   "features.rtl.title": "RTL & multilingual",
   "features.rtl.desc": "Arabic lessons automatically switch to right-to-left reading; the interface and plans are available in French, Arabic and English.",
   "features.download.title": "Word / PDF download",
-  "features.download.desc": "Download your plan as Word (.doc) or print-ready A4 PDF, or export a standalone .html file.",
+  "features.download.desc": "Download your plan as Word (.doc) or print-ready A4 PDF.",
   "features.saved.title": "My generated plans",
   "features.saved.desc": "Find, reopen and delete the plans saved on your device.",
 

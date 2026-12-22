@@ -63,13 +63,6 @@
   }
 
   function bindToolbar() {
-    const htmlBtn = el("btn-html");
-    if (htmlBtn) {
-      htmlBtn.addEventListener("click", function () {
-        if (currentFiche) NS.exportHtml(currentFiche);
-      });
-    }
-
     const printBtn = el("btn-print");
     if (printBtn) {
       printBtn.addEventListener("click", function () {

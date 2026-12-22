@@ -130,46 +130,6 @@
     return ["ar", "fr", "en", "es"].indexOf(fallbackLang) >= 0 ? fallbackLang : "fr";
   }
 
-  function formatNumber(value) {
-    return String(Math.max(0, Number(value) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  }
-
-  /* Encart technique : usage de l'API DeepSeek pour cette fiche. */
-  function usageHtml(usage, tr, esc) {
-    if (!usage || typeof usage !== "object") return "";
-    const prompt = Number(usage.prompt_tokens) || 0;
-    const completion = Number(usage.completion_tokens) || 0;
-    const total = Number(usage.total_tokens) || prompt + completion;
-    if (!total && !prompt && !completion) return "";
-
-    const chip = function (label, value) {
-      return (
-        '<span class="usage-chip"><b>' + esc(label) + "</b> " + esc(value) + "</span>"
-      );
-    };
-    const chips = [];
-    if (usage.model) chips.push(chip(tr("usage.model"), String(usage.model)));
-    chips.push(chip(tr("usage.prompt"), formatNumber(prompt)));
-    chips.push(chip(tr("usage.completion"), formatNumber(completion)));
-    chips.push(chip(tr("usage.total"), formatNumber(total)));
-    if (Number(usage.cached_tokens) > 0) {
-      chips.push(chip(tr("usage.cached"), formatNumber(usage.cached_tokens)));
-    }
-    if (Number(usage.reasoning_tokens) > 0) {
-      chips.push(chip(tr("usage.reasoning"), formatNumber(usage.reasoning_tokens)));
-    }
-    if (Number(usage.duration_ms) > 0) {
-      chips.push(chip(tr("usage.duration"), (Number(usage.duration_ms) / 1000).toFixed(2) + " s"));
-    }
-
-    return (
-      '<div class="affiche-usage">' +
-      '<span class="affiche-usage-head"><i></i>' + esc(tr("usage.title")) + "</span>" +
-      '<span class="usage-chips">' + chips.join("") + "</span>" +
-      "</div>"
-    );
-  }
-
   function renderAffiche(fiche) {
     const c = fiche.content || {};
     const m = c.meta || {};
@@ -274,7 +234,6 @@
 
       phasesHtml +
       notesHtml +
-      usageHtml(fiche.usage, tr, esc) +
 
       '<footer class="affiche-footer">' +
       "<span>" + esc(tr("joudada.generatedBy")) + "</span>" +
