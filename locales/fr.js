@@ -11,6 +11,7 @@ window.JOUDADA_LOCALES.fr = {
   "docs.explore": "Explorer",
   "nav.login": "Connexion",
   "nav.logout": "Déconnexion",
+  "nav.admin": "Administration",
   "nav.menu": "Menu",
 
   "home.eyebrow": "Pour les enseignants",
@@ -95,8 +96,8 @@ window.JOUDADA_LOCALES.fr = {
   "subjects.art": "Éducation artistique",
   "subjects.sport": "Éducation physique",
 
-  "common.pdf": "PDF",
-  "common.word": "Word",
+  "common.pdf": "Télécharger PDF",
+  "common.word": "Télécharger Word",
   "common.print": "Imprimer",
   "common.save": "Enregistrer",
   "common.cancel": "Annuler",

@@ -11,6 +11,7 @@ window.JOUDADA_LOCALES.ar = {
   "docs.explore": "استكشف",
   "nav.login": "تسجيل الدخول",
   "nav.logout": "تسجيل الخروج",
+  "nav.admin": "الإدارة",
   "nav.menu": "القائمة",
 
   "home.eyebrow": "للمدرّسين والمدرّسات",
@@ -95,8 +96,8 @@ window.JOUDADA_LOCALES.ar = {
   "subjects.art": "التربية الفنية",
   "subjects.sport": "التربية البدنية",
 
-  "common.pdf": "PDF",
-  "common.word": "Word",
+  "common.pdf": "تحميل PDF",
+  "common.word": "تحميل Word",
   "common.print": "طباعة",
   "common.save": "حفظ",
   "common.cancel": "إلغاء",
