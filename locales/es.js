@@ -1,0 +1,70 @@
+/* Locale partielle espagnole : utilisée pour le contenu des fiches
+   de la matière « Espagnol » (langue de la fiche = es). L'interface
+   reste en français / arabe / anglais. */
+window.JOUDADA_LOCALES = window.JOUDADA_LOCALES || {};
+window.JOUDADA_LOCALES.es = {
+  "brand.parent": "par Ousstadi.com",
+
+  "common.minutes": "min",
+  "filters.level": "Nivel",
+  "generator.unit": "Unidad",
+
+  "levels.cp": "CP",
+  "levels.ce1": "CE1",
+  "levels.ce2": "CE2",
+  "levels.cm1": "CM1",
+  "levels.cm2": "CM2",
+  "levels.6ap": "6AP",
+  "levels.1ac": "1AC",
+  "levels.2ac": "2AC",
+  "levels.3ac": "3AC",
+  "levels.tc": "Tronco común (TC)",
+  "levels.1bac": "1BAC",
+  "levels.2bac": "2BAC",
+
+  "subjects.arabe": "Árabe",
+  "subjects.francais": "Lengua francesa",
+  "subjects.anglais": "Inglés",
+  "subjects.espagnol": "Español",
+  "subjects.amazigh": "Lengua amazigue",
+  "subjects.maths": "Matemáticas",
+  "subjects.sciences": "Ciencias",
+  "subjects.svt": "Ciencias de la vida y de la Tierra (SVT)",
+  "subjects.pc": "Física y Química",
+  "subjects.informatique": "Informática",
+  "subjects.social": "Historia y Geografía",
+  "subjects.islamique": "Educación islámica",
+  "subjects.philosophie": "Filosofía",
+  "subjects.economie": "Ciencias económicas",
+  "subjects.gestion": "Ciencias de la gestión",
+  "subjects.droit": "Derecho",
+  "subjects.art": "Educación artística",
+  "subjects.sport": "Educación física",
+
+  "joudada.ficheTitle": "Ficha pedagógica",
+  "joudada.domaine": "Área",
+  "joudada.lecon": "Lección",
+  "joudada.steps": "Etapas",
+  "joudada.teacherActivities": "Actividades del profesor",
+  "joudada.learnerActivities": "Actividades del alumno",
+  "joudada.objectifs": "Objetivos de aprendizaje",
+  "joudada.materiel": "Materiales",
+  "joudada.duree": "Duración",
+  "joudada.notes": "Notas",
+  "joudada.generatedBy": "Generado con Fiches.ma — Ousstadi.com",
+
+  "usage.title": "Uso de la API",
+  "usage.model": "Modelo",
+  "usage.prompt": "Entrada",
+  "usage.completion": "Salida",
+  "usage.total": "Total",
+  "usage.cached": "Caché",
+  "usage.reasoning": "Razonamiento",
+  "usage.duration": "Duración",
+
+  "phases.miseEnSituation": "Situación inicial",
+  "phases.decouverte": "Descubrimiento",
+  "phases.construction": "Construcción",
+  "phases.exercisation": "Práctica",
+  "phases.evaluation": "Evaluación"
+};

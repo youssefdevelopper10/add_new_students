@@ -1,0 +1,384 @@
+/* ============================================================
+   generator.js — formulaire rapide (accueil) + page générateur
+   Gère toute leçon : sélection d'une suggestion ou saisie libre.
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  const NS = window.Joudada;
+  let editingId = null;
+
+  const LANG_LABELS = { ar: "العربية", fr: "Français", en: "English", es: "Español" };
+  const DESIGNS =
+    Array.isArray(NS.config.designs) && NS.config.designs.length
+      ? NS.config.designs
+      : ["classic", "modern", "minimal", "royal"];
+  const PALETTE =
+    Array.isArray(NS.config.designColors) && NS.config.designColors.length
+      ? NS.config.designColors
+      : ["#6A3D9A"];
+
+  function normalizeColor(value) {
+    const s = String(value || "").trim();
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : "#6A3D9A";
+  }
+
+  let selectedDesign =
+    DESIGNS.indexOf(NS.config.defaultDesign) >= 0 ? NS.config.defaultDesign : "classic";
+  let selectedColor = normalizeColor(NS.config.defaultColor || "#6A3D9A");
+
+  const MESSAGES = {
+    ar: {
+      title: "أدخل عنوانا للدرس (3 أحرف على الأقل).",
+      duration: "المدة يجب أن تكون بين 15 و180 دقيقة."
+    },
+    fr: {
+      title: "Saisissez une leçon (3 caractères minimum).",
+      duration: "La durée doit être comprise entre 15 et 180 minutes."
+    },
+    en: {
+      title: "Enter a lesson (at least 3 characters).",
+      duration: "Duration must be between 15 and 180 minutes."
+    }
+  };
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function msg(key) {
+    const loc = NS.i18n.locale();
+    return (MESSAGES[loc] || MESSAGES.fr)[key];
+  }
+
+  function fillSelect(select, values, keyPrefix, fallback) {
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = values
+      .map(function (value) {
+        return (
+          '<option value="' + value + '">' +
+          NS.escapeHtml(NS.i18n.t(keyPrefix + value)) +
+          "</option>"
+        );
+      })
+      .join("");
+    if (current && values.indexOf(current) >= 0) {
+      select.value = current;
+    } else if (fallback && values.indexOf(fallback) >= 0) {
+      select.value = fallback;
+    }
+  }
+
+  /* Niveaux groupés par cycle (Primaire / Collège / Lycée) */
+  function fillLevelSelect(select, fallback) {
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = NS.levelOptionsHtml(false);
+    if (current && NS.config.levels.indexOf(current) >= 0) {
+      select.value = current;
+    } else if (fallback && NS.config.levels.indexOf(fallback) >= 0) {
+      select.value = fallback;
+    }
+  }
+
+  /* Matières : uniquement celles du cycle du niveau sélectionné */
+  function fillSubjectSelect(select, level, fallback) {
+    if (!select) return;
+    const allowed = NS.subjectsForLevel(level);
+    fillSelect(select, allowed, "subjects.", fallback && allowed.indexOf(fallback) >= 0 ? fallback : allowed[0]);
+  }
+
+  function fillQuickForm() {
+    const levelSel = el("q-level");
+    fillLevelSelect(levelSel, "ce2");
+    fillSubjectSelect(el("q-subject"), levelSel ? levelSel.value : "ce2", "francais");
+  }
+
+  function fillFullForm() {
+    const levelSel = el("gen-level");
+    fillLevelSelect(levelSel, "ce2");
+    fillSubjectSelect(el("gen-subject"), levelSel ? levelSel.value : "ce2", "francais");
+
+    const langSel = el("gen-language");
+    if (langSel) {
+      const contentLocales = NS.config.contentLocales || NS.config.locales;
+      const current = langSel.value;
+      langSel.innerHTML =
+        '<option value="">' + NS.escapeHtml(NS.i18n.t("generator.languageAuto")) + "</option>" +
+        contentLocales
+          .map(function (locale) {
+            return '<option value="' + locale + '">' + (LANG_LABELS[locale] || locale) + "</option>";
+          })
+          .join("");
+      if (current && contentLocales.indexOf(current) >= 0) {
+        langSel.value = current;
+      } else {
+        langSel.value = "";
+      }
+    }
+  }
+
+  /* ---------- Choix du design et de la couleur de la fiche ---------- */
+  function renderStylePicker() {
+    const picker = el("design-picker");
+    if (picker) {
+      picker.innerHTML = DESIGNS.map(function (key) {
+        const active = key === selectedDesign;
+        return (
+          '<button type="button" class="design-option' + (active ? " is-active" : "") + '"' +
+          ' data-design="' + key + '" role="radio" aria-checked="' + (active ? "true" : "false") + '">' +
+          '<span class="design-preview design-preview--' + key + '" aria-hidden="true">' +
+          '<i class="dp-title"></i><i class="dp-row"></i><i class="dp-row dp-short"></i><i class="dp-band"></i>' +
+          "</span>" +
+          '<span class="design-name">' + NS.escapeHtml(NS.i18n.t("designs." + key + ".name")) + "</span>" +
+          '<span class="design-desc">' + NS.escapeHtml(NS.i18n.t("designs." + key + ".desc")) + "</span>" +
+          "</button>"
+        );
+      }).join("");
+      picker.style.setProperty("--thumb-accent", selectedColor);
+    }
+
+    const swatches = el("color-swatches");
+    if (swatches) {
+      swatches.innerHTML = PALETTE.map(function (color) {
+        const c = normalizeColor(color);
+        const active = c === selectedColor;
+        return (
+          '<button type="button" class="color-swatch' + (active ? " is-active" : "") + '"' +
+          ' data-color="' + c + '" role="radio" aria-checked="' + (active ? "true" : "false") + '"' +
+          ' aria-label="' + c + '" title="' + c + '" style="--swatch:' + c + '"></button>'
+        );
+      }).join("");
+    }
+
+    const input = el("gen-color-custom");
+    if (input) input.value = selectedColor;
+    const code = el("gen-color-code");
+    if (code) code.textContent = selectedColor;
+  }
+
+  function setDesign(key) {
+    if (DESIGNS.indexOf(key) < 0) return;
+    selectedDesign = key;
+    renderStylePicker();
+  }
+
+  function setColor(value) {
+    selectedColor = normalizeColor(value);
+    renderStylePicker();
+  }
+
+  function bindStylePicker() {
+    renderStylePicker();
+
+    const picker = el("design-picker");
+    if (picker) {
+      picker.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-design]");
+        if (button) setDesign(button.getAttribute("data-design"));
+      });
+    }
+
+    const swatches = el("color-swatches");
+    if (swatches) {
+      swatches.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-color]");
+        if (button) setColor(button.getAttribute("data-color"));
+      });
+    }
+
+    const customColor = el("gen-color-custom");
+    if (customColor) {
+      customColor.addEventListener("input", function () {
+        setColor(customColor.value);
+      });
+    }
+  }
+
+  function prefillFullForm() {
+    const id = NS.getParam("id");
+    if (!id) return;
+
+    const fiche = NS.data.getFiche(id);
+    if (!fiche || NS.data.isSeed(id)) return;
+
+    editingId = id;
+    const content = fiche.content;
+    const m = content.meta || {};
+
+    if (el("gen-level")) el("gen-level").value = m.level;
+    if (el("gen-subject")) el("gen-subject").value = m.subject;
+    if (el("gen-unit")) el("gen-unit").value = m.unit || "";
+    if (el("gen-title")) el("gen-title").value = m.title || "";
+    if (el("gen-duration")) el("gen-duration").value = m.duration_min || 45;
+    if (el("gen-material")) {
+      el("gen-material").value = Array.isArray(content.materiel)
+        ? content.materiel.join(", ")
+        : content.materiel || "";
+    }
+    if (el("gen-language")) el("gen-language").value = m.language || "";
+    if (el("gen-notes")) el("gen-notes").value = content.notes || "";
+
+    setDesign(DESIGNS.indexOf(fiche.design) >= 0 ? fiche.design : "classic");
+    setColor(fiche.color || NS.config.defaultColor || "#6A3D9A");
+  }
+
+  function setLoading(button, loading) {
+    if (!button) return;
+    button.classList.toggle("is-loading", loading);
+    button.disabled = loading;
+  }
+
+  function validate(title, duration, titleField, durationField) {
+    if (title.length < 3) {
+      NS.toast(msg("title"), "error");
+      const field = el(titleField);
+      if (field) field.focus();
+      return false;
+    }
+    if (!(duration >= 15 && duration <= 180)) {
+      NS.toast(msg("duration"), "error");
+      const field = el(durationField);
+      if (field) field.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function saveGenerated(result, extra) {
+    const user = NS.session.get();
+    return NS.data.saveFiche(
+      Object.assign(
+        {
+          author: user ? user.name : "Invité",
+          author_email: user ? user.email : null,
+          status: "published",
+          visibility: "public",
+          provider: result.provider,
+          design: selectedDesign,
+          color: selectedColor,
+          usage: result.usage || null,
+          content: result.content
+        },
+        extra || {}
+      )
+    );
+  }
+
+  /* ---------- Formulaire rapide de l'accueil ---------- */
+  async function onQuickSubmit(event) {
+    event.preventDefault();
+
+    const title = (el("q-title").value || "").trim();
+    const duration = Number(el("q-duration").value) || 45;
+    if (!validate(title, duration, "q-title", "q-duration")) return;
+
+    const payload = {
+      level: el("q-level").value || "ce2",
+      subject: el("q-subject").value || "francais",
+      unit: "",
+      title: title,
+      duration: duration,
+      material: (el("q-material").value || "").trim(),
+      notes: "",
+      language: ""
+    };
+    /* Langue auto : script arabe / matière arabe -> ar, sinon langue de l'interface. */
+    payload.language = NS.detectLanguage(payload);
+
+    const button = el("q-submit");
+    setLoading(button, true);
+
+    try {
+      const result = await NS.api.generate(payload);
+      const saved = saveGenerated(result);
+      setLoading(button, false);
+      NS.toast(NS.i18n.t("toast.generated"), "success");
+      if (NS.modal) {
+        NS.modal.open(saved, { provider: result.provider });
+      } else {
+        window.location.href = "joudada.html?id=" + encodeURIComponent(saved.id) + "&created=1";
+      }
+    } catch (err) {
+      console.error(err);
+      NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
+      setLoading(button, false);
+    }
+  }
+
+  /* ---------- Page générateur complète ---------- */
+  async function onFullSubmit(event) {
+    event.preventDefault();
+
+    const title = (el("gen-title").value || "").trim();
+    const duration = Number(el("gen-duration").value) || 45;
+    if (!validate(title, duration, "gen-title", "gen-duration")) return;
+
+    const payload = {
+      level: el("gen-level").value || "ce2",
+      subject: el("gen-subject").value || "francais",
+      unit: (el("gen-unit").value || "").trim(),
+      title: title,
+      duration: duration,
+      material: (el("gen-material") ? el("gen-material").value || "" : "").trim(),
+      language: el("gen-language") ? el("gen-language").value : "",
+      notes: (el("gen-notes").value || "").trim()
+    };
+    payload.language = NS.detectLanguage(payload);
+
+    const button = el("gen-submit");
+    setLoading(button, true);
+
+    try {
+      const result = await NS.api.generate(payload);
+      const style = { design: selectedDesign, color: selectedColor };
+      const saved = saveGenerated(
+        result,
+        editingId ? Object.assign({ id: editingId }, style) : style
+      );
+      NS.toast(NS.i18n.t("toast.generated"), "success");
+      window.location.href = "joudada.html?id=" + encodeURIComponent(saved.id) + "&created=1";
+    } catch (err) {
+      console.error(err);
+      NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
+      setLoading(button, false);
+    }
+  }
+
+  function init() {
+    fillQuickForm();
+    fillFullForm();
+    bindStylePicker();
+    prefillFullForm();
+
+    const quickForm = el("quick-form");
+    if (quickForm) quickForm.addEventListener("submit", onQuickSubmit);
+
+    const fullForm = el("gen-form");
+    if (fullForm) fullForm.addEventListener("submit", onFullSubmit);
+
+    /* Quand le niveau change, on n'affiche que les matières de son cycle. */
+    const qLevel = el("q-level");
+    if (qLevel) {
+      qLevel.addEventListener("change", function () {
+        fillSubjectSelect(el("q-subject"), qLevel.value, "francais");
+      });
+    }
+    const genLevel = el("gen-level");
+    if (genLevel) {
+      genLevel.addEventListener("change", function () {
+        fillSubjectSelect(el("gen-subject"), genLevel.value, "francais");
+      });
+    }
+
+    document.addEventListener("joudada:locale", function () {
+      fillQuickForm();
+      fillFullForm();
+      renderStylePicker();
+    });
+  }
+
+  NS.ready(init);
+})();

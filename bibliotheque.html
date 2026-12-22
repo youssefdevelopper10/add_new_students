@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiches.ma — Bibliothèque de joudadas</title>
+  <meta name="description" content="Bibliothèque de joudadas (fiches pédagogiques) pour le primaire, le collège et le lycée au Maroc : filtrez par niveau et matière, recherchez par objectif et ouvrez la fiche.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body data-page="library" data-title-key="library.title">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="doc-main">
+    <!-- Barre de recherche (façon documentation) -->
+    <div class="doc-search">
+      <div class="doc-search-inner">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="home.searchPlaceholder" data-i18n-aria="filters.search">
+      </div>
+    </div>
+
+    <div class="doc-content">
+      <section id="library">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html" data-i18n="nav.home"></a>
+          <span class="crumb-sep" aria-hidden="true">›</span>
+          <span data-i18n="nav.library"></span>
+        </nav>
+
+        <div class="doc-title-row">
+          <h1 data-i18n="library.title"></h1>
+          <span class="count-pill" id="results-count"></span>
+        </div>
+        <hr class="doc-rule">
+        <p class="doc-lead" data-i18n="library.subtitle"></p>
+
+        <div class="filters doc-filters">
+          <div class="field">
+            <label for="level-filter" data-i18n="filters.level"></label>
+            <select class="select" id="level-filter"></select>
+          </div>
+          <div class="field">
+            <label for="subject-filter" data-i18n="filters.subject"></label>
+            <select class="select" id="subject-filter"></select>
+          </div>
+        </div>
+
+        <div class="docs-list" id="fiches-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- ================= Modale plein écran de la joudada ================= -->
+  <div class="joudada-modal" id="joudada-modal" hidden role="dialog" aria-modal="true" aria-label="Joudada">
+    <div class="modal-bar no-print">
+      <span class="modal-bar-title" data-i18n="modal.title"></span>
+      <span class="badge badge-muted modal-source hidden" id="modal-source"></span>
+      <span class="spacer"></span>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-sm" id="modal-html" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span data-i18n="modal.downloadHtml"></span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="modal-word" type="button">
+          <span data-i18n="common.word"></span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="modal-pdf" type="button">
+          <span data-i18n="common.pdf"></span>
+        </button>
+        <button class="btn btn-ghost btn-sm modal-close" id="modal-close" type="button" data-i18n-aria="common.close">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/cloud.js"></script>
+  <script src="assets/js/affiche.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/export-html.js"></script>
+  <script src="assets/js/export-word.js"></script>
+  <script src="assets/js/export-pdf.js"></script>
+  <script src="assets/js/modal.js"></script>
+  <script src="assets/js/library.js"></script>
+</body>
+</html>

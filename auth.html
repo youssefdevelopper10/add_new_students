@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiches.ma — الحساب</title>
+  <meta name="description" content="Connexion et création de compte Fiches.ma.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body data-page="auth" data-title-key="auth.loginTitle">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn btn-sm btn-secondary" id="tab-login" type="button" data-i18n="auth.loginTitle"></button>
+          <button class="btn btn-sm btn-ghost" id="tab-signup" type="button" data-i18n="auth.signupTitle"></button>
+        </div>
+
+        <h2 id="auth-heading"></h2>
+        <p class="muted" id="auth-sub"></p>
+
+        <form id="form-login" class="stack" novalidate>
+          <div class="field">
+            <label for="login-email" data-i18n="auth.email"></label>
+            <input class="input" id="login-email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="login-password" data-i18n="auth.password"></label>
+            <input class="input" id="login-password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.login"></button>
+        </form>
+
+        <form id="form-signup" class="stack hidden" novalidate>
+          <div class="field">
+            <label for="signup-name" data-i18n="auth.name"></label>
+            <input class="input" id="signup-name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="signup-email" data-i18n="auth.email"></label>
+            <input class="input" id="signup-email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="signup-password" data-i18n="auth.password"></label>
+            <input class="input" id="signup-password" type="password" autocomplete="new-password" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.signup"></button>
+        </form>
+
+        <p id="auth-error" class="notice hidden" style="background:var(--danger-soft);border-color:#fecaca;color:#991b1b;margin-top:16px"></p>
+
+        <div class="notice" style="margin-top:16px">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+          <span data-i18n="auth.demoNotice"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
