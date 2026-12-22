@@ -258,7 +258,7 @@ window.JOUDADA_LOCALES.fr = {
   "features.rtl.title": "RTL & multilingue",
   "features.rtl.desc": "Les leçons en arabe passent automatiquement en lecture de droite à gauche ; l'interface et les fiches existent en français, arabe et anglais.",
   "features.download.title": "Téléchargement Word / PDF",
-  "features.download.desc": "Téléchargez votre fiche en Word (.doc) ou en PDF prête à imprimer en A4, ou exportez un fichier .html autonome.",
+  "features.download.desc": "Téléchargez votre fiche en Word (.doc) ou en PDF prête à imprimer en A4.",
   "features.saved.title": "Mes fiches générées",
   "features.saved.desc": "Retrouvez, rouvrez et supprimez les fiches enregistrées sur votre appareil.",
 

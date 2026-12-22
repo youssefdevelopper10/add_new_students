@@ -258,7 +258,7 @@ window.JOUDADA_LOCALES.ar = {
   "features.rtl.title": "اتجاه RTL ومتعدد اللغات",
   "features.rtl.desc": "تنتقل دروس اللغة العربية تلقائيا إلى القراءة من اليمين إلى اليسار، والواجهة والجذاذات متوفرة بالفرنسية والعربية والإنجليزية.",
   "features.download.title": "تنزيل Word / PDF",
-  "features.download.desc": "نزّل جذاذتك بصيغة Word (.doc) أو PDF جاهزة للطباعة على ورق A4، أو صدّر ملف .html مستقلا.",
+  "features.download.desc": "نزّل جذاذتك بصيغة Word (.doc) أو PDF جاهزة للطباعة على ورق A4.",
   "features.saved.title": "جذاذاتي المُنشأة",
   "features.saved.desc": "استرجع جذاذاتك المحفوظة على جهازك أو أعد فتحها أو احذفها.",
 

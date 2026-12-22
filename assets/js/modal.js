@@ -101,13 +101,6 @@
     const closeBtn = el("modal-close");
     if (closeBtn) closeBtn.addEventListener("click", close);
 
-    const htmlBtn = el("modal-html");
-    if (htmlBtn) {
-      htmlBtn.addEventListener("click", function () {
-        if (currentFiche) NS.exportHtml(currentFiche);
-      });
-    }
-
     const pdfBtn = el("modal-pdf");
     if (pdfBtn) {
       pdfBtn.addEventListener("click", function () {
