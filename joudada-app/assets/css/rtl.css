@@ -1,0 +1,66 @@
+/* ============================================================
+   rtl.css — ajustements spécifiques au sens de lecture
+   La plupart des composants utilisent des propriétés logiques
+   (inline-start / inline-end) et basculent automatiquement.
+   ============================================================ */
+
+html[dir="rtl"] {
+  /* Le texte arabe a besoin d'un interlignage un peu plus large */
+  --rtl-line: 1.85;
+}
+
+html[dir="rtl"] body {
+  line-height: var(--rtl-line);
+}
+
+html[dir="rtl"] .hero h1,
+html[dir="rtl"] .affiche-title {
+  letter-spacing: 0;
+}
+
+/* Les icônes directionnelles doivent être miroir en RTL */
+html[dir="rtl"] .icon-directional {
+  transform: scaleX(-1);
+}
+
+/* L'affiche arabe utilise la police arabe et un interlignage adapté */
+.affiche[lang="ar"] {
+  font-family: var(--font-ar);
+  line-height: 1.85;
+}
+
+/* Alignement des cellules des tableaux, selon la langue de l'affiche
+   (et non la langue de l'interface). */
+.affiche[dir="rtl"] .fiche-meta-table th,
+.affiche[dir="rtl"] .fiche-meta-table td,
+.affiche[dir="rtl"] .step-table th,
+.affiche[dir="rtl"] .step-table td {
+  text-align: right;
+}
+
+/* Chevron des selects à gauche en RTL */
+html[dir="rtl"] .select {
+  background-position: left 13px center;
+}
+
+/* Champs de recherche : icône à droite */
+html[dir="rtl"] .search-field .search-icon {
+  inset-inline-start: 14px;
+}
+
+/* Les libellés latins (Fiches.ma) restent LTR dans un contexte arabe */
+html[dir="rtl"] .brand-text,
+html[dir="rtl"] .lang-tag,
+html[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+html[dir="rtl"] .brand {
+  flex-direction: row;
+}
+
+/* Le sélecteur de langue garde ses libellés natifs */
+html[dir="rtl"] .lang-select {
+  direction: ltr;
+}
