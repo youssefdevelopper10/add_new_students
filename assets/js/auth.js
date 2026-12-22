@@ -8,6 +8,7 @@
   const NS = window.Joudada;
 
   let mode = "login";
+  let signupsClosed = false;
 
   const MESSAGES = {
     ar: {
@@ -16,6 +17,8 @@
       password: "كلمة المرور قصيرة جدا (6 أحرف على الأقل).",
       exists: "هذا البريد مستعمل بالفعل.",
       invalid: "بيانات الدخول غير صحيحة.",
+      suspended: "تم حظر حسابك من طرف الإدارة.",
+      closed: "التسجيل مغلق حاليا. حاول لاحقا.",
       server: "تعذر الاتصال بالخادم. حاول مرة أخرى."
     },
     fr: {
@@ -24,6 +27,8 @@
       password: "Mot de passe trop court (6 caractères minimum).",
       exists: "Cet e-mail est déjà utilisé.",
       invalid: "Identifiants incorrects.",
+      suspended: "Votre compte a été bloqué par l'administrateur.",
+      closed: "Les inscriptions sont fermées pour le moment.",
       server: "Connexion au serveur impossible. Réessayez."
     },
     en: {
@@ -32,6 +37,8 @@
       password: "Password too short (6 characters minimum).",
       exists: "This email is already used.",
       invalid: "Incorrect credentials.",
+      suspended: "Your account has been blocked by the administrator.",
+      closed: "Sign-ups are currently closed.",
       server: "Unable to reach the server. Please try again."
     }
   };
@@ -41,7 +48,9 @@
     "validation.email": "email",
     "validation.password": "password",
     "email_exists": "exists",
-    "invalid_credentials": "invalid"
+    "invalid_credentials": "invalid",
+    "account_suspended": "suspended",
+    "signups_closed": "closed"
   };
 
   function el(id) {
@@ -123,6 +132,10 @@
     try {
       const res = await postJson("/api/auth/login", { email: email, password: password });
       if (!res.ok) {
+        if (res.data && res.data.code === "account_suspended") {
+          NS.showBlockedScreen(res.data.message || msg("suspended"));
+          return;
+        }
         const key = CODE_TO_KEY[res.data.code] || (res.status === 401 ? "invalid" : "server");
         showError(msg(key));
         return;
@@ -139,6 +152,11 @@
     event.preventDefault();
     clearError();
 
+    if (signupsClosed) {
+      showError(msg("closed"));
+      return;
+    }
+
     const form = el("form-signup");
     const name = (el("signup-name").value || "").trim();
     const email = (el("signup-email").value || "").trim().toLowerCase();
@@ -152,6 +170,13 @@
     try {
       const res = await postJson("/api/auth/signup", { name: name, email: email, password: password });
       if (!res.ok) {
+        if (res.data && res.data.code === "account_suspended") {
+          NS.showBlockedScreen(res.data.message || msg("suspended"));
+          return;
+        }
+        if (res.data && res.data.code === "signups_closed") {
+          signupsClosed = true;
+        }
         const key = CODE_TO_KEY[res.data.code] || "server";
         showError(msg(key));
         return;
@@ -175,22 +200,46 @@
     el("form-login").addEventListener("submit", onLogin);
     el("form-signup").addEventListener("submit", onSignup);
 
-    setMode("login");
+    const wantedTab = NS.getParam("tab") || NS.getParam("mode");
+    setMode(wantedTab === "signup" ? "signup" : "login");
 
     document.addEventListener("joudada:locale", function () {
       setMode(mode);
     });
 
-    /* Déjà connecté côté serveur ? -> directement "Fiches générées". */
+    /* Réglages : inscriptions ouvertes/fermées + état connecté. */
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
+      fetch(NS.apiUrl("/api/settings"), { credentials: "same-origin" })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (settings) {
+          if (settings && settings.signups_enabled === false) {
+            signupsClosed = true;
+          }
+        })
+        .catch(function () {});
+
       fetch(NS.apiUrl("/api/auth/me"), {
         credentials: "same-origin",
         headers: NS.authHeaders()
       })
         .then(function (r) {
-          return r.ok ? r.json() : null;
+          return r
+            .json()
+            .catch(function () {
+              return null;
+            })
+            .then(function (data) {
+              return { ok: r.ok, data: data };
+            });
         })
-        .then(function (data) {
+        .then(function (res) {
+          const data = res && res.data;
+          if (data && data.blocked) {
+            NS.showBlockedScreen(data.message);
+            return;
+          }
           if (data && data.user) {
             NS.session.set(data.user);
             window.location.href = "mes-fiches.html";

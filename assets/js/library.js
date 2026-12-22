@@ -6,6 +6,7 @@
   "use strict";
 
   const NS = window.Joudada;
+  let officialFiches = [];
 
   function el(id) {
     return document.getElementById(id);
@@ -61,6 +62,7 @@
       '<p class="doc-card-desc" dir="auto">' + esc(desc) + "</p>" +
       '<div class="doc-card-foot">' +
       '<div class="doc-tags">' +
+      (fiche.featured ? '<span class="badge badge-accent">' + esc(NS.i18n.t("library.featured")) + "</span>" : "") +
       '<span class="badge">' + esc(NS.i18n.t("levels." + m.level)) + "</span>" +
       '<span class="badge badge-soft">' + esc(subjectLabel) + "</span>" +
       '<span class="doc-meta">' + esc(m.duration_min) + " " + esc(NS.i18n.t("common.minutes")) + "</span>" +
@@ -89,7 +91,13 @@
     const level = levelSel ? levelSel.value : "all";
     const subject = subjectSel ? subjectSel.value : "all";
 
-    let list = NS.data.getPublicFiches();
+    let list = officialFiches.concat(NS.data.getPublicFiches());
+    const seenIds = {};
+    list = list.filter(function (f) {
+      if (!f || !f.id || seenIds[f.id]) return false;
+      seenIds[f.id] = true;
+      return true;
+    });
 
     if (level !== "all") {
       list = list.filter(function (f) {
@@ -151,14 +159,34 @@
     if (!link || !NS.modal) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    const fiche = NS.data.getFiche(link.getAttribute("data-open-fiche"));
+    const id = link.getAttribute("data-open-fiche");
+    const fiche =
+      officialFiches.find(function (f) {
+        return f.id === id;
+      }) || NS.data.getFiche(id);
     if (fiche) NS.modal.open(fiche);
+  }
+
+  function loadOfficialLibrary() {
+    if (typeof fetch !== "function" || window.location.protocol === "file:") return;
+    fetch(NS.apiUrl("/api/library"), { credentials: "same-origin" })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (data && Array.isArray(data.fiches)) {
+          officialFiches = data.fiches;
+          render();
+        }
+      })
+      .catch(function () {});
   }
 
   function init() {
     fillSelects();
     setStats();
     render();
+    loadOfficialLibrary();
 
     const searchInput = el("search-input");
     const levelSel = el("level-filter");
@@ -181,6 +209,7 @@
       setStats();
       render();
     });
+    document.addEventListener("joudada:library-refresh", loadOfficialLibrary);
     document.addEventListener("joudada:locale", function () {
       fillSelects();
       setStats();

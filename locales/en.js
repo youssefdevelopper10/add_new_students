@@ -117,6 +117,7 @@ window.JOUDADA_LOCALES.en = {
   "common.close": "Close",
 
   "library.title": "Lesson plan library",
+  "library.featured": "Featured",
   "library.subtitle": "Ready plans for every grade and subject: pick one and open it in a click.",
   "library.empty": "No plan matches your search.",
   "library.view": "View plan",
@@ -198,6 +199,12 @@ window.JOUDADA_LOCALES.en = {
   "phases.construction": "Construction",
   "phases.exercisation": "Practice",
   "phases.evaluation": "Assessment",
+
+  "authRequired.title": "Account required",
+  "authRequired.message": "You cannot generate without an account. Log in or create an account to generate your lesson plans.",
+  "authRequired.login": "Log in",
+  "authRequired.signup": "Create account",
+  "authRequired.cancel": "Later",
 
   "auth.loginTitle": "Log in",
   "auth.signupTitle": "Create account",

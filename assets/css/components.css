@@ -482,6 +482,195 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- Écrans plein-page : compte bloqué / maintenance ---------- */
+body.has-gate { overflow: hidden; }
+.gate-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(255, 255, 255, 0.16), transparent 60%),
+    radial-gradient(700px 500px at 85% 90%, rgba(255, 190, 255, 0.18), transparent 60%),
+    linear-gradient(135deg, #2a1245 0%, #5a2d8f 45%, #8b5cd6 100%);
+  font-family: var(--font-latin);
+  animation: gate-fade 0.25s ease;
+}
+.gate-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(4px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.gate-orb-a {
+  width: 260px;
+  height: 260px;
+  top: -80px;
+  inset-inline-end: -60px;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.04));
+}
+.gate-orb-b {
+  width: 360px;
+  height: 360px;
+  bottom: -140px;
+  inset-inline-start: -100px;
+  background: radial-gradient(circle at 60% 40%, rgba(255, 210, 120, 0.32), rgba(255, 255, 255, 0.02));
+}
+.gate-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(26px, 5vw, 42px) clamp(20px, 5vw, 38px);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px -24px rgba(12, 4, 26, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  text-align: center;
+  animation: gate-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gate-icon {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 14px 30px -12px rgba(10, 2, 22, 0.55);
+  color: #fff;
+}
+.gate-icon svg { width: 42px; height: 42px; }
+.gate-brand {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.gate-card h1 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: clamp(1.6rem, 5vw, 2.15rem);
+  letter-spacing: -0.02em;
+}
+.gate-message {
+  margin: 0 auto 16px;
+  max-width: 42ch;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.gate-foot {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.gate-foot a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes gate-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gate-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-screen, .gate-card { animation: none; }
+}
+
+/* ---------- Modale "Compte requis" pour générer ---------- */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(22, 10, 38, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: gate-fade 0.18s ease;
+}
+.auth-gate-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 28px 24px 20px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 80px -20px rgba(24, 8, 46, 0.6);
+  text-align: center;
+  animation: gate-pop 0.25s ease;
+}
+.auth-gate-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  color: var(--brand-600);
+}
+.auth-gate-icon .icon { width: 30px; height: 30px; }
+.auth-gate-card h2 { margin: 0 0 8px; font-size: 1.25rem; color: var(--ink); }
+.auth-gate-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+.auth-gate-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.auth-gate-actions .btn { width: 100%; }
+
+/* ---------- Notification site (message admin) ---------- */
+.site-notification {
+  position: fixed;
+  inset-block-start: 88px;
+  inset-inline-end: 20px;
+  z-index: 190;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #e2d4f2;
+  border-inline-start: 4px solid var(--brand-600);
+  background: #fff;
+  box-shadow: 0 22px 50px -20px rgba(45, 22, 78, 0.5);
+  animation: gate-pop 0.25s ease;
+}
+.site-notification-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.site-notification-head strong { color: var(--brand-700); font-size: 0.92rem; }
+.site-notification-head button {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.site-notification p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Affiche joudada (document) ---------- */
 .affiche {
   --doc-accent: #6a3d9a;
