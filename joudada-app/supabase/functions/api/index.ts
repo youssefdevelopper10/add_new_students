@@ -186,12 +186,14 @@ function publicUser(u: any, profile?: any): any {
   const name = String(
     (profile && profile.full_name) || meta.full_name || meta.name || email.split("@")[0] || "",
   );
+  const role = (profile && profile.role) || "teacher";
   return {
     id: u.id,
     name,
     email,
     school: String((profile && profile.school) || meta.school || ""),
-    role: (profile && profile.role) || "teacher",
+    role,
+    paid: role === "admin" ? true : !!(profile && profile.paid === true),
     created_at: String((u && u.created_at) || ""),
   };
 }
@@ -222,6 +224,10 @@ const SETTING_DEFAULTS: Record<string, any> = {
   turnstile_secret: "",
   analytics_enabled: true,
   site_url: "https://youssefdevelopper10.github.io/add_new_students",
+  payment_required: true,
+  payment_url: "",
+  payment_message:
+    "Votre compte n'est pas encore activé. Pour générer des fiches, contactez l'administrateur afin de régler votre accès.",
 };
 
 async function getSettings(): Promise<Record<string, any>> {
@@ -256,6 +262,9 @@ function publicSettings(s: Record<string, any>) {
     turnstile_configured: !!String(s.turnstile_secret || "").trim(),
     analytics_enabled: s.analytics_enabled !== false,
     site_url: String(s.site_url || SETTING_DEFAULTS.site_url).replace(/\/+$/, ""),
+    payment_required: s.payment_required !== false,
+    payment_url: String(s.payment_url || "").slice(0, 300),
+    payment_message: String(s.payment_message || SETTING_DEFAULTS.payment_message).slice(0, 400),
   };
 }
 
@@ -1076,6 +1085,17 @@ async function handleGenerate(req: Request): Promise<Response> {
       503,
     );
   }
+  if (settings.payment_required !== false && !isAdmin && !(userProfile && userProfile.paid === true)) {
+    return json(
+      {
+        error: String(settings.payment_message || SETTING_DEFAULTS.payment_message),
+        code: "payment_required",
+        payment_required: true,
+        payment_url: String(settings.payment_url || ""),
+      },
+      403,
+    );
+  }
 
   const limit = Math.max(1, Number(settings.generate_limit_per_hour) || RATE_LIMIT);
   const userLimit = Math.max(1, Number(settings.user_limit_per_hour) || 20);
@@ -1384,6 +1404,7 @@ async function handleAdminUsers(): Promise<Response> {
         name: p.full_name || meta.full_name || "",
         school: p.school || meta.school || "",
         role: p.role || "teacher",
+        paid: (p.role || "teacher") === "admin" ? true : p.paid === true,
         suspended: p.suspended === true,
         blocked_message: p.blocked_message || "",
         created_at: u.created_at || "",
@@ -1416,6 +1437,7 @@ async function handleAdminUserDetails(targetId: string): Promise<Response> {
     user: {
       ...publicUser(authUser, profile || {}),
       suspended: !!(profile && profile.suspended),
+      paid: !!(profile && (profile.paid === true || profile.role === "admin")),
       blocked_message: (profile && profile.blocked_message) || "",
       last_sign_in_at: authUser.last_sign_in_at || "",
     },
@@ -1837,14 +1859,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
           if ((status !== 200 && status !== 201) || !payload || !payload.id) {
             return json({ error: "Création impossible.", code: "server_error" }, 503);
           }
+          const paid = data.paid === true || role === "admin";
           await sbFetch(
             "POST",
             "/rest/v1/profiles",
-            { id: payload.id, full_name: name, school, role },
+            { id: payload.id, full_name: name, school, role, paid },
             { Prefer: "resolution=merge-duplicates,return=minimal" },
           );
-          await logAudit(adminUid, adminEmail, "create_user", payload.id, { email, role });
-          const user = publicUser(payload, { full_name: name, school, role });
+          await logAudit(adminUid, adminEmail, "create_user", payload.id, { email, role, paid });
+          const user = publicUser(payload, { full_name: name, school, role, paid });
           return json({ user }, 201);
         }
       }
@@ -1865,10 +1888,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return json({ token, user: publicUser(targetAuth, profile || {}) });
       }
 
-      const userMatch = path.match(/^\/admin\/users\/([^/]+)(?:\/(role|suspend|password))?$/);
+      const userMatch = path.match(/^\/admin\/users\/([^/]+)(?:\/(role|suspend|password|paid))?$/);
       if (userMatch) {
         const targetId = decodeURIComponent(userMatch[1]);
         const action = userMatch[2];
+        if (req.method === "POST" && action === "paid") {
+          const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+          const paid = data.paid === true;
+          const { status } = await sbFetch(
+            "PATCH",
+            "/rest/v1/profiles?id=eq." + encodeURIComponent(targetId),
+            { paid },
+            { Prefer: "return=minimal" },
+          );
+          if (status !== 204 && status !== 200) return json({ error: "Mise à jour impossible.", code: "server_error" }, 503);
+          await logAudit(adminUid, adminEmail, paid ? "set_paid" : "unset_paid", targetId, {});
+          return json({ ok: true, paid });
+        }
         if (req.method === "POST" && action === "role") {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
           const role = data.role === "admin" ? "admin" : data.role === "teacher" ? "teacher" : "";
@@ -2105,6 +2141,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
             else if (secret) updates.push(["turnstile_secret", secret.slice(0, 200)]);
           }
           if ("analytics_enabled" in data) updates.push(["analytics_enabled", data.analytics_enabled !== false]);
+          if ("payment_required" in data) updates.push(["payment_required", data.payment_required !== false]);
+          if ("payment_url" in data) {
+            const u = String(data.payment_url || "").trim().slice(0, 300);
+            if (u && !/^(https?:\/\/|mailto:|tel:)/i.test(u)) {
+              return json({ error: "Lien de paiement invalide (https://, mailto: ou tel:).", code: "validation.payment_url" }, 400);
+            }
+            updates.push(["payment_url", u]);
+          }
+          if ("payment_message" in data) {
+            updates.push(["payment_message", String(data.payment_message || "").slice(0, 400) || SETTING_DEFAULTS.payment_message]);
+          }
           if ("site_url" in data) {
             const siteUrl = String(data.site_url || "").trim().replace(/\/+$/, "").slice(0, 160);
             if (siteUrl && !/^https?:\/\//i.test(siteUrl)) {

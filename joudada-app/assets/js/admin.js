@@ -222,17 +222,19 @@
       return [u.name, u.email, u.school].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     if (!list.length) {
-      body.innerHTML = '<tr><td class="cell-empty" colspan="7">Aucun utilisateur trouvé.</td></tr>';
+      body.innerHTML = '<tr><td class="cell-empty" colspan="8">Aucun utilisateur trouvé.</td></tr>';
       return;
     }
     body.innerHTML = list.map(function (u) {
       const isMe = String(u.id) === me;
       const isAdmin = u.role === "admin";
+      const isPaid = isAdmin || u.paid === true;
       const actions = isMe
         ? '<span class="cell-sub">Compte administrateur actuel</span>'
         : '<div class="admin-actions">' +
           '<button class="btn btn-secondary" type="button" data-action="details">Détails</button>' +
           '<button class="btn btn-secondary" type="button" data-action="impersonate">Devenir</button>' +
+          '<button class="btn btn-secondary" type="button" data-action="paid">' + (isPaid ? "Retirer paiement" : "Marquer payé") + "</button>" +
           '<button class="btn btn-secondary" type="button" data-action="role">' + (isAdmin ? "Retirer admin" : "Promouvoir admin") + "</button>" +
           '<button class="btn btn-secondary" type="button" data-action="suspend">' + (u.suspended ? "Réactiver" : "Suspendre") + "</button>" +
           '<button class="btn btn-secondary" type="button" data-action="password">Mot de passe</button>' +
@@ -243,6 +245,7 @@
         "<td>" + esc(u.school || "—") + "</td>" +
         '<td><span class="admin-chip ' + (isAdmin ? "admin-chip-admin" : "admin-chip-teacher") + '">' + (isAdmin ? "Admin" : "Professeur") + "</span></td>" +
         '<td><span class="admin-chip ' + (u.suspended ? "admin-chip-off" : "admin-chip-ok") + '">' + (u.suspended ? "Suspendu" : "Actif") + "</span></td>" +
+        '<td><span class="admin-chip ' + (isPaid ? "admin-chip-ok" : "admin-chip-off") + '">' + (isPaid ? "Payé / activé" : "Non payé") + "</span></td>" +
         '<td class="nowrap">' + fmt(u.fiches_count) + "</td>" +
         '<td class="nowrap">' + esc(formatDate(u.created_at)) + "</td>" +
         "<td>" + actions + "</td>" +
@@ -440,6 +443,7 @@
       '<div class="admin-detail-box"><span>École</span><strong>' + esc(u.school || "—") + "</strong></div>" +
       '<div class="admin-detail-box"><span>Rôle</span><strong>' + (u.role === "admin" ? "Admin" : "Professeur") + "</strong></div>" +
       '<div class="admin-detail-box"><span>Statut</span><strong>' + (u.suspended ? "Suspendu" : "Actif") + "</strong></div>" +
+      '<div class="admin-detail-box"><span>Payé / activé</span><strong>' + (u.paid || u.role === "admin" ? "Oui" : "Non") + "</strong></div>" +
       '<div class="admin-detail-box"><span>Inscription</span><strong>' + esc(formatDate(u.created_at)) + "</strong></div>" +
       "</div>" +
       '<div class="admin-detail-grid">' +
@@ -483,6 +487,9 @@
     if (el("set-site-tagline")) el("set-site-tagline").value = s.site_tagline || "";
     if (el("set-announcement")) el("set-announcement").value = s.announcement || "";
     if (el("set-analytics-enabled")) el("set-analytics-enabled").checked = s.analytics_enabled !== false;
+    if (el("set-payment-required")) el("set-payment-required").checked = s.payment_required !== false;
+    if (el("set-payment-message")) el("set-payment-message").value = s.payment_message || "";
+    if (el("set-payment-url")) el("set-payment-url").value = s.payment_url || "";
     if (el("set-turnstile-site")) el("set-turnstile-site").value = s.turnstile_site_key || "";
     if (el("set-turnstile-secret")) el("set-turnstile-secret").value = "";
     if (el("turnstile-config-note")) {
@@ -575,6 +582,12 @@
         NS.authToken.set(data.token);
         NS.session.set(data.user);
         window.location.href = "mes-fiches.html";
+      } else if (action === "paid") {
+        const next = !(user.role === "admin" || user.paid === true);
+        if (!window.confirm(next ? "Marquer " + label + " comme payé / activé ?" : "Retirer l'accès payé de " + label + " ?")) return;
+        await api("/admin/users/" + encodeURIComponent(id) + "/paid", { method: "POST", body: { paid: next } });
+        toast(next ? "Compte marqué payé / activé." : "Accès payé retiré.");
+        await Promise.all([refreshUsers(), refreshStats(), refreshAudit()]);
       } else if (action === "role") {
         const next = user.role === "admin" ? "teacher" : "admin";
         if (!window.confirm("Changer le rôle de " + label + " en " + (next === "admin" ? "Administrateur" : "Professeur") + " ?")) return;
@@ -620,7 +633,8 @@
       email: (el("new-user-email") ? el("new-user-email").value || "" : "").trim(),
       password: (el("new-user-password") ? el("new-user-password").value || "" : "").trim(),
       school: (el("new-user-school") ? el("new-user-school").value || "" : "").trim(),
-      role: el("new-user-role") ? el("new-user-role").value : "teacher"
+      role: el("new-user-role") ? el("new-user-role").value : "teacher",
+      paid: !!(el("new-user-paid") && el("new-user-paid").checked)
     };
     if (body.name.length < 2) return toast("Nom requis.", "error");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return toast("E-mail invalide.", "error");
@@ -794,7 +808,10 @@
       announcement: el("set-announcement") ? el("set-announcement").value.trim() : "",
       analytics_enabled: !!(el("set-analytics-enabled") && el("set-analytics-enabled").checked),
       turnstile_site_key: el("set-turnstile-site") ? el("set-turnstile-site").value.trim() : "",
-      turnstile_secret: el("set-turnstile-secret") ? el("set-turnstile-secret").value.trim() : ""
+      turnstile_secret: el("set-turnstile-secret") ? el("set-turnstile-secret").value.trim() : "",
+      payment_required: !!(el("set-payment-required") && el("set-payment-required").checked),
+      payment_message: el("set-payment-message") ? el("set-payment-message").value.trim() : "",
+      payment_url: el("set-payment-url") ? el("set-payment-url").value.trim() : ""
     };
     const button = el("admin-settings-save");
     if (button) button.disabled = true;

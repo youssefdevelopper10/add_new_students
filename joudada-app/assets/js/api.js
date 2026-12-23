@@ -46,10 +46,16 @@
 
     async generate(payload) {
       /* Génération réservée aux comptes connectés (protège les tokens IA). */
-      if (!NS.session.get()) {
+      const user = await NS.ensureSession();
+      if (!user) {
         const gateError = new Error(NS.i18n.t("authRequired.message"));
         gateError.code = "login_required";
         throw gateError;
+      }
+      if (NS.userNeedsPayment && NS.userNeedsPayment(user)) {
+        const payError = new Error((NS.siteSettings && NS.siteSettings.payment_message) || "Compte non activé.");
+        payError.code = "payment_required";
+        throw payError;
       }
 
       if (isOffline()) {
@@ -84,6 +90,8 @@
           if (response.status >= 400 && response.status < 500) {
             const error = new Error((json && json.error) || "Requête invalide (" + response.status + ")");
             error.status = response.status;
+            error.code = json && json.code;
+            error.payment_url = json && json.payment_url;
             throw error;
           }
           /* 5xx : le serveur est en difficulté -> repli local (si autorisé par l'admin). */
