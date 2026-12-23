@@ -463,7 +463,8 @@
             cached.email !== serverUser.email ||
             cached.name !== serverUser.name ||
             (cached.school || "") !== (serverUser.school || "") ||
-            (cached.role || "") !== (serverUser.role || "");
+            (cached.role || "") !== (serverUser.role || "") ||
+            (cached.paid === true) !== (serverUser.paid === true);
           if (changed) {
             NS.session.set(serverUser);
             renderHeader();
@@ -688,6 +689,112 @@
     document.body.classList.add("modal-open");
   };
 
+  /* ---------- Session fiable + accès payant + accueil visiteur ---------- */
+  NS.ensureSession = async function () {
+    const cached = NS.session.get();
+    if (cached) return cached;
+    if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) {
+      return null;
+    }
+    try {
+      const response = await fetch(NS.apiUrl("/api/auth/me"), {
+        credentials: "same-origin",
+        headers: NS.authHeaders()
+      });
+      const data = await response.json().catch(function () {
+        return null;
+      });
+      if (data && data.blocked) {
+        NS.showBlockedScreen(data.message);
+        return null;
+      }
+      if (data && data.user) {
+        NS.session.set(data.user);
+        renderHeader();
+        return data.user;
+      }
+    } catch (e) {}
+    return null;
+  };
+
+  NS.userNeedsPayment = function (user) {
+    if (!user) return false;
+    if (user.role === "admin") return false;
+    if (user.paid === true) return false;
+    return !(NS.siteSettings && NS.siteSettings.payment_required === false);
+  };
+
+  NS.showPaymentRequiredModal = function (message, paymentUrl) {
+    let overlay = document.getElementById("payment-gate");
+    if (overlay) overlay.remove();
+    const url = String(paymentUrl || (NS.siteSettings && NS.siteSettings.payment_url) || "").trim();
+    const msg = String(message || (NS.siteSettings && NS.siteSettings.payment_message) || "").trim() ||
+      "Votre compte n'est pas encore activé. Pour générer des fiches, contactez l'administrateur afin de régler votre accès.";
+    overlay = document.createElement("div");
+    overlay.id = "payment-gate";
+    overlay.className = "auth-gate";
+    overlay.innerHTML =
+      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.star + "</div>" +
+      "<h2>Compte non activé</h2>" +
+      "<p></p>" +
+      '<div class="auth-gate-actions">' +
+      (url ? '<a class="btn btn-primary" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Payer / Activer mon accès</a>' : "") +
+      '<a class="btn ' + (url ? "btn-secondary" : "btn-primary") + '" href="contact.html">Contacter l\'administrateur</a>' +
+      "</div>" +
+      '<button class="btn btn-ghost btn-sm" type="button" data-close-gate>Plus tard</button>' +
+      "</div>";
+    overlay.querySelector("p").textContent = msg;
+    const close = function () {
+      overlay.remove();
+      document.body.classList.remove("modal-open");
+    };
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay || (event.target.closest && event.target.closest("[data-close-gate]"))) close();
+    });
+    document.addEventListener("keydown", function onKey(event) {
+      if (event.key === "Escape") {
+        close();
+        document.removeEventListener("keydown", onKey);
+      }
+    });
+    document.body.appendChild(overlay);
+    document.body.classList.add("modal-open");
+  };
+
+  NS.showWelcomeModal = function (settings) {
+    if (document.getElementById("welcome-gate")) return;
+    const paymentRequired = !settings || settings.payment_required !== false;
+    const message = paymentRequired
+      ? "Connecte-toi ou crée un compte pour utiliser le générateur de fiches. L'accès aux fonctions nécessite un compte activé (paiement)."
+      : "Connecte-toi ou crée un compte pour utiliser toutes les fonctions de Fiches.ma.";
+    const overlay = document.createElement("div");
+    overlay.id = "welcome-gate";
+    overlay.className = "auth-gate";
+    overlay.innerHTML =
+      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.books + "</div>" +
+      "<h2>Bienvenue sur Fiches.ma</h2>" +
+      "<p></p>" +
+      '<div class="auth-gate-actions">' +
+      '<a class="btn btn-primary" href="auth.html">Se connecter</a>' +
+      '<a class="btn btn-secondary" href="auth.html?tab=signup">Créer un compte</a>' +
+      "</div>" +
+      '<button class="btn btn-ghost btn-sm" type="button" data-explore>Continuer à explorer le site</button>' +
+      "</div>";
+    overlay.querySelector("p").textContent = message;
+    const dismiss = function () {
+      try { sessionStorage.setItem("joudada.welcome_dismissed", "1"); } catch (e) {}
+      overlay.remove();
+      document.body.classList.remove("modal-open");
+    };
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay || (event.target.closest && event.target.closest("[data-explore]"))) dismiss();
+    });
+    document.body.appendChild(overlay);
+    document.body.classList.add("modal-open");
+  };
+
   /* ---------- Notifications admin pour l'utilisateur connecté ---------- */
   let notifQueue = [];
 
@@ -771,6 +878,22 @@
           existing.remove();
           document.body.classList.remove("has-gate");
         }
+
+        /* Visiteur non connecté : écran d'accueil l'invitant à se connecter / payer.
+           Il peut fermer pour scroller, mais les fonctions restent bloquées. */
+        const page = (window.location.pathname || "").split("/").pop() || "index.html";
+        const welcomePages = ["index.html", "generator.html", "bibliotheque.html", "mes-fiches.html", "settings.html"];
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem("joudada.welcome_dismissed") === "1"; } catch (e) {}
+        if (
+          !user &&
+          !NS.authToken.get() &&
+          welcomePages.indexOf(page) >= 0 &&
+          !dismissed &&
+          settings.maintenance_mode !== true
+        ) {
+          NS.showWelcomeModal(settings);
+        }
         return settings;
       })
       .catch(function () {
@@ -806,7 +929,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=4", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=5", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

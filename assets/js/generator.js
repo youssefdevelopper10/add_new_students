@@ -303,12 +303,25 @@
   }
 
   /* ---------- Formulaire rapide de l'accueil ---------- */
+  async function requireAccess() {
+    const user = await NS.ensureSession();
+    if (!user) {
+      NS.showAuthRequiredModal();
+      return false;
+    }
+    if (NS.userNeedsPayment && NS.userNeedsPayment(user)) {
+      NS.showPaymentRequiredModal(
+        (NS.siteSettings && NS.siteSettings.payment_message) || "",
+        NS.siteSettings && NS.siteSettings.payment_url
+      );
+      return false;
+    }
+    return true;
+  }
+
   async function onQuickSubmit(event) {
     event.preventDefault();
-    if (!NS.session.get()) {
-      NS.showAuthRequiredModal();
-      return;
-    }
+    if (!(await requireAccess())) return;
 
     const title = (el("q-title").value || "").trim();
     const duration = Number(el("q-duration").value) || 45;
@@ -346,6 +359,11 @@
         NS.showAuthRequiredModal();
         return;
       }
+      if (err && err.code === "payment_required") {
+        NS.showPaymentRequiredModal(err.message, err.payment_url);
+        setLoading(button, false);
+        return;
+      }
       NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
       setLoading(button, false);
     }
@@ -354,10 +372,7 @@
   /* ---------- Page générateur complète ---------- */
   async function onFullSubmit(event) {
     event.preventDefault();
-    if (!NS.session.get()) {
-      NS.showAuthRequiredModal();
-      return;
-    }
+    if (!(await requireAccess())) return;
 
     const title = (el("gen-title").value || "").trim();
     const duration = Number(el("gen-duration").value) || 45;
@@ -391,6 +406,11 @@
       console.error(err);
       if (err && err.code === "login_required") {
         NS.showAuthRequiredModal();
+        return;
+      }
+      if (err && err.code === "payment_required") {
+        NS.showPaymentRequiredModal(err.message, err.payment_url);
+        setLoading(button, false);
         return;
       }
       NS.toast((err && err.message) || NS.i18n.t("toast.error"), "error");
