@@ -1,5 +1,5 @@
 /* Fiches.ma — Service Worker (PWA installable + cache hors-ligne) */
-const CACHE = "fiches-ma-v3";
+const CACHE = "fiches-ma-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -79,7 +79,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf("/api/") >= 0 || url.pathname.indexOf("/functions/") >= 0) return;
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-store" })
       .then(function (response) {
         if (response && response.ok) {
           const copy = response.clone();
