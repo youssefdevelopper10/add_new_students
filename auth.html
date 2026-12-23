@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/rtl.css">
   <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
 <body data-page="auth" data-title-key="auth.loginTitle">
   <header id="site-header" class="site-header"></header>
@@ -40,6 +43,7 @@
             <input class="input" id="login-password" type="password" autocomplete="current-password" required>
           </div>
           <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.login"></button>
+          <button class="link-btn" id="to-forgot" type="button" data-i18n="auth.forgotLink"></button>
         </form>
 
         <form id="form-signup" class="stack hidden" novalidate>
@@ -55,7 +59,21 @@
             <label for="signup-password" data-i18n="auth.password"></label>
             <input class="input" id="signup-password" type="password" autocomplete="new-password" required>
           </div>
+          <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+            <label for="signup-website">Site web</label>
+            <input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div id="turnstile-box" class="turnstile-box hidden"></div>
           <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.signup"></button>
+        </form>
+
+        <form id="form-forgot" class="stack hidden" novalidate>
+          <div class="field">
+            <label for="forgot-email" data-i18n="auth.email"></label>
+            <input class="input" id="forgot-email" type="email" autocomplete="email" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.forgotSubmit"></button>
+          <button class="link-btn" id="back-to-login" type="button" data-i18n="auth.backToLogin"></button>
         </form>
 
         <p id="auth-error" class="notice hidden" style="background:var(--danger-soft);border-color:#fecaca;color:#991b1b;margin-top:16px"></p>

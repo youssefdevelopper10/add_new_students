@@ -113,7 +113,8 @@
       { label: "Fiches", value: fmt(s.fichesCount), sub: fmt(s.publicFichesCount) + " publique(s)" },
       { label: "Générations IA", value: fmt(s.generationsCount), sub: fmt(s.generationsToday) + " aujourd'hui · " + fmt(s.generationsWeek) + " sur 7 j" },
       { label: "Tokens consommés", value: fmt(s.tokens ? s.tokens.total : 0), sub: "Entrée " + fmt(s.tokens ? s.tokens.prompt : 0) + " · Sortie " + fmt(s.tokens ? s.tokens.completion : 0) + " · Cache " + fmt(s.tokens ? s.tokens.cached : 0) },
-      { label: "Coût estimé", value: "$" + Number(s.costUsd || 0).toFixed(4), sub: "≈ " + Number(s.costMad || 0).toFixed(2) + " MAD (estimation DeepSeek)" }
+      { label: "Coût estimé", value: "$" + Number(s.costUsd || 0).toFixed(4), sub: "≈ " + Number(s.costMad || 0).toFixed(2) + " MAD (estimation DeepSeek)" },
+      { label: "Visites", value: fmt(s.visits ? s.visits.total : 0), sub: fmt(s.visits ? s.visits.today : 0) + " aujourd'hui · " + fmt(s.visits ? s.visits.week : 0) + " sur 7 j" }
     ];
     host.innerHTML = cards.map(function (c) {
       return '<div class="admin-stat">' +
@@ -147,6 +148,16 @@
           '<span class="admin-bar-label">' + esc(d.label) + "</span>" +
           "</div>";
       }).join("");
+    }
+
+    const pagesBody = el("admin-pages-body");
+    if (pagesBody) {
+      const topPages = (state.stats.visits && state.stats.visits.topPages) || [];
+      pagesBody.innerHTML = topPages.length
+        ? topPages.map(function (p) {
+            return '<tr><td class="cell-main">' + esc(p.path) + '</td><td class="nowrap">' + fmt(p.count) + "</td></tr>";
+          }).join("")
+        : '<tr><td class="cell-empty" colspan="2">Aucune visite enregistrée sur cette période.</td></tr>';
     }
 
     if (perUserBody) {
@@ -471,6 +482,14 @@
     if (el("set-site-color-code")) el("set-site-color-code").textContent = (s.site_color || "#6A3D9A").toUpperCase();
     if (el("set-site-tagline")) el("set-site-tagline").value = s.site_tagline || "";
     if (el("set-announcement")) el("set-announcement").value = s.announcement || "";
+    if (el("set-analytics-enabled")) el("set-analytics-enabled").checked = s.analytics_enabled !== false;
+    if (el("set-turnstile-site")) el("set-turnstile-site").value = s.turnstile_site_key || "";
+    if (el("set-turnstile-secret")) el("set-turnstile-secret").value = "";
+    if (el("turnstile-config-note")) {
+      el("turnstile-config-note").textContent = s.turnstile_configured
+        ? "Une clé secrète Turnstile est déjà configurée (laisser vide pour la conserver)."
+        : "Non configuré : un piège anti-robot simple et une limite d'inscriptions sont utilisés.";
+    }
   }
 
   // ---------- Onglets ----------
@@ -772,7 +791,10 @@
       site_name: el("set-site-name") ? el("set-site-name").value.trim() : "Fiches.ma",
       site_color: el("set-site-color") ? el("set-site-color").value : "#6A3D9A",
       site_tagline: el("set-site-tagline") ? el("set-site-tagline").value.trim() : "",
-      announcement: el("set-announcement") ? el("set-announcement").value.trim() : ""
+      announcement: el("set-announcement") ? el("set-announcement").value.trim() : "",
+      analytics_enabled: !!(el("set-analytics-enabled") && el("set-analytics-enabled").checked),
+      turnstile_site_key: el("set-turnstile-site") ? el("set-turnstile-site").value.trim() : "",
+      turnstile_secret: el("set-turnstile-secret") ? el("set-turnstile-secret").value.trim() : ""
     };
     const button = el("admin-settings-save");
     if (button) button.disabled = true;

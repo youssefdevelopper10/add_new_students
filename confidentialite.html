@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité — Fiches.ma</title>
+  <meta name="description" content="Politique de confidentialité de Fiches.ma : données personnelles, hébergement Supabase, droits des utilisateurs.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+</head>
+<body data-page="legal">
+  <header id="site-header" class="site-header"></header>
+  <main id="main" class="container doc-page">
+    <div class="doc-title-row"><h1>Politique de confidentialité</h1><span class="count-pill">Données personnelles</span></div>
+    <hr class="doc-rule">
+    <article class="card" style="padding:26px;max-width:860px;line-height:1.75">
+      <p><strong>Dernière mise à jour :</strong> décembre 2026</p>
+      <h2>1. Responsable</h2>
+      <p>Fiches.ma (by Ousstadi.com), projet éducatif marocain. Contact : <a href="mailto:youssefcontact13@gmail.com">youssefcontact13@gmail.com</a>.</p>
+      <h2>2. Données collectées</h2>
+      <ul>
+        <li><strong>Compte :</strong> nom, adresse e-mail, école (optionnelle), mot de passe (stocké sous forme hachée par Supabase Auth, jamais lisible).</li>
+        <li><strong>Fiches :</strong> contenu des joudadas que tu crées (titre, niveau, matière, leçon, phases, notes, design/couleur).</li>
+        <li><strong>Usage :</strong> nombre de générations et tokens consommés (pour les statistiques et le contrôle des coûts), pages visitées (statistiques anonymes internes).</li>
+        <li><strong>Technique :</strong> adresse IP temporaire pour limiter les abus (quotas de génération).</li>
+      </ul>
+      <h2>3. Finalité</h2>
+      <p>Ces données servent uniquement à faire fonctionner le service : connexion, sauvegarde de tes fiches, génération IA, statistiques d'utilisation et sécurité. Aucune donnée n'est vendue ni utilisée pour de la publicité.</p>
+      <h2>4. Hébergement et sous-traitants</h2>
+      <ul>
+        <li><strong>Supabase</strong> (région eu-west-1, Irlande) : base de données PostgreSQL, authentification et fonctions serveur.</li>
+        <li><strong>DeepSeek</strong> : le texte de la leçon (et non tes données de compte) est envoyé pour rédiger la fiche.</li>
+        <li><strong>GitHub Pages</strong> : hébergement des pages du site.</li>
+      </ul>
+      <h2>5. Conservation</h2>
+      <p>Tes fiches et ton compte sont conservés tant que ton compte existe. Tu peux demander la suppression de ton compte ou de tes fiches à tout moment à l'administrateur.</p>
+      <h2>6. Tes droits</h2>
+      <p>Conformément à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel, tu peux accéder à tes données, les corriger (dans Réglages) ou demander leur suppression en nous contactant.</p>
+      <h2>7. Sécurité</h2>
+      <p>Les mots de passe sont hachés, les sessions sont signées et protégées, et l'accès aux données de chaque compte est isolé côté base de données (RLS Supabase).</p>
+    </article>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="assets/js/core.js"></script>
+</body>
+</html>

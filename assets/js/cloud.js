@@ -33,6 +33,7 @@
           provider: fiche.provider || "",
           design: fiche.design || "classic",
           color: fiche.color || "#6A3D9A",
+          school: fiche.school || "",
           usage: fiche.usage || null,
           content: fiche.content,
           created_at: fiche.created_at || ""

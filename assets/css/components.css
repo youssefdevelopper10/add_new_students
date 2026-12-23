@@ -1013,6 +1013,64 @@ body.has-gate { overflow: hidden; }
 }
 .affiche--royal .affiche-usage { border: 1px solid var(--doc-accent-border); }
 
+/* ---------- Éditeur complet de fiche ---------- */
+.ed-form { display: flex; flex-direction: column; gap: 16px; }
+.ed-card { padding: 22px; }
+.ed-section { margin: 0 0 14px; font-size: 1.02rem; color: var(--brand-700); }
+.ed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ed-grid .field-full { grid-column: 1 / -1; }
+.ed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.ed-phases { display: flex; flex-direction: column; gap: 14px; }
+.ed-phase {
+  padding: 16px;
+  border: 1px solid #e7e0f3;
+  border-radius: 14px;
+  background: #fbf9fe;
+}
+.ed-phase-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+.ed-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.ed-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #ece6f5;
+  border-radius: 12px;
+  background: #fff;
+}
+.ed-step-fields { flex: 1; display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 10px; min-width: 0; }
+.ed-step-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); min-width: 0; }
+.ed-step-fields .input, .ed-step-fields .textarea { font-size: 0.84rem; }
+.ed-step-fields .input { height: 38px; }
+.ed-step-fields .textarea { min-height: 62px; padding: 8px 10px; }
+.ed-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) {
+  .ed-grid { grid-template-columns: 1fr; }
+  .ed-step { flex-direction: column; }
+  .ed-step-fields { grid-template-columns: 1fr; width: 100%; }
+}
+@media (max-width: 640px) {
+  .ed-card { padding: 16px 14px; }
+}
+
+/* ---------- Modale partage (lien + QR) ---------- */
+.share-card {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #ece6f5;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.share-card h3 { margin: 0 0 8px; }
+.share-qr { display: block; width: 210px; height: 210px; margin: 14px auto; border-radius: 14px; border: 1px solid #ece6f5; background: #fff; padding: 8px; }
+.share-link-row { display: flex; gap: 8px; margin: 12px 0; }
+.share-link-row .input { font-size: 0.78rem; }
+.share-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
 /* ---------- Modale plein écran (joudada) ---------- */
 .joudada-modal {
   position: fixed;

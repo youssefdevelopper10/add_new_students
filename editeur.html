@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modifier la fiche — Fiches.ma</title>
+  <meta name="description" content="Éditeur complet d'une joudada : phases, étapes, objectifs, matériel, notes, design et couleur.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+</head>
+<body data-page="editor">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container doc-page">
+    <div class="doc-title-row">
+      <h1>Modifier la fiche</h1>
+      <span class="count-pill" id="ed-level-pill">Éditeur</span>
+    </div>
+    <hr class="doc-rule">
+    <p class="doc-lead">Modifie directement le contenu de ta fiche : titre, leçon, objectifs, matériel, phases, étapes, notes, design et couleur.</p>
+
+    <div id="ed-empty" class="card empty hidden" style="padding:32px">
+      <p>Fiche introuvable ou non modifiable.</p>
+      <a class="btn btn-primary" href="mes-fiches.html">Mes fiches</a>
+    </div>
+
+    <form id="ed-form" class="ed-form hidden" novalidate>
+      <div class="card ed-card">
+        <h2 class="ed-section">Informations générales</h2>
+        <div class="ed-grid">
+          <div class="field field-full">
+            <label for="ed-title">Titre de la fiche</label>
+            <input class="input" id="ed-title" type="text" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="ed-unit">Unité</label>
+            <input class="input" id="ed-unit" type="text" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="ed-materiel">Matériel pédagogique</label>
+            <input class="input" id="ed-materiel" type="text" maxlength="500">
+          </div>
+          <div class="field field-full">
+            <label for="ed-lecon">Leçon (résumé)</label>
+            <textarea class="textarea" id="ed-lecon" maxlength="800"></textarea>
+          </div>
+          <div class="field field-full">
+            <label for="ed-objectifs">Objectifs d'apprentissage (un objectif par ligne)</label>
+            <textarea class="textarea" id="ed-objectifs" maxlength="3000"></textarea>
+          </div>
+          <div class="field field-full">
+            <label for="ed-notes">Notes / conseils</label>
+            <textarea class="textarea" id="ed-notes" maxlength="500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card ed-card">
+        <div class="ed-head">
+          <h2 class="ed-section" style="margin:0">Phases et étapes</h2>
+          <button class="btn btn-secondary btn-sm" id="ed-add-phase" type="button">+ Ajouter une phase</button>
+        </div>
+        <div id="ed-phases" class="ed-phases"></div>
+      </div>
+
+      <div class="card ed-card">
+        <h2 class="ed-section">Design et apparence</h2>
+        <div class="ed-grid">
+          <div class="field">
+            <label for="ed-design">Design</label>
+            <select class="select" id="ed-design">
+              <option value="classic">Classique</option>
+              <option value="modern">Moderne</option>
+              <option value="minimal">Minimal</option>
+              <option value="royal">Prestigieux</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ed-color">Couleur</label>
+            <div class="admin-color-row" style="display:flex;align-items:center;gap:10px">
+              <input type="color" id="ed-color" value="#6A3D9A" style="width:46px;height:40px;border:1px solid #ddd5ec;border-radius:10px;padding:2px;background:#fff">
+              <code id="ed-color-code">#6A3D9A</code>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ed-visibility">Visibilité</label>
+            <select class="select" id="ed-visibility">
+              <option value="public">Publique</option>
+              <option value="private">Privée</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-actions">
+        <button class="btn btn-primary btn-lg" id="ed-save" type="submit">Enregistrer la fiche</button>
+        <a class="btn btn-secondary btn-lg" id="ed-cancel" href="mes-fiches.html">Annuler</a>
+      </div>
+    </form>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/cloud.js"></script>
+  <script src="assets/js/editeur.js"></script>
+</body>
+</html>

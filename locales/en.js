@@ -96,6 +96,15 @@ window.JOUDADA_LOCALES.en = {
   "subjects.art": "Art education",
   "subjects.sport": "Physical education",
 
+  "common.share": "Share",
+  "share.title": "Share lesson plan",
+  "share.heading": "Share link",
+  "share.desc": "Anyone with this link can view and download this plan (read-only).",
+  "share.copy": "Copy link",
+  "share.copied": "Link copied.",
+  "share.revoke": "Disable sharing",
+  "share.revoked": "Sharing disabled.",
+  "share.error": "Unable to share.",
   "common.pdf": "Download PDF",
   "common.word": "Download Word",
   "common.print": "Print",
@@ -206,6 +215,13 @@ window.JOUDADA_LOCALES.en = {
   "authRequired.signup": "Create account",
   "authRequired.cancel": "Later",
 
+  "auth.forgotLink": "Forgot password?",
+  "auth.forgotTitle": "Forgot password",
+  "auth.forgotSubtitle": "Enter your email: you will receive a link to choose a new password.",
+  "auth.forgotSubmit": "Send link",
+  "auth.forgotSent": "If an account exists for this email, a reset link has just been sent.",
+  "auth.backToLogin": "Back to login",
+
   "auth.loginTitle": "Log in",
   "auth.signupTitle": "Create account",
   "auth.loginSubtitle": "Access your plans.",
@@ -290,5 +306,9 @@ window.JOUDADA_LOCALES.en = {
   "footer.madeIn": "Made in Morocco",
   "footer.navTitle": "Navigation",
   "footer.modulesTitle": "Modules",
-  "footer.creator": "The creator"
+  "footer.creator": "The creator",
+  "footer.legalTitle": "Information",
+  "footer.terms": "Terms of use",
+  "footer.privacy": "Privacy",
+  "footer.contact": "Contact"
 };

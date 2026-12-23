@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/rtl.css">
   <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
 <body data-page="settings" data-title-key="settings.title">
   <header id="site-header" class="site-header"></header>
@@ -54,6 +57,28 @@
           </div>
           <button class="btn btn-primary" type="submit" data-i18n="settings.save"></button>
         </form>
+      </div>
+
+      <div class="card" style="padding:24px">
+        <h3>Mot de passe</h3>
+        <form id="password-form" class="stack" novalidate>
+          <div class="field">
+            <label for="pw-current">Mot de passe actuel</label>
+            <input class="input" id="pw-current" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="pw-new">Nouveau mot de passe</label>
+            <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="6" required placeholder="6 caractères minimum">
+          </div>
+          <button class="btn btn-primary" type="submit">Changer le mot de passe</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:24px">
+        <h3>Notifications</h3>
+        <p class="small muted">Recevoir une notification du navigateur quand l'administrateur t'envoie un message (application ouverte).</p>
+        <button class="btn btn-secondary" id="notify-permission-btn" type="button">Activer les notifications du navigateur</button>
+        <p class="small muted" id="notify-status" style="margin-top:10px"></p>
       </div>
 
       <div class="card" style="padding:24px;grid-column:1/-1">

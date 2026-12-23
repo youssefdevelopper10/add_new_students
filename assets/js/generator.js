@@ -286,6 +286,7 @@
           provider: result.provider,
           design: selectedDesign,
           color: selectedColor,
+          school: user && user.school ? user.school : "",
           usage: result.usage || null,
           content: result.content
         },

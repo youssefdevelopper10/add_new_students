@@ -237,7 +237,9 @@
 
       '<footer class="affiche-footer">' +
       "<span>" + esc(tr("joudada.generatedBy")) + "</span>" +
-      "<span>" + esc(fiche.author || "Fiches.ma") + "</span>" +
+      "<span>" +
+      esc((fiche.author || "Fiches.ma") + (fiche.school ? " — " + fiche.school : "")) +
+      "</span>" +
       "</footer>" +
       "</article>"
     );

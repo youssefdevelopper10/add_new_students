@@ -96,6 +96,15 @@ window.JOUDADA_LOCALES.ar = {
   "subjects.art": "التربية الفنية",
   "subjects.sport": "التربية البدنية",
 
+  "common.share": "مشاركة",
+  "share.title": "مشاركة الجذاذة",
+  "share.heading": "رابط المشاركة",
+  "share.desc": "يمكن لأي شخص لديه هذا الرابط مشاهدة الجذاذة وتحميلها (قراءة فقط).",
+  "share.copy": "نسخ الرابط",
+  "share.copied": "تم نسخ الرابط.",
+  "share.revoke": "إلغاء المشاركة",
+  "share.revoked": "تم إلغاء المشاركة.",
+  "share.error": "تعذرت المشاركة.",
   "common.pdf": "تحميل PDF",
   "common.word": "تحميل Word",
   "common.print": "طباعة",
@@ -206,6 +215,13 @@ window.JOUDADA_LOCALES.ar = {
   "authRequired.signup": "إنشاء حساب",
   "authRequired.cancel": "لاحقا",
 
+  "auth.forgotLink": "نسيت كلمة المرور؟",
+  "auth.forgotTitle": "نسيت كلمة المرور",
+  "auth.forgotSubtitle": "أدخل بريدك الإلكتروني: ستتلقى رابطا لاختيار كلمة مرور جديدة.",
+  "auth.forgotSubmit": "إرسال الرابط",
+  "auth.forgotSent": "إذا كان هناك حساب بهذا البريد، فقد تم إرسال رابط إعادة التعيين.",
+  "auth.backToLogin": "العودة إلى تسجيل الدخول",
+
   "auth.loginTitle": "تسجيل الدخول",
   "auth.signupTitle": "إنشاء حساب",
   "auth.loginSubtitle": "ادخل إلى جذاذاتك.",
@@ -290,5 +306,9 @@ window.JOUDADA_LOCALES.ar = {
   "footer.madeIn": "صُنع في المغرب",
   "footer.navTitle": "التنقل",
   "footer.modulesTitle": "الوحدات",
-  "footer.creator": "المُنشئ"
+  "footer.creator": "المُنشئ",
+  "footer.legalTitle": "معلومات",
+  "footer.terms": "شروط الاستخدام",
+  "footer.privacy": "الخصوصية",
+  "footer.contact": "اتصل بنا"
 };

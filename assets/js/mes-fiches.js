@@ -42,7 +42,7 @@
       '<div class="myfiche-actions">' +
       '<a class="btn btn-primary btn-sm" href="joudada.html?id=' + encodeURIComponent(fiche.id) + '">' +
       esc(NS.i18n.t("history.open")) + "</a>" +
-      '<a class="btn btn-secondary btn-sm" href="generator.html?id=' + encodeURIComponent(fiche.id) + '">' +
+      '<a class="btn btn-secondary btn-sm" href="editeur.html?id=' + encodeURIComponent(fiche.id) + '">' +
       NS.icons.edit + "<span>" + esc(NS.i18n.t("common.edit")) + "</span></a>" +
       '<button class="btn btn-secondary btn-sm" type="button" data-action="visibility">' +
       esc(NS.i18n.t(isPublic ? "common.unpublish" : "common.publish")) + "</button>" +
