@@ -8,10 +8,14 @@
 //   POST /generate (DeepSeek)
 // ============================================================
 
+const ALLOWED_ORIGIN =
+  (Deno.env.get("ALLOWED_ORIGIN") || "https://youssefdevelopper10.github.io").replace(/\/+$/, "");
+
 const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  Vary: "Origin",
 };
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
@@ -214,6 +218,10 @@ const SETTING_DEFAULTS: Record<string, any> = {
   site_name: "Fiches.ma",
   site_color: "#6A3D9A",
   site_tagline: "Des fiches pédagogiques pour le primaire, le collège et le lycée.",
+  turnstile_site_key: "",
+  turnstile_secret: "",
+  analytics_enabled: true,
+  site_url: "https://youssefdevelopper10.github.io/add_new_students",
 };
 
 async function getSettings(): Promise<Record<string, any>> {
@@ -244,6 +252,10 @@ function publicSettings(s: Record<string, any>) {
     site_name: String(s.site_name || "Fiches.ma").slice(0, 40),
     site_color: colorOk(s.site_color) ? String(s.site_color).toUpperCase() : "#6A3D9A",
     site_tagline: String(s.site_tagline || SETTING_DEFAULTS.site_tagline).slice(0, 160),
+    turnstile_site_key: String(s.turnstile_site_key || "").slice(0, 120),
+    turnstile_configured: !!String(s.turnstile_secret || "").trim(),
+    analytics_enabled: s.analytics_enabled !== false,
+    site_url: String(s.site_url || SETTING_DEFAULTS.site_url).replace(/\/+$/, ""),
   };
 }
 
@@ -298,6 +310,7 @@ async function logGeneration(record: Record<string, any>): Promise<void> {
         cached_tokens: record.cached_tokens || 0,
         reasoning_tokens: record.reasoning_tokens || 0,
         duration_ms: record.duration_ms || 0,
+        ip: record.ip || "",
       },
       { Prefer: "return=minimal" },
     );
@@ -318,9 +331,42 @@ async function handleSignup(req: Request): Promise<Response> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
   if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
 
+  const ip =
+    req.headers.get("cf-connecting-ip") ||
+    (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
+    "unknown";
+  if (String(data.website || "").trim()) {
+    return json({ error: "Inscription refusée.", code: "spam" }, 400);
+  }
+  if (signupRateLimited(ip)) {
+    return json({ error: "Trop de tentatives d'inscription. Réessayez plus tard.", code: "rate_limit" }, 429);
+  }
   const settings = await getSettings();
   if (settings.signups_enabled === false) {
     return json({ error: "Les inscriptions sont fermées pour le moment.", code: "signups_closed" }, 403);
+  }
+  if (settings.turnstile_secret) {
+    const token = String(data.captcha_token || "").trim();
+    if (!token) {
+      return json({ error: "Veuillez valider le contrôle anti-robot.", code: "captcha_required" }, 400);
+    }
+    try {
+      const verifyBody = new URLSearchParams();
+      verifyBody.set("secret", String(settings.turnstile_secret));
+      verifyBody.set("response", token);
+      verifyBody.set("remoteip", ip);
+      const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: verifyBody.toString(),
+      });
+      const verifyJson = await verifyRes.json();
+      if (!verifyJson || verifyJson.success !== true) {
+        return json({ error: "Contrôle anti-robot échoué. Réessayez.", code: "captcha_failed" }, 400);
+      }
+    } catch {
+      return json({ error: "Contrôle anti-robot indisponible. Réessayez.", code: "captcha_failed" }, 400);
+    }
   }
 
   const { status, payload } = await sbFetch("POST", "/auth/v1/admin/users", {
@@ -398,6 +444,77 @@ async function handleMe(req: Request): Promise<Response> {
   return json({ user: publicUser(user, profile) });
 }
 
+async function verifyCurrentPassword(email: string, password: string): Promise<boolean> {
+  const { status } = await sbFetch(
+    "POST",
+    "/auth/v1/token?grant_type=password",
+    { email, password },
+    { apikey: anonKey(), Authorization: "Bearer " + anonKey() },
+  );
+  return status === 200;
+}
+
+async function handleChangePassword(req: Request): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const current = String(data.current_password || "");
+  const next = String(data.new_password || "");
+  if (next.length < 6) {
+    return json({ error: "Nouveau mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+  }
+  const authUser = await adminGetUser(uid);
+  if (!authUser || !authUser.email) return json({ error: "Compte introuvable.", code: "not_found" }, 404);
+  if (!(await verifyCurrentPassword(authUser.email, current))) {
+    return json({ error: "Mot de passe actuel incorrect.", code: "invalid_current_password" }, 400);
+  }
+  const { status } = await sbFetch("PUT", "/auth/v1/admin/users/" + encodeURIComponent(uid), { password: next });
+  if (status !== 200) return json({ error: "Modification impossible.", code: "server_error" }, 503);
+  return json({ ok: true });
+}
+
+async function handleForgotPassword(req: Request): Promise<Response> {
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const email = String(data.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
+  }
+  const settings = await getSettings();
+  const siteUrl = String(settings.site_url || SETTING_DEFAULTS.site_url).replace(/\/+$/, "");
+  const redirect = siteUrl + "/reset-password.html";
+  await sbFetch(
+    "POST",
+    "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect),
+    { email },
+    { apikey: anonKey(), Authorization: "Bearer " + anonKey() },
+  );
+  // Toujours répondre OK (pas d'énumération d'e-mails).
+  return json({ ok: true });
+}
+
+async function handleResetPassword(req: Request): Promise<Response> {
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const accessToken = String(data.access_token || "").trim();
+  const next = String(data.new_password || "");
+  if (next.length < 6) {
+    return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+  }
+  if (!accessToken) return json({ error: "Lien de réinitialisation invalide.", code: "invalid_token" }, 400);
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/auth/v1/user",
+    undefined,
+    { apikey: anonKey(), Authorization: "Bearer " + accessToken },
+  );
+  if (status !== 200 || !payload || !payload.id) {
+    return json({ error: "Lien de réinitialisation expiré ou invalide.", code: "invalid_token" }, 400);
+  }
+  const uid = payload.id;
+  const update = await sbFetch("PUT", "/auth/v1/admin/users/" + encodeURIComponent(uid), { password: next });
+  if (update.status !== 200) return json({ error: "Réinitialisation impossible.", code: "server_error" }, 503);
+  return json({ ok: true });
+}
+
 async function handleProfile(req: Request): Promise<Response> {
   const uid = await currentUid(req);
   if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
@@ -473,6 +590,8 @@ function fichePublic(row: any): any {
     provider: row.provider || "",
     design: row.design || "classic",
     color: row.color || "#6A3D9A",
+    school: row.school || "",
+    share_slug: row.share_slug || null,
     content: content && typeof content === "object" ? content : {},
     usage: usage && typeof usage === "object" ? usage : null,
     created_at: row.created_at || "",
@@ -541,6 +660,7 @@ async function handleFicheSave(req: Request): Promise<Response> {
     provider: String(data.provider || "").slice(0, 20),
     design,
     color,
+    school: String(data.school || (existing && existing.school) || "").slice(0, 100),
     content,
     usage,
     created_at: existing ? existing.created_at : String(data.created_at || now).slice(0, 40) || now,
@@ -569,6 +689,72 @@ async function handleFicheDelete(req: Request, id: string): Promise<Response> {
   );
   const deleted = (status === 200 || status === 204) && (Array.isArray(payload) ? payload.length > 0 : status === 204);
   if (!deleted) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+  return json({ ok: true });
+}
+
+async function handleFicheShare(req: Request, id: string, method: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/fiches?select=*&id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid) + "&limit=1",
+  );
+  const existing = status === 200 && Array.isArray(payload) ? payload[0] : null;
+  if (!existing) return json({ error: "Fiche introuvable.", code: "not_found" }, 404);
+  if (method === "DELETE") {
+    await sbFetch(
+      "PATCH",
+      "/rest/v1/fiches?id=eq." + encodeURIComponent(id),
+      { share_slug: null },
+      { Prefer: "return=minimal" },
+    );
+    return json({ ok: true, slug: null });
+  }
+  let slug = existing.share_slug || "";
+  if (!slug) {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    slug = "s" + Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const patch = await sbFetch(
+      "PATCH",
+      "/rest/v1/fiches?id=eq." + encodeURIComponent(id),
+      { share_slug: slug },
+      { Prefer: "return=minimal" },
+    );
+    if (patch.status !== 204 && patch.status !== 200) {
+      return json({ error: "Partage impossible.", code: "server_error" }, 503);
+    }
+  }
+  return json({ ok: true, slug });
+}
+
+async function handleShareGet(slug: string): Promise<Response> {
+  if (!slug) return json({ error: "Lien invalide.", code: "not_found" }, 404);
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/fiches?select=*&share_slug=eq." + encodeURIComponent(slug) + "&limit=1",
+  );
+  const row = status === 200 && Array.isArray(payload) ? payload[0] : null;
+  if (!row) return json({ error: "Fiche introuvable ou partage désactivé.", code: "not_found" }, 404);
+  const fiche = fichePublic(row);
+  delete fiche.user_id;
+  delete fiche.author_email;
+  delete fiche.usage;
+  return json({ fiche });
+}
+
+async function handleAnalytics(req: Request): Promise<Response> {
+  const settings = await getSettings();
+  if (settings.analytics_enabled === false) return json({ ok: true });
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const path = String(data.path || "").trim().slice(0, 120);
+  if (path) {
+    try {
+      await sbFetch("POST", "/rest/v1/page_views", { path }, { Prefer: "return=minimal" });
+    } catch {
+      // analytics ne bloque jamais
+    }
+  }
   return json({ ok: true });
 }
 
@@ -841,19 +1027,24 @@ function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   return false;
 }
 
-const userRateHits = new Map<string, number[]>();
+const signupHits = new Map<string, number[]>();
 
-function rateLimitedUser(uid: string, limit: number): boolean {
+function signupRateLimited(ip: string): boolean {
   const now = Date.now();
   const cutoff = now - 3600_000;
-  const list = (userRateHits.get(uid) || []).filter((t) => t > cutoff);
-  if (list.length >= limit) {
-    userRateHits.set(uid, list);
+  const list = (signupHits.get(ip) || []).filter((t) => t > cutoff);
+  if (list.length >= 10) {
+    signupHits.set(ip, list);
     return true;
   }
   list.push(now);
-  userRateHits.set(uid, list);
+  signupHits.set(ip, list);
   return false;
+}
+
+async function countRecentGenerations(query: string): Promise<number> {
+  const { status, payload } = await sbFetch("GET", "/rest/v1/generations?select=id&" + query);
+  return status === 200 && Array.isArray(payload) ? payload.length : 0;
 }
 
 async function handleGenerate(req: Request): Promise<Response> {
@@ -887,11 +1078,12 @@ async function handleGenerate(req: Request): Promise<Response> {
   }
 
   const limit = Math.max(1, Number(settings.generate_limit_per_hour) || RATE_LIMIT);
-  if (rateLimited(ip, limit)) {
-    return json({ error: "Limite de générations atteinte pour le moment. Réessayez plus tard.", code: "rate_limit" }, 429);
-  }
   const userLimit = Math.max(1, Number(settings.user_limit_per_hour) || 20);
-  if (rateLimitedUser(userId, userLimit)) {
+  const cutoffIso = new Date(Date.now() - 3600_000).toISOString();
+  const userCount = await countRecentGenerations(
+    "user_id=eq." + encodeURIComponent(userId) + "&created_at=gte." + encodeURIComponent(cutoffIso),
+  );
+  if (userCount >= userLimit) {
     return json(
       {
         error: "Limite de générations atteinte pour votre compte. Réessayez plus tard.",
@@ -899,6 +1091,12 @@ async function handleGenerate(req: Request): Promise<Response> {
       },
       429,
     );
+  }
+  const ipCount = await countRecentGenerations(
+    "ip=eq." + encodeURIComponent(ip) + "&created_at=gte." + encodeURIComponent(cutoffIso),
+  );
+  if (ipCount >= limit) {
+    return json({ error: "Limite de générations atteinte pour le moment. Réessayez plus tard.", code: "rate_limit" }, 429);
   }
   if (settings.ai_enabled === false) {
     return json({ error: "La génération IA est désactivée par l'administrateur.", code: "ai_disabled" }, 503);
@@ -980,6 +1178,7 @@ async function handleGenerate(req: Request): Promise<Response> {
       cached_tokens: usage.cached_tokens,
       reasoning_tokens: usage.reasoning_tokens,
       duration_ms: usage.duration_ms,
+      ip,
     });
     return json({ content, provider: "deepseek", usage });
   } catch (err) {
@@ -990,6 +1189,7 @@ async function handleGenerate(req: Request): Promise<Response> {
       model,
       status: "error",
       duration_ms: Date.now() - started,
+      ip,
     });
     return json({ error: "Génération IA indisponible.", code: "generation_failed" }, 502);
   }
@@ -1014,16 +1214,18 @@ function periodCutoff(period: string): number {
 }
 
 async function handleAdminStats(period = "30"): Promise<Response> {
-  const [authRes, profRes, fichesRes, genRes] = await Promise.all([
+  const [authRes, profRes, fichesRes, genRes, viewsRes] = await Promise.all([
     sbFetch("GET", "/auth/v1/admin/users?page=1&per_page=1000"),
     sbFetch("GET", "/rest/v1/profiles?select=*"),
     sbFetch("GET", "/rest/v1/fiches?select=id,user_id,visibility,status,updated_at"),
     sbFetch("GET", "/rest/v1/generations?select=*&order=created_at.desc&limit=10000"),
+    sbFetch("GET", "/rest/v1/page_views?select=path,created_at&order=created_at.desc&limit=5000"),
   ]);
   const authUsers = authRes.payload && Array.isArray(authRes.payload.users) ? authRes.payload.users : [];
   const profiles = Array.isArray(profRes.payload) ? profRes.payload : [];
   const fiches = Array.isArray(fichesRes.payload) ? fichesRes.payload : [];
   const allGens = Array.isArray(genRes.payload) ? genRes.payload : [];
+  const allViews = Array.isArray(viewsRes.payload) ? viewsRes.payload : [];
   const periodKey = ["7", "30", "all"].includes(period) ? period : "30";
   const cutoff = periodCutoff(periodKey);
   const gens = cutoff
@@ -1120,8 +1322,28 @@ async function handleAdminStats(period = "30"): Promise<Response> {
     user: userLabel(g.user_id),
   }));
 
+  const viewsFiltered = cutoff
+    ? allViews.filter((v: any) => new Date(v.created_at).getTime() >= cutoff)
+    : allViews;
+  const viewPages = new Map<string, number>();
+  for (const v of viewsFiltered) {
+    const p = String(v.path || "/").slice(0, 80);
+    viewPages.set(p, (viewPages.get(p) || 0) + 1);
+  }
+  const topPages = Array.from(viewPages.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([path, count]) => ({ path, count }));
+  const visits = {
+    total: viewsFiltered.length,
+    today: viewsFiltered.filter((v: any) => new Date(v.created_at).getTime() >= todayStart).length,
+    week: viewsFiltered.filter((v: any) => new Date(v.created_at).getTime() >= weekStart).length,
+    topPages,
+  };
+
   return json({
     period: periodKey,
+    visits,
     usersCount: authUsers.length,
     adminsCount: profiles.filter((p: any) => p.role === "admin").length,
     suspendedCount: profiles.filter((p: any) => p.suspended === true).length,
@@ -1536,19 +1758,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return json({ ok: true }, 200, { "Set-Cookie": clearCookie() });
     }
     if (req.method === "POST" && path === "/auth/profile") return await handleProfile(req);
+    if (req.method === "POST" && path === "/auth/password") return await handleChangePassword(req);
+    if (req.method === "POST" && path === "/auth/forgot") return await handleForgotPassword(req);
+    if (req.method === "POST" && path === "/auth/reset-password") return await handleResetPassword(req);
     if (req.method === "GET" && path === "/fiches") return await handleFichesList(req);
     if (req.method === "POST" && path === "/fiches") return await handleFicheSave(req);
+    const shareMatch = path.match(/^\/fiches\/([^/]+)\/share$/);
+    if (shareMatch && (req.method === "POST" || req.method === "DELETE")) {
+      return await handleFicheShare(req, decodeURIComponent(shareMatch[1]), req.method);
+    }
     if (req.method === "DELETE" && path.startsWith("/fiches/")) {
       const id = decodeURIComponent(path.slice("/fiches/".length));
       return await handleFicheDelete(req, id);
     }
     if (req.method === "POST" && path === "/generate") return await handleGenerate(req);
 
-    // Réglages publics + bibliothèque + notifications
+    // Réglages publics + bibliothèque + notifications + partage + analytics
     if (req.method === "GET" && path === "/settings") {
       return json(publicSettings(await getSettings()));
     }
     if (req.method === "GET" && path === "/library") return await handleLibraryList();
+    const publicShareMatch = path.match(/^\/share\/([^/]+)$/);
+    if (req.method === "GET" && publicShareMatch) {
+      return await handleShareGet(decodeURIComponent(publicShareMatch[1]));
+    }
+    if (req.method === "POST" && path === "/analytics") return await handleAnalytics(req);
     if (req.method === "GET" && path === "/notifications") return await handleNotificationsList(req);
     const notifReadMatch = path.match(/^\/notifications\/([^/]+)\/read$/);
     if (req.method === "POST" && notifReadMatch) {
@@ -1862,6 +2096,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
             updates.push(["site_color", c.toUpperCase()]);
           }
           if ("site_tagline" in data) updates.push(["site_tagline", String(data.site_tagline || "").slice(0, 160)]);
+          if ("turnstile_site_key" in data) {
+            updates.push(["turnstile_site_key", String(data.turnstile_site_key || "").trim().slice(0, 120)]);
+          }
+          if ("turnstile_secret" in data) {
+            const secret = String(data.turnstile_secret || "").trim();
+            if (secret === "__clear__") updates.push(["turnstile_secret", ""]);
+            else if (secret) updates.push(["turnstile_secret", secret.slice(0, 200)]);
+          }
+          if ("analytics_enabled" in data) updates.push(["analytics_enabled", data.analytics_enabled !== false]);
+          if ("site_url" in data) {
+            const siteUrl = String(data.site_url || "").trim().replace(/\/+$/, "").slice(0, 160);
+            if (siteUrl && !/^https?:\/\//i.test(siteUrl)) {
+              return json({ error: "URL du site invalide.", code: "validation.site_url" }, 400);
+            }
+            if (siteUrl) updates.push(["site_url", siteUrl]);
+          }
           for (const [key, value] of updates) {
             const ok = await saveSetting(key, value);
             if (!ok) return json({ error: "Enregistrement des réglages impossible.", code: "server_error" }, 503);

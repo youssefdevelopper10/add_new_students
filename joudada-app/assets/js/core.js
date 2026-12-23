@@ -506,6 +506,12 @@
       '<a href="settings.html" data-i18n="nav.settings"></a>' +
       '<a href="auth.html" data-i18n="nav.login"></a>' +
       "</div>" +
+      '<div class="footer-col">' +
+      '<h4 data-i18n="footer.legalTitle"></h4>' +
+      '<a href="cgu.html" data-i18n="footer.terms"></a>' +
+      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
+      '<a href="contact.html" data-i18n="footer.contact"></a>' +
+      "</div>" +
       "</div>" +
       '<div class="footer-bottom">' +
       '<span>© ' + new Date().getFullYear() + ' Fiches.ma</span>' +
@@ -710,6 +716,15 @@
     };
     box.querySelector("button").addEventListener("click", close);
     document.body.appendChild(box);
+    /* Notification système si l'utilisateur l'a autorisée. */
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification(item.title || "Fiches.ma", {
+          body: item.body || "",
+          icon: "assets/img/logo.svg"
+        });
+      }
+    } catch (e) {}
   }
 
   NS.loadNotifications = function () {
@@ -788,5 +803,22 @@
     if (NS.cloud && NS.session.get()) NS.cloud.sync();
     if (NS.loadSiteSettings) NS.loadSiteSettings();
     if (NS.loadNotifications) NS.loadNotifications();
+
+    /* PWA : service worker (cache hors-ligne + installation mobile). */
+    if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+
+    /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
+    if (typeof fetch === "function" && window.location.protocol !== "file:") {
+      const pagePath = (window.location.pathname || "").split("/").pop() || "index.html";
+      fetch(NS.apiUrl("/api/analytics"), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: pagePath }),
+        keepalive: true
+      }).catch(function () {});
+    }
   });
 })();

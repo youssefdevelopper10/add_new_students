@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="assets/css/rtl.css">
   <link rel="stylesheet" href="assets/css/print.css">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
 <body data-page="admin">
   <header id="site-header" class="site-header"></header>
@@ -66,6 +69,21 @@
         <div class="admin-chart-card">
           <h3>Générations IA &amp; coût estimé — <span id="admin-period-label">30 derniers jours</span></h3>
           <div class="admin-chart" id="admin-chart"></div>
+        </div>
+
+        <div class="admin-chart-card">
+          <h3>Pages les plus visitées</h3>
+          <div class="admin-table-wrap admin-table-noborder">
+            <table class="admin-table admin-table-mini" id="admin-pages-table">
+              <thead>
+                <tr>
+                  <th>Page</th>
+                  <th>Visites</th>
+                </tr>
+              </thead>
+              <tbody id="admin-pages-body"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="admin-chart-card">
@@ -383,6 +401,25 @@
             <div class="field field-full">
               <label for="set-announcement">Annonce affichée en haut de toutes les pages (vide = aucune)</label>
               <textarea class="textarea" id="set-announcement" maxlength="300" placeholder="Ex : Nouvelle version disponible — bon courage pour la rentrée !"></textarea>
+            </div>
+          </div>
+
+          <h3 class="admin-settings-section">Anti-spam &amp; statistiques</h3>
+          <div class="admin-settings-grid">
+            <div class="field field-full">
+              <label class="admin-toggle">
+                <input type="checkbox" id="set-analytics-enabled">
+                <span>Activer les statistiques de visites internes (sans cookie publicitaire)</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="set-turnstile-site">Cloudflare Turnstile — Site key (public)</label>
+              <input class="input" id="set-turnstile-site" type="text" maxlength="120" placeholder="0x4AAAAAAA... (optionnel)">
+            </div>
+            <div class="field">
+              <label for="set-turnstile-secret">Turnstile — Secret key (écrite une seule fois)</label>
+              <input class="input" id="set-turnstile-secret" type="password" maxlength="200" autocomplete="off" placeholder="Laisser vide pour conserver">
+              <span class="hint" id="turnstile-config-note"></span>
             </div>
           </div>
 

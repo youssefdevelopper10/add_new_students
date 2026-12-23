@@ -96,6 +96,15 @@ window.JOUDADA_LOCALES.fr = {
   "subjects.art": "Éducation artistique",
   "subjects.sport": "Éducation physique",
 
+  "common.share": "Partager",
+  "share.title": "Partager la fiche",
+  "share.heading": "Lien de partage",
+  "share.desc": "Toute personne ayant ce lien peut consulter et télécharger cette fiche (lecture seule).",
+  "share.copy": "Copier le lien",
+  "share.copied": "Lien copié.",
+  "share.revoke": "Désactiver le partage",
+  "share.revoked": "Partage désactivé.",
+  "share.error": "Partage impossible.",
   "common.pdf": "Télécharger PDF",
   "common.word": "Télécharger Word",
   "common.print": "Imprimer",
@@ -206,6 +215,13 @@ window.JOUDADA_LOCALES.fr = {
   "authRequired.signup": "Créer un compte",
   "authRequired.cancel": "Plus tard",
 
+  "auth.forgotLink": "Mot de passe oublié ?",
+  "auth.forgotTitle": "Mot de passe oublié",
+  "auth.forgotSubtitle": "Entre ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.",
+  "auth.forgotSubmit": "Envoyer le lien",
+  "auth.forgotSent": "Si un compte existe avec cet e-mail, un lien de réinitialisation vient d'être envoyé.",
+  "auth.backToLogin": "Retour à la connexion",
+
   "auth.loginTitle": "Connexion",
   "auth.signupTitle": "Créer un compte",
   "auth.loginSubtitle": "Accédez à vos fiches.",
@@ -290,5 +306,9 @@ window.JOUDADA_LOCALES.fr = {
   "footer.madeIn": "Fait au Maroc",
   "footer.navTitle": "Navigation",
   "footer.modulesTitle": "Modules",
-  "footer.creator": "Le créateur"
+  "footer.creator": "Le créateur",
+  "footer.legalTitle": "Informations",
+  "footer.terms": "Conditions d'utilisation",
+  "footer.privacy": "Confidentialité",
+  "footer.contact": "Contact"
 };

@@ -1,94 +1,101 @@
 # Fiches.ma — by Ousstadi.com
 
-Plateforme de génération et de consultation de **joudadas** (جذاذات تربوية) pour l'enseignement primaire au Maroc.
+Générateur de **joudadas** (جذاذات تربوية) pour les enseignants au Maroc : primaire, collège et lycée.
+Site public : **https://youssefdevelopper10.github.io/add_new_students/**
 
-Charte violette et mise en page de référence : tableau méta (Domaine, Niveau, Unité, Durée, Leçon, Matériel, Objectifs) puis phases avec tableau **Étapes / Activités du Professeur / Activités de l'Apprenant**.
+## Architecture (100 % cloud, sans serveur à héberger)
+
+| Brique | Rôle |
+|---|---|
+| **GitHub Pages** (branche `gh-pages`) | Héberge les pages statiques (HTML/CSS/JS) |
+| **Supabase Auth** | Comptes : inscription, connexion, mot de passe, session |
+| **Supabase PostgreSQL** | Tables `profiles`, `fiches`, `generations`, `settings`, `library_fiches`, `notifications`, `audit_log`, `page_views` |
+| **Supabase Edge Function `api`** | Toute l'API : `/api/auth/*`, `/api/fiches`, `/api/generate` (DeepSeek), `/api/admin/*`, `/api/library`, `/api/share/:slug`, `/api/notifications`, `/api/analytics`, `/api/settings` |
+| **DeepSeek API** | Rédaction des fiches (clé secrète stockée dans les secrets Supabase) |
+
+Aucun secret dans le code : les clés vivent dans les secrets Supabase et dans `.env` (ignoré par git).
 
 ## Fonctionnalités
 
-- **Génération de n'importe quelle leçon** : le professeur choisit le niveau, la matière, saisit librement une leçon (ou une suggestion), la durée et le matériel pédagogique.
-- **IA côté serveur (DeepSeek)** : `POST /api/generate` rédige la joudada complète via l'API DeepSeek. La clé reste dans `.env`, jamais dans le JS.
-- **Repli automatique** : sans clé API, hors ligne, ou si l'IA renvoie une réponse inutilisable → modèle local (backend puis navigateur) qui produit la même structure. L'interface indique la source (« IA (DeepSeek) » ou « Modèle local »).
-- **Modale plein écran** (`100vw × 100vh`) pour lire la fiche sans quitter la page, avec RTL automatique dès qu'un script arabe est détecté (ou matière arabe / éducation islamique).
-- **Téléchargement 1 clic `.html`** : fichier autonome (CSS inline, RTL inclus) généré via `Blob` + `URL.createObjectURL()`, sans boîte d'impression.
-- **Mes fiches générées** : historique local (`localStorage`) des fiches créées ou ouvertes, avec ouverture, téléchargement et suppression.
-- **Bibliothèque** : filtres niveau / matière et recherche sur le titre, l'unité, la leçon, les objectifs et la matière. Les fiches s'ouvrent dans la modale.
-- Exports **PDF** (impression A4) et **Word** (`.doc` compatible) conservés.
-- Interface trilingue **FR (défaut) / AR / EN**, responsive mobile-first (aucun débordement horizontal).
-
-## Lancer le projet
-
-```powershell
-cd C:\Users\LENOVO\Documents\python\joudada-app
-pip install -r requirements.txt
-python run.py
-```
-
-Ouvrir <http://127.0.0.1:5000>.
-
-Sans clé API, l'application fonctionne déjà (modèle local). Pour activer l'IA :
-
-1. Copier `.env.example` en `.env`.
-2. Renseigner `DEEPSEEK_API_KEY=sk-...` (et éventuellement `DEEPSEEK_MODEL`, par défaut `deepseek-chat`).
-
-```ini
-DEEPSEEK_API_KEY=
-DEEPSEEK_MODEL=deepseek-chat
-DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_TIMEOUT=45
-PORT=5000
-```
-
-`.env` est ignoré par git. Le frontend peut aussi être ouvert directement en double-clic (`index.html`) : il bascule alors automatiquement en génération locale sans réseau.
-
-## API
-
-| Méthode | Route | Rôle |
-|---|---|---|
-| `GET` | `/api/health` | `{ ok, ai_configured, provider, model }` |
-| `POST` | `/api/generate` | Génère une joudada : `{ level, subject, title, unit?, duration?, material?, language?, notes? }` → `{ content, provider }` |
-
-- `provider` vaut `"deepseek"` (IA) ou `"template"` (repli serveur).
-- `language` vide/`auto` → détection automatique : script arabe (`/[\u0600-\u06FF]/`) ou matière `arabe`/`islamique` → `ar`, sinon `fr`.
-- Le serveur valide et nettoie tout (longueurs, phases, étapes, suppression du HTML) avant de répondre.
-- Seuls les fichiers publics du frontend sont servis (jamais `server/`, `.env`, etc.).
-
-## Tests
-
-```powershell
-python -m unittest discover -s server/tests -v
-```
-
-Couvre la validation des requêtes, la détection de langue, le repli local (sans clé, panne réseau, JSON invalide), l'appel DeepSeek simulé, la santé de l'API et la protection des fichiers privés.
+- **Génération IA** : n'importe quelle leçon, 12 niveaux (Primaire / Collège / Lycée-Bac), 18 matières filtrées par cycle, langue de fiche automatique (arabe, français, anglais, espagnol, éducation islamique → arabe) ou manuelle.
+- **Génération réservée aux comptes connectés** (protection des tokens IA) : un visiteur non connecté voit la page d'accueil, et s'il tente de générer, une modale « Compte requis » l'invite à se connecter / créer un compte.
+- **Design & couleur** : 4 designs (Classique, Moderne, Minimal, Prestigieux) + 8 couleurs prédéfinies ou couleur personnalisée ; conservés dans la fiche et appliqués aux exports.
+- **Éditeur complet de fiche** : modifier titre, unité, leçon, objectifs, matériel, phases, étapes, notes, design, couleur, visibilité.
+- **Exports** : **Télécharger Word** et **Télécharger PDF** (PDF direct via html2pdf, repli impression A4) ; plus d'export HTML.
+- **Partage** : lien public lecture seule `partage.html?t=...` + QR code, révocable par le propriétaire.
+- **Comptes** : inscription/connexion/déconnexion, profil (nom, école), changer mot de passe, mot de passe oublié, réinitialisation par lien e-mail.
+- **Fiches par compte** : synchronisation cloud (Supabase), cache local par utilisateur, reprise des fiches invité à la connexion.
+- **Écran de blocage violet** : si l'admin suspend un compte avec un message personnalisé, l'utilisateur voit un écran plein violet « Accès bloqué » avec le message, et n'a plus accès à l'application ni à l'API.
+- **Bibliothèque** : fiches de démonstration + bibliothèque officielle gérée par l'admin (ajout depuis une fiche, mise « À la une », renommage, suppression).
+- **Interface FR / AR (RTL) / EN**, contenu ES, **PWA installable** (manifest + service worker + cache hors-ligne), notifications navigateur.
+- **Pages légales** : CGU, confidentialité (loi 09-08), contact.
+- **Administration V2** (`admin.html`, rôle `admin`) :
+  - Vue d'ensemble : utilisateurs, fiches, générations IA, tokens, coût estimé, **visites**, graphiques par période (7 j / 30 j / tout), coût & tokens par utilisateur, journal d'audit, exports CSV.
+  - Utilisateurs : créer, détails (fiches, générations, tokens, coût), impersonation (« Devenir » + bouton « Revenir admin »), rôle admin/professeur, suspension avec message personnalisé, réinitialisation du mot de passe, suppression.
+  - Fiches : recherche/filtre, aperçu avec **Télécharger Word / PDF**, édition complète, publier/rendre privée, ajout à la bibliothèque officielle, suppression.
+  - Bibliothèque officielle : voir, à la une, renommer, supprimer.
+  - Messages : notification ciblée ou à tous les utilisateurs (popup + notification navigateur).
+  - Réglages : IA activée, modèle (`deepseek-chat` / `deepseek-flash`), repli local, limites par visiteur et par utilisateur/heure (durables en base), inscriptions on/off, mode maintenance + message, Turnstile anti-spam, analytics, design/couleur par défaut, nom/couleur/slogan du site, annonce globale, URL du site.
+- **Sécurité** : CORS restreint à l'origine du site, quotas durables (table `generations`), RLS Supabase, service_role uniquement côté Edge Function, mots de passe hachés, sessions signées (HMAC), admin protégé (`requireAdmin`), journal d'audit.
 
 ## Structure
 
 ```
 joudada-app/
-├─ index.html              accueil : générateur rapide, historique, bibliothèque, modale
-├─ generator.html          générateur complet
-├─ joudada.html            page joudada (liens directs)
-├─ run.py                  démarrage local (Flask)
-├─ requirements.txt        Flask
-├─ .env.example            variables d'environnement (DeepSeek)
-├─ server/
-│  ├─ app.py               Flask : fichiers publics + /api/*
-│  ├─ engine.py            service : DeepSeek puis repli
-│  ├─ deepseek.py          adaptateur DeepSeek (urllib, JSON strict)
-│  ├─ fallback.py          modèle local (fr / ar / en)
-│  ├─ schema.py            validation + nettoyage
-│  ├─ env.py               lecture de .env
-│  └─ tests/test_api.py
-├─ assets/css/             base, layout, components, rtl, print
-├─ assets/js/              core, data, affiche, api, generator, library,
-│                          modal, history, export-html, export-word, export-pdf
-├─ locales/                fr.js, ar.js, en.js
-├─ docs/                   schéma de la joudada + décisions techniques
-└─ supabase/               ancienne piste Edge Function (non utilisée par défaut)
+├─ *.html                  pages du site (index, generator, joudada, bibliotheque,
+│                          mes-fiches, editeur, partage, auth, reset-password,
+│                          settings, admin, cgu, confidentialite, contact)
+├─ manifest.webmanifest    PWA
+├─ sw.js                   service worker (cache hors-ligne)
+├─ assets/css/             base, layout, components, rtl, print, admin
+├─ assets/js/              config, core, data, cloud, api, affiche, auth, settings,
+│                          generator, library, mes-fiches, joudada-view, modal,
+│                          editeur, partage, export-word, export-pdf, admin, reset-password
+├─ locales/                fr, ar, en, es
+├─ supabase/
+│  ├─ functions/api/index.ts   API complète (Edge Function Deno)
+│  └─ migrations/              0001_init.sql → 0004_final.sql
+├─ docs/schema-joudada.md  schéma du contenu d'une joudada
+├─ .env.example            variables d'environnement (Supabase, DeepSeek)
+└─ README.md
 ```
 
-## Notes
+## Déploiement
 
-- L'export Word produit un `.doc` HTML compatible Word/LibreOffice (RTL inclus).
-- L'export PDF passe par l'impression A4 du navigateur ; le téléchargement `.html` est instantané et sans boîte de dialogue.
-- Les comptes restent des comptes de démonstration stockés dans le navigateur.
+### 1. Base Supabase (déjà fait sur le projet `bqkpmqfctcqyxdiwuwjf`)
+Exécuter les migrations dans l'ordre dans **SQL Editor** :
+`supabase/migrations/0001_init.sql`, `0002_admin.sql`, `0003_v2.sql`, `0004_final.sql`.
+
+### 2. Edge Function
+```bash
+# avec le CLI Supabase et un Personal Access Token
+supabase functions deploy api --project-ref bqkpmqfctcqyxdiwuwjf --no-verify-jwt
+```
+Secrets à définir (Dashboard → Edge Functions → Secrets, ou CLI `supabase secrets set`) :
+```
+SECRET_KEY=...
+FICHES_SUPABASE_URL=https://bqkpmqfctcqyxdiwuwjf.supabase.co
+FICHES_SERVICE_KEY=sb_secret_...
+FICHES_ANON_KEY=sb_publishable_...
+DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_MODEL=deepseek-chat
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_TIMEOUT=45
+GENERATE_LIMIT_PER_HOUR=30
+ALLOWED_ORIGIN=https://youssefdevelopper10.github.io
+```
+Optionnel : configurer le SMTP dans Supabase (Authentication → SMTP) pour garantir la réception des e-mails de « mot de passe oublié ». Configurer aussi l'URL du site et les Redirect URLs (`.../reset-password.html`).
+
+### 3. Site statique (GitHub Pages)
+La branche **`gh-pages`** contient uniquement le frontend (HTML/CSS/JS/locales). Un `git push` sur `gh-pages` redéploie automatiquement le site.
+La branche **`joudada`** contient le projet complet (frontend + Edge Function + migrations + docs).
+
+## Variables `.env` locales (pour scripts d'administration uniquement)
+Copier `.env.example` vers `.env` (ignoré par git) et renseigner les clés Supabase / DeepSeek.
+
+## Tests / vérifications effectués
+Parcours vérifiés en réel sur le site public : génération sans compte bloquée (401 + modale), connexion admin, création/détails/impersonation/suspension/suppression d'utilisateurs, écran violet de blocage avec message personnalisé, notifications, édition de fiche, bibliothèque officielle + À la une, aperçu Word/PDF, mode maintenance, réglages, partage public + révocation, analytics, PWA.
+
+## Compte admin
+Le compte administrateur est défini dans `public.profiles.role = 'admin'`.
+Le propriétaire peut gérer les utilisateurs, les fiches, la bibliothèque, les messages et les réglages depuis `admin.html`.

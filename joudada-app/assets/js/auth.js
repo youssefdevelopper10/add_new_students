@@ -101,13 +101,18 @@
   function setMode(next) {
     mode = next;
     const isLogin = mode === "login";
+    const isSignup = mode === "signup";
+    const isForgot = mode === "forgot";
 
     el("form-login").classList.toggle("hidden", !isLogin);
-    el("form-signup").classList.toggle("hidden", isLogin);
-    el("auth-heading").textContent = NS.i18n.t(isLogin ? "auth.loginTitle" : "auth.signupTitle");
-    el("auth-sub").textContent = NS.i18n.t(isLogin ? "auth.loginSubtitle" : "auth.signupSubtitle");
+    el("form-signup").classList.toggle("hidden", !isSignup);
+    if (el("form-forgot")) el("form-forgot").classList.toggle("hidden", !isForgot);
+    const titleKey = isLogin ? "auth.loginTitle" : isSignup ? "auth.signupTitle" : "auth.forgotTitle";
+    const subKey = isLogin ? "auth.loginSubtitle" : isSignup ? "auth.signupSubtitle" : "auth.forgotSubtitle";
+    el("auth-heading").textContent = NS.i18n.t(titleKey);
+    el("auth-sub").textContent = NS.i18n.t(subKey);
     el("tab-login").className = "btn btn-sm " + (isLogin ? "btn-secondary" : "btn-ghost");
-    el("tab-signup").className = "btn btn-sm " + (isLogin ? "btn-ghost" : "btn-secondary");
+    el("tab-signup").className = "btn btn-sm " + (isSignup ? "btn-secondary" : "btn-ghost");
     clearError();
   }
 
@@ -136,8 +141,10 @@
           NS.showBlockedScreen(res.data.message || msg("suspended"));
           return;
         }
-        const key = CODE_TO_KEY[res.data.code] || (res.status === 401 ? "invalid" : "server");
-        showError(msg(key));
+        const key = CODE_TO_KEY[res.data.code];
+        if (key) showError(msg(key));
+        else if (res.data && res.data.error) showError(res.data.error);
+        else showError(msg(res.status === 401 ? "invalid" : "server"));
         return;
       }
       loginSuccess(res.data);
@@ -168,7 +175,19 @@
 
     setLoading(form, true);
     try {
-      const res = await postJson("/api/auth/signup", { name: name, email: email, password: password });
+      const payload = {
+        name: name,
+        email: email,
+        password: password,
+        website: el("signup-website") ? el("signup-website").value || "" : ""
+      };
+      if (window.turnstile && el("turnstile-box")) {
+        try {
+          const token = window.turnstile.getResponse(el("turnstile-box"));
+          if (token) payload.captcha_token = token;
+        } catch (e) {}
+      }
+      const res = await postJson("/api/auth/signup", payload);
       if (!res.ok) {
         if (res.data && res.data.code === "account_suspended") {
           NS.showBlockedScreen(res.data.message || msg("suspended"));
@@ -177,8 +196,13 @@
         if (res.data && res.data.code === "signups_closed") {
           signupsClosed = true;
         }
-        const key = CODE_TO_KEY[res.data.code] || "server";
-        showError(msg(key));
+        const key = CODE_TO_KEY[res.data.code];
+        if (key) showError(msg(key));
+        else if (res.data && res.data.error) showError(res.data.error);
+        else showError(msg("server"));
+        if (window.turnstile && el("turnstile-box")) {
+          try { window.turnstile.reset(el("turnstile-box")); } catch (e) {}
+        }
         return;
       }
       loginSuccess(res.data);
@@ -186,6 +210,65 @@
       showError(msg("server"));
     } finally {
       setLoading(form, false);
+    }
+  }
+
+  async function onForgot(event) {
+    event.preventDefault();
+    clearError();
+    const form = el("form-forgot");
+    const email = (el("forgot-email").value || "").trim().toLowerCase();
+    if (!validEmail(email)) return showError(msg("email"));
+    setLoading(form, true);
+    try {
+      const res = await postJson("/api/auth/forgot", { email: email });
+      if (!res.ok) {
+        showError((res.data && res.data.error) || msg("server"));
+        return;
+      }
+      const box = el("auth-error");
+      if (box) {
+        box.textContent = NS.i18n.t("auth.forgotSent");
+        box.style.background = "#ecfdf3";
+        box.style.borderColor = "#bbf7d0";
+        box.style.color = "#166534";
+        box.classList.remove("hidden");
+        setTimeout(function () {
+          box.style.background = "";
+          box.style.borderColor = "";
+          box.style.color = "";
+        }, 4000);
+      }
+    } catch (err) {
+      showError(msg("server"));
+    } finally {
+      setLoading(form, false);
+    }
+  }
+
+  function initTurnstile(siteKey) {
+    const box = el("turnstile-box");
+    if (!box || !siteKey) return;
+    box.classList.remove("hidden");
+    let tries = 0;
+    const timer = setInterval(function () {
+      tries += 1;
+      if (window.turnstile && typeof window.turnstile.render === "function") {
+        clearInterval(timer);
+        try {
+          window.turnstile.render(box, { sitekey: siteKey, theme: "light" });
+        } catch (e) {}
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 250);
+    if (!document.querySelector('script[data-turnstile="1"]')) {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.setAttribute("data-turnstile", "1");
+      document.head.appendChild(script);
     }
   }
 
@@ -199,6 +282,9 @@
 
     el("form-login").addEventListener("submit", onLogin);
     el("form-signup").addEventListener("submit", onSignup);
+    if (el("form-forgot")) el("form-forgot").addEventListener("submit", onForgot);
+    if (el("to-forgot")) el("to-forgot").addEventListener("click", function () { setMode("forgot"); });
+    if (el("back-to-login")) el("back-to-login").addEventListener("click", function () { setMode("login"); });
 
     const wantedTab = NS.getParam("tab") || NS.getParam("mode");
     setMode(wantedTab === "signup" ? "signup" : "login");
@@ -216,6 +302,9 @@
         .then(function (settings) {
           if (settings && settings.signups_enabled === false) {
             signupsClosed = true;
+          }
+          if (settings && settings.turnstile_site_key) {
+            initTurnstile(settings.turnstile_site_key);
           }
         })
         .catch(function () {});

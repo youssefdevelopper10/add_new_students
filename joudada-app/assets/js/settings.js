@@ -28,25 +28,95 @@
     const user = NS.session.get();
     const form = el("profile-form");
     const notice = el("profile-notice");
+    const pwForm = el("password-form");
 
     if (!user) {
       if (notice) notice.classList.remove("hidden");
-      if (form) {
-        Array.prototype.forEach.call(form.querySelectorAll("input, button"), function (input) {
+      [form, pwForm].forEach(function (f) {
+        if (!f) return;
+        Array.prototype.forEach.call(f.querySelectorAll("input, button"), function (input) {
           input.disabled = true;
         });
-      }
+      });
       return;
     }
 
     if (notice) notice.classList.add("hidden");
-    if (form) {
-      Array.prototype.forEach.call(form.querySelectorAll("input, button"), function (input) {
+    [form, pwForm].forEach(function (f) {
+      if (!f) return;
+      Array.prototype.forEach.call(f.querySelectorAll("input, button"), function (input) {
         input.disabled = false;
       });
-    }
+    });
     if (el("set-name")) el("set-name").value = user.name || "";
     if (el("set-school")) el("set-school").value = user.school || "";
+  }
+
+  async function savePassword(event) {
+    event.preventDefault();
+    const current = el("pw-current") ? el("pw-current").value || "" : "";
+    const next = el("pw-new") ? el("pw-new").value || "" : "";
+    if (!current) {
+      NS.toast("Saisissez votre mot de passe actuel.", "error");
+      return;
+    }
+    if (next.length < 6) {
+      NS.toast("Nouveau mot de passe trop court (6 caractères minimum).", "error");
+      return;
+    }
+    try {
+      const res = await fetch(NS.apiUrl("/api/auth/password"), {
+        method: "POST",
+        headers: NS.authHeaders({ "Content-Type": "application/json" }),
+        credentials: "same-origin",
+        body: JSON.stringify({ current_password: current, new_password: next })
+      });
+      const data = await res.json().catch(function () {
+        return {};
+      });
+      if (!res.ok) {
+        NS.toast((data && data.error) || "Modification impossible.", "error");
+        return;
+      }
+      if (el("pw-current")) el("pw-current").value = "";
+      if (el("pw-new")) el("pw-new").value = "";
+      NS.toast("Mot de passe modifié avec succès.", "success");
+    } catch (err) {
+      NS.toast("Connexion au serveur impossible.", "error");
+    }
+  }
+
+  function initNotifications() {
+    const button = el("notify-permission-btn");
+    const status = el("notify-status");
+    const supported = typeof window !== "undefined" && "Notification" in window;
+    if (!supported) {
+      if (button) button.disabled = true;
+      if (status) status.textContent = "Les notifications du navigateur ne sont pas prises en charge sur cet appareil.";
+      return;
+    }
+    const update = function () {
+      if (!status) return;
+      if (Notification.permission === "granted") {
+        status.textContent = "Notifications activées sur cet appareil.";
+        if (button) button.textContent = "Notifications activées ✓";
+      } else if (Notification.permission === "denied") {
+        status.textContent = "Notifications bloquées par le navigateur (autorise-les dans les réglages du navigateur).";
+      } else {
+        status.textContent = "Notifications non activées.";
+      }
+    };
+    update();
+    if (button) {
+      button.addEventListener("click", function () {
+        Notification.requestPermission().then(function () {
+          update();
+          if (Notification.permission === "granted") {
+            NS.toast("Notifications activées.", "success");
+          }
+        }).catch(function () {});
+      });
+    }
   }
 
   async function saveProfile(event) {
@@ -131,6 +201,10 @@
   function init() {
     fillLanguages();
     fillProfile();
+    initNotifications();
+
+    const pwForm = el("password-form");
+    if (pwForm) pwForm.addEventListener("submit", savePassword);
 
     const langSelect = el("settings-lang");
     if (langSelect) {

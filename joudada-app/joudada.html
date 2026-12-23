@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/rtl.css">
   <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
 <body data-page="joudada">
   <header id="site-header" class="site-header"></header>
@@ -28,6 +31,12 @@
         </a>
         <span class="spacer"></span>
         <button class="btn btn-secondary btn-sm" id="btn-fav" type="button"></button>
+        <button class="btn btn-secondary btn-sm" id="btn-edit" type="button">
+          <span data-i18n="common.edit"></span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-share" type="button">
+          <span data-i18n="common.share"></span>
+        </button>
         <button class="btn btn-secondary btn-sm" id="btn-word" type="button">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
           <span data-i18n="common.word"></span>

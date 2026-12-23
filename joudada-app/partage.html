@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche partagée — Fiches.ma</title>
+  <meta name="description" content="Fiche pédagogique partagée sur Fiches.ma.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/rtl.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+</head>
+<body data-page="share">
+  <header id="site-header" class="site-header"></header>
+  <main id="main" class="container">
+    <div class="joudada-layout">
+      <div class="joudada-toolbar no-print" id="share-toolbar">
+        <a class="btn btn-ghost btn-sm" href="index.html">
+          <span>Accueil</span>
+        </a>
+        <span class="spacer"></span>
+        <button class="btn btn-secondary btn-sm" id="share-word" type="button">Télécharger Word</button>
+        <button class="btn btn-primary btn-sm" id="share-pdf" type="button">Télécharger PDF</button>
+      </div>
+      <div id="share-root"></div>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="assets/js/config.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/affiche.js"></script>
+  <script src="assets/js/export-word.js"></script>
+  <script src="assets/js/export-pdf.js"></script>
+  <script src="assets/js/partage.js"></script>
+</body>
+</html>

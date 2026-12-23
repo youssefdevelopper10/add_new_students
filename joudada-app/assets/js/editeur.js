@@ -1,0 +1,193 @@
+/* ============================================================
+   editeur.js — éditeur complet d'une fiche (phases, étapes, etc.)
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  const NS = window.Joudada;
+  const esc = NS.escapeHtml;
+
+  let fiche = null;
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function listText(value) {
+    return Array.isArray(value) ? value.join(", ") : value == null ? "" : String(value);
+  }
+
+  function stepRow(step) {
+    const s = step || { nom: "", prof: "", eleve: "" };
+    return (
+      '<div class="ed-step">' +
+      '<div class="ed-step-fields">' +
+      '<label>Étape<input class="input ed-step-nom" type="text" maxlength="120" value="' + esc(s.nom || "") + '" placeholder="Nom de l\'étape"></label>' +
+      '<label>Activité du professeur<textarea class="textarea ed-step-prof" maxlength="700" rows="2" placeholder="Ce que fait le professeur...">' + esc(s.prof || "") + "</textarea></label>" +
+      '<label>Activité de l\'apprenant<textarea class="textarea ed-step-eleve" maxlength="700" rows="2" placeholder="Ce que fait l\'élève...">' + esc(s.eleve || "") + "</textarea></label>" +
+      "</div>" +
+      '<button class="btn btn-danger btn-sm ed-remove-step" type="button" aria-label="Supprimer cette étape">✕</button>' +
+      "</div>"
+    );
+  }
+
+  function phaseCard(phase) {
+    const p = phase || { titre: "", etapes: [{ nom: "", prof: "", eleve: "" }] };
+    const steps = Array.isArray(p.etapes) && p.etapes.length ? p.etapes : [{ nom: "", prof: "", eleve: "" }];
+    return (
+      '<div class="ed-phase">' +
+      '<div class="ed-phase-head">' +
+      '<div class="field" style="flex:1"><label>Titre de la phase</label>' +
+      '<input class="input ed-phase-titre" type="text" maxlength="160" value="' + esc(p.titre || "") + '" placeholder="Ex : Phase 1 : Découverte (10 min)"></div>' +
+      '<button class="btn btn-danger btn-sm ed-remove-phase" type="button">Supprimer la phase</button>' +
+      "</div>" +
+      '<div class="ed-steps">' + steps.map(stepRow).join("") + "</div>" +
+      '<button class="btn btn-secondary btn-sm ed-add-step" type="button">+ Ajouter une étape</button>' +
+      "</div>"
+    );
+  }
+
+  function addPhase() {
+    const host = el("ed-phases");
+    if (!host) return;
+    host.insertAdjacentHTML("beforeend", phaseCard());
+  }
+
+  function collectPhases() {
+    const host = el("ed-phases");
+    if (!host) return [];
+    const phases = [];
+    Array.prototype.forEach.call(host.querySelectorAll(".ed-phase"), function (card) {
+      const titre = (card.querySelector(".ed-phase-titre") || {}).value || "";
+      const steps = [];
+      Array.prototype.forEach.call(card.querySelectorAll(".ed-step"), function (step) {
+        const nom = (step.querySelector(".ed-step-nom") || {}).value || "";
+        const prof = (step.querySelector(".ed-step-prof") || {}).value || "";
+        const eleve = (step.querySelector(".ed-step-eleve") || {}).value || "";
+        if (nom.trim() || prof.trim() || eleve.trim()) {
+          steps.push({ nom: nom.trim(), prof: prof.trim(), eleve: eleve.trim() });
+        }
+      });
+      if (titre.trim() || steps.length) {
+        phases.push({ titre: titre.trim() || "Phase", etapes: steps });
+      }
+    });
+    return phases;
+  }
+
+  function fillForm() {
+    const m = (fiche.content && fiche.content.meta) || {};
+    if (el("ed-level-pill")) {
+      el("ed-level-pill").textContent = NS.i18n.t("levels." + m.level) + " · " + NS.i18n.t("subjects." + m.subject);
+    }
+    el("ed-title").value = m.title || "";
+    el("ed-unit").value = m.unit || "";
+    el("ed-materiel").value = listText(fiche.content.materiel || "");
+    el("ed-lecon").value = fiche.content.lecon || "";
+    el("ed-objectifs").value = Array.isArray(fiche.content.objectifs) ? fiche.content.objectifs.join("\n") : "";
+    el("ed-notes").value = fiche.content.notes || "";
+    el("ed-design").value = fiche.design || "classic";
+    el("ed-color").value = fiche.color || "#6A3D9A";
+    el("ed-color-code").textContent = (fiche.color || "#6A3D9A").toUpperCase();
+    el("ed-visibility").value = fiche.visibility === "private" ? "private" : "public";
+    const phases = Array.isArray(fiche.content.phases) ? fiche.content.phases : [];
+    el("ed-phases").innerHTML = (phases.length ? phases : [{}]).map(phaseCard).join("");
+    if (el("ed-cancel")) el("ed-cancel").href = "joudada.html?id=" + encodeURIComponent(fiche.id);
+  }
+
+  function onPhasesClick(event) {
+    const removePhase = event.target.closest(".ed-remove-phase");
+    if (removePhase) {
+      const card = removePhase.closest(".ed-phase");
+      const host = el("ed-phases");
+      if (host && host.querySelectorAll(".ed-phase").length > 1 && card) card.remove();
+      return;
+    }
+    const removeStep = event.target.closest(".ed-remove-step");
+    if (removeStep) {
+      const step = removeStep.closest(".ed-step");
+      const stepsHost = step ? step.parentNode : null;
+      if (step && stepsHost && stepsHost.querySelectorAll(".ed-step").length > 1) step.remove();
+      return;
+    }
+    const addStep = event.target.closest(".ed-add-step");
+    if (addStep) {
+      const stepsHost = addStep.closest(".ed-phase").querySelector(".ed-steps");
+      if (stepsHost) stepsHost.insertAdjacentHTML("beforeend", stepRow());
+    }
+  }
+
+  async function onSave(event) {
+    event.preventDefault();
+    if (!fiche) return;
+    const title = (el("ed-title").value || "").trim();
+    if (title.length < 3) {
+      NS.toast("Titre trop court (3 caractères minimum).", "error");
+      return;
+    }
+    const phases = collectPhases();
+    if (!phases.length) {
+      NS.toast("Ajoute au moins une phase.", "error");
+      return;
+    }
+    const content = JSON.parse(JSON.stringify(fiche.content || {}));
+    content.meta = content.meta || {};
+    content.meta.title = title;
+    content.meta.unit = (el("ed-unit").value || "").trim();
+    content.lecon = (el("ed-lecon").value || "").trim();
+    content.objectifs = (el("ed-objectifs").value || "")
+      .split(/\r?\n/)
+      .map(function (line) { return line.trim(); })
+      .filter(Boolean);
+    content.materiel = (el("ed-materiel").value || "").trim();
+    content.notes = (el("ed-notes").value || "").trim();
+    content.phases = phases;
+    const visibility = el("ed-visibility").value === "private" ? "private" : "public";
+    const button = el("ed-save");
+    if (button) button.disabled = true;
+    try {
+      NS.data.saveFiche({
+        id: fiche.id,
+        content: content,
+        design: el("ed-design").value || "classic",
+        color: el("ed-color").value || "#6A3D9A",
+        visibility: visibility,
+        status: visibility === "public" ? "published" : "draft"
+      });
+      NS.toast("Fiche enregistrée.", "success");
+      window.location.href = "joudada.html?id=" + encodeURIComponent(fiche.id);
+    } catch (err) {
+      NS.toast("Enregistrement impossible.", "error");
+      if (button) button.disabled = false;
+    }
+  }
+
+  function init() {
+    const id = NS.getParam("id");
+    const found = id ? NS.data.getFiche(id) : null;
+    if (!found || NS.data.isSeed(id)) {
+      if (el("ed-empty")) el("ed-empty").classList.remove("hidden");
+      return;
+    }
+    fiche = found;
+    if (el("ed-form")) el("ed-form").classList.remove("hidden");
+    fillForm();
+    el("ed-form").addEventListener("submit", onSave);
+    el("ed-phases").addEventListener("click", onPhasesClick);
+    el("ed-add-phase").addEventListener("click", addPhase);
+    el("ed-color").addEventListener("input", function () {
+      el("ed-color-code").textContent = el("ed-color").value.toUpperCase();
+    });
+    document.addEventListener("joudada:fiches-synced", function () {
+      const again = NS.data.getFiche(id);
+      if (again && !fiche) {
+        fiche = again;
+        el("ed-form").classList.remove("hidden");
+        fillForm();
+      }
+    });
+  }
+
+  NS.ready(init);
+})();
