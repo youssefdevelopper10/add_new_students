@@ -10,6 +10,39 @@
   let editingId = null;
 
   const LANG_LABELS = { ar: "العربية", fr: "Français", en: "English", es: "Español" };
+
+  /* Suggestions de leçons adaptées à chaque matière (saisie libre toujours possible). */
+  const LESSON_PRESETS = {
+    arabe: ["الجملة الفعلية", "الجملة الاسمية", "الأسماء الموصولة", "المفعول به", "النص الحجاجي", "قواعد الإملاء"],
+    francais: ["La phrase négative", "Le présent de l'indicatif", "Le nom et son déterminant", "Le passé composé", "Le texte argumentatif", "La lecture expressive"],
+    anglais: ["The present simple", "The past tense", "Daily routines", "My family", "Numbers 0 to 20", "At the market"],
+    espagnol: ["Los verbos regulares", "La familia", "Los números", "Mi casa", "El presente de indicativo"],
+    amazigh: ["Les salutations en amazigh", "Les couleurs en amazigh", "Les nombres en amazigh"],
+    maths: ["Les fractions simples", "Les nombres décimaux", "La multiplication à deux chiffres", "Le périmètre et l'aire", "Les équations du premier degré", "Le théorème de Pythagore", "جمع الأعداد العشرية"],
+    sciences: ["Le cycle de l'eau", "Les états de la matière", "L'alimentation équilibrée", "La germination des graines"],
+    svt: ["La digestion et l'absorption", "La génétique humaine", "La respiration"],
+    pc: ["Les ondes mécaniques progressives", "Les circuits électriques", "La loi d'Ohm"],
+    informatique: ["Les algorithmes", "Le tableur", "La sécurité sur Internet"],
+    social: ["Le Maroc et l'Europe", "La Révolution industrielle", "La géographie du Maroc"],
+    islamique: ["أركان الإسلام", "الوضوء", "سورة الفاتحة", "آداب الطعام"],
+    philosophie: ["La liberté", "La justice", "La conscience"],
+    economie: ["La croissance économique", "Le marché", "L'inflation"],
+    gestion: ["Le bilan comptable", "La gestion des stocks"],
+    droit: ["Le contrat", "Les droits de l'homme"],
+    art: ["Le dessin libre", "Les couleurs primaires"],
+    sport: ["Jeux collectifs", "La course de relais"]
+  };
+
+  function fillLessonPresets(subject) {
+    const datalist = el("lesson-presets");
+    if (!datalist) return;
+    const list = LESSON_PRESETS[subject] || [];
+    datalist.innerHTML = list
+      .map(function (lesson) {
+        return '<option value="' + NS.escapeHtml(lesson) + '"></option>';
+      })
+      .join("");
+  }
   const DESIGNS =
     Array.isArray(NS.config.designs) && NS.config.designs.length
       ? NS.config.designs
@@ -101,6 +134,7 @@
     const levelSel = el("gen-level");
     fillLevelSelect(levelSel, "ce2");
     fillSubjectSelect(el("gen-subject"), levelSel ? levelSel.value : "ce2", "francais");
+    fillLessonPresets(el("gen-subject") ? el("gen-subject").value : "francais");
 
     const langSel = el("gen-language");
     if (langSel) {
@@ -441,6 +475,13 @@
     if (genLevel) {
       genLevel.addEventListener("change", function () {
         fillSubjectSelect(el("gen-subject"), genLevel.value, "francais");
+        fillLessonPresets(el("gen-subject") ? el("gen-subject").value : "francais");
+      });
+    }
+    const genSubject = el("gen-subject");
+    if (genSubject) {
+      genSubject.addEventListener("change", function () {
+        fillLessonPresets(genSubject.value);
       });
     }
 

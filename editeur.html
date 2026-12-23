@@ -7,60 +7,58 @@
   <meta name="description" content="Éditeur complet d'une joudada : phases, étapes, objectifs, matériel, notes, design et couleur.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/base.css?v=9">
-  <link rel="stylesheet" href="assets/css/layout.css?v=9">
-  <link rel="stylesheet" href="assets/css/components.css?v=9">
-  <link rel="stylesheet" href="assets/css/rtl.css?v=9">
-  <link rel="stylesheet" href="assets/css/print.css?v=9">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+  <link rel="stylesheet" href="assets/css/base.css?v=10">
+  <link rel="stylesheet" href="assets/css/layout.css?v=10">
+  <link rel="stylesheet" href="assets/css/components.css?v=10">
+  <link rel="stylesheet" href="assets/css/rtl.css?v=10">
+  <link rel="stylesheet" href="assets/css/print.css?v=10">
 </head>
 <body data-page="editor">
   <header id="site-header" class="site-header"></header>
 
   <main id="main" class="container doc-page">
     <div class="doc-title-row">
-      <h1>Modifier la fiche</h1>
-      <span class="count-pill" id="ed-level-pill">Éditeur</span>
+      <h1 data-i18n="editor.title"></h1>
+      <span class="count-pill" id="ed-level-pill" data-i18n="editor.pill"></span>
     </div>
     <hr class="doc-rule">
-    <p class="doc-lead">Modifie directement le contenu de ta fiche : titre, leçon, objectifs, matériel, phases, étapes, notes, design et couleur.</p>
+    <p class="doc-lead" data-i18n="editor.lead"></p>
 
     <div id="ed-empty" class="card empty hidden" style="padding:32px">
-      <p>Fiche introuvable ou non modifiable.</p>
-      <a class="btn btn-primary" href="mes-fiches.html">Mes fiches</a>
+      <p data-i18n="editor.notFound"></p>
+      <a class="btn btn-primary" href="mes-fiches.html" data-i18n="editor.myFiches"></a>
     </div>
 
     <form id="ed-form" class="ed-form hidden" novalidate>
       <div class="card ed-card">
-        <h2 class="ed-section">Informations générales</h2>
+        <h2 class="ed-section" data-i18n="editor.general"></h2>
         <div class="ed-grid">
           <div class="field field-full">
-            <label for="ed-title">Titre de la fiche</label>
+            <label for="ed-title" data-i18n="editor.titleLabel"></label>
             <input class="input" id="ed-title" type="text" maxlength="120" required>
           </div>
           <div class="field">
-            <label for="ed-unit">Unité</label>
+            <label for="ed-unit" data-i18n="editor.unitLabel"></label>
             <input class="input" id="ed-unit" type="text" maxlength="80">
           </div>
           <div class="field">
-            <label for="ed-materiel">Matériel pédagogique</label>
+            <label for="ed-materiel" data-i18n="editor.materialLabel"></label>
             <input class="input" id="ed-materiel" type="text" maxlength="500">
           </div>
           <div class="field field-full">
-            <label for="ed-lecon">Leçon (résumé)</label>
+            <label for="ed-lecon" data-i18n="editor.lessonLabel"></label>
             <textarea class="textarea" id="ed-lecon" maxlength="800"></textarea>
           </div>
           <div class="field field-full">
-            <label for="ed-objectifs">Objectifs d'apprentissage (un objectif par ligne)</label>
+            <label for="ed-objectifs" data-i18n="editor.objectivesLabel"></label>
             <textarea class="textarea" id="ed-objectifs" maxlength="3000"></textarea>
           </div>
           <div class="field field-full">
-            <label for="ed-notes">Notes / conseils</label>
+            <label for="ed-notes" data-i18n="editor.notesLabel"></label>
             <textarea class="textarea" id="ed-notes" maxlength="500"></textarea>
           </div>
         </div>
@@ -68,58 +66,58 @@
 
       <div class="card ed-card">
         <div class="ed-head">
-          <h2 class="ed-section" style="margin:0">Phases et étapes</h2>
-          <button class="btn btn-secondary btn-sm" id="ed-add-phase" type="button">+ Ajouter une phase</button>
+          <h2 class="ed-section" style="margin:0" data-i18n="editor.phasesTitle"></h2>
+          <button class="btn btn-secondary btn-sm" id="ed-add-phase" type="button" data-i18n="editor.addPhase"></button>
         </div>
         <div id="ed-phases" class="ed-phases"></div>
       </div>
 
       <div class="card ed-card">
-        <h2 class="ed-section">Design et apparence</h2>
+        <h2 class="ed-section" data-i18n="editor.appearance"></h2>
         <div class="ed-grid">
           <div class="field">
-            <label for="ed-design">Design</label>
+            <label for="ed-design" data-i18n="editor.designLabel"></label>
             <select class="select" id="ed-design">
-              <option value="classic">Classique</option>
-              <option value="modern">Moderne</option>
-              <option value="minimal">Minimal</option>
-              <option value="royal">Prestigieux</option>
+              <option value="classic" data-i18n="designs.classic.name"></option>
+              <option value="modern" data-i18n="designs.modern.name"></option>
+              <option value="minimal" data-i18n="designs.minimal.name"></option>
+              <option value="royal" data-i18n="designs.royal.name"></option>
             </select>
           </div>
           <div class="field">
-            <label for="ed-color">Couleur</label>
+            <label for="ed-color" data-i18n="editor.colorLabel"></label>
             <div class="admin-color-row" style="display:flex;align-items:center;gap:10px">
               <input type="color" id="ed-color" value="#6A3D9A" style="width:46px;height:40px;border:1px solid #ddd5ec;border-radius:10px;padding:2px;background:#fff">
               <code id="ed-color-code">#6A3D9A</code>
             </div>
           </div>
           <div class="field">
-            <label for="ed-visibility">Visibilité</label>
+            <label for="ed-visibility" data-i18n="editor.visibilityLabel"></label>
             <select class="select" id="ed-visibility">
-              <option value="public">Publique</option>
-              <option value="private">Privée</option>
+              <option value="public" data-i18n="editor.public"></option>
+              <option value="private" data-i18n="editor.private"></option>
             </select>
           </div>
         </div>
       </div>
 
       <div class="ed-actions">
-        <button class="btn btn-primary btn-lg" id="ed-save" type="submit">Enregistrer la fiche</button>
-        <a class="btn btn-secondary btn-lg" id="ed-cancel" href="mes-fiches.html">Annuler</a>
+        <button class="btn btn-primary btn-lg" id="ed-save" type="submit" data-i18n="editor.save"></button>
+        <a class="btn btn-secondary btn-lg" id="ed-cancel" href="mes-fiches.html" data-i18n="editor.cancel"></a>
       </div>
     </form>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script src="assets/js/config.js?v=9"></script>
-  <script src="locales/ar.js?v=9"></script>
-  <script src="locales/fr.js?v=9"></script>
-  <script src="locales/en.js?v=9"></script>
-  <script src="locales/es.js?v=9"></script>
-  <script src="assets/js/core.js?v=9"></script>
-  <script src="assets/js/data.js?v=9"></script>
-  <script src="assets/js/cloud.js?v=9"></script>
-  <script src="assets/js/editeur.js?v=9"></script>
+  <script src="assets/js/config.js?v=10"></script>
+  <script src="locales/ar.js?v=10"></script>
+  <script src="locales/fr.js?v=10"></script>
+  <script src="locales/en.js?v=10"></script>
+  <script src="locales/es.js?v=10"></script>
+  <script src="assets/js/core.js?v=10"></script>
+  <script src="assets/js/data.js?v=10"></script>
+  <script src="assets/js/cloud.js?v=10"></script>
+  <script src="assets/js/editeur.js?v=10"></script>
 </body>
 </html>

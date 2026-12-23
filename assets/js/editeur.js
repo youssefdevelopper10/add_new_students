@@ -20,14 +20,15 @@
 
   function stepRow(step) {
     const s = step || { nom: "", prof: "", eleve: "" };
+    const t = function (key) { return esc(NS.i18n.t(key)); };
     return (
       '<div class="ed-step">' +
       '<div class="ed-step-fields">' +
-      '<label>Étape<input class="input ed-step-nom" type="text" maxlength="120" value="' + esc(s.nom || "") + '" placeholder="Nom de l\'étape"></label>' +
-      '<label>Activité du professeur<textarea class="textarea ed-step-prof" maxlength="700" rows="2" placeholder="Ce que fait le professeur...">' + esc(s.prof || "") + "</textarea></label>" +
-      '<label>Activité de l\'apprenant<textarea class="textarea ed-step-eleve" maxlength="700" rows="2" placeholder="Ce que fait l\'élève...">' + esc(s.eleve || "") + "</textarea></label>" +
+      '<label>' + t("editor.stepName") + '<input class="input ed-step-nom" type="text" maxlength="120" value="' + esc(s.nom || "") + '" placeholder="' + t("editor.stepNamePlaceholder") + '"></label>' +
+      '<label>' + t("editor.stepProf") + '<textarea class="textarea ed-step-prof" maxlength="700" rows="2" placeholder="' + t("editor.stepProfPlaceholder") + '">' + esc(s.prof || "") + "</textarea></label>" +
+      '<label>' + t("editor.stepEleve") + '<textarea class="textarea ed-step-eleve" maxlength="700" rows="2" placeholder="' + t("editor.stepElevePlaceholder") + '">' + esc(s.eleve || "") + "</textarea></label>" +
       "</div>" +
-      '<button class="btn btn-danger btn-sm ed-remove-step" type="button" aria-label="Supprimer cette étape">✕</button>' +
+      '<button class="btn btn-danger btn-sm ed-remove-step" type="button" aria-label="' + t("editor.removeStep") + '">✕</button>' +
       "</div>"
     );
   }
@@ -35,15 +36,16 @@
   function phaseCard(phase) {
     const p = phase || { titre: "", etapes: [{ nom: "", prof: "", eleve: "" }] };
     const steps = Array.isArray(p.etapes) && p.etapes.length ? p.etapes : [{ nom: "", prof: "", eleve: "" }];
+    const t = function (key) { return esc(NS.i18n.t(key)); };
     return (
       '<div class="ed-phase">' +
       '<div class="ed-phase-head">' +
-      '<div class="field" style="flex:1"><label>Titre de la phase</label>' +
-      '<input class="input ed-phase-titre" type="text" maxlength="160" value="' + esc(p.titre || "") + '" placeholder="Ex : Phase 1 : Découverte (10 min)"></div>' +
-      '<button class="btn btn-danger btn-sm ed-remove-phase" type="button">Supprimer la phase</button>' +
+      '<div class="field" style="flex:1"><label>' + t("editor.phaseTitleLabel") + "</label>" +
+      '<input class="input ed-phase-titre" type="text" maxlength="160" value="' + esc(p.titre || "") + '" placeholder="' + t("editor.phaseTitlePlaceholder") + '"></div>' +
+      '<button class="btn btn-danger btn-sm ed-remove-phase" type="button">' + t("editor.removePhase") + "</button>" +
       "</div>" +
       '<div class="ed-steps">' + steps.map(stepRow).join("") + "</div>" +
-      '<button class="btn btn-secondary btn-sm ed-add-step" type="button">+ Ajouter une étape</button>' +
+      '<button class="btn btn-secondary btn-sm ed-add-step" type="button">' + t("editor.addStep") + "</button>" +
       "</div>"
     );
   }
@@ -81,6 +83,7 @@
     if (el("ed-level-pill")) {
       el("ed-level-pill").textContent = NS.i18n.t("levels." + m.level) + " · " + NS.i18n.t("subjects." + m.subject);
     }
+    document.title = NS.i18n.t("editor.title") + " — Fiches.ma";
     el("ed-title").value = m.title || "";
     el("ed-unit").value = m.unit || "";
     el("ed-materiel").value = listText(fiche.content.materiel || "");
@@ -123,12 +126,12 @@
     if (!fiche) return;
     const title = (el("ed-title").value || "").trim();
     if (title.length < 3) {
-      NS.toast("Titre trop court (3 caractères minimum).", "error");
+      NS.toast(NS.i18n.t("editor.titleTooShort"), "error");
       return;
     }
     const phases = collectPhases();
     if (!phases.length) {
-      NS.toast("Ajoute au moins une phase.", "error");
+      NS.toast(NS.i18n.t("editor.needPhase"), "error");
       return;
     }
     const content = JSON.parse(JSON.stringify(fiche.content || {}));
@@ -160,10 +163,10 @@
           await NS.cloud.pushFiche(saved);
         } catch (e) {}
       }
-      NS.toast("Fiche enregistrée.", "success");
+      NS.toast(NS.i18n.t("editor.saved"), "success");
       window.location.href = "joudada.html?id=" + encodeURIComponent(fiche.id);
     } catch (err) {
-      NS.toast("Enregistrement impossible.", "error");
+      NS.toast(NS.i18n.t("editor.saveError"), "error");
       if (button) button.disabled = false;
     }
   }

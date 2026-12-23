@@ -235,7 +235,6 @@
           '<button class="btn btn-secondary" type="button" data-action="details">Détails</button>' +
           '<button class="btn btn-secondary" type="button" data-action="impersonate">Devenir</button>' +
           '<button class="btn btn-secondary" type="button" data-action="paid">' + (isPaid ? "Retirer paiement" : "Marquer payé") + "</button>" +
-          '<button class="btn btn-secondary" type="button" data-action="role">' + (isAdmin ? "Retirer admin" : "Promouvoir admin") + "</button>" +
           '<button class="btn btn-secondary" type="button" data-action="suspend">' + (u.suspended ? "Réactiver" : "Suspendre") + "</button>" +
           '<button class="btn btn-secondary" type="button" data-action="password">Mot de passe</button>' +
           '<button class="btn btn-danger" type="button" data-action="delete">Supprimer</button>' +
@@ -850,9 +849,25 @@
     }
   }
 
-  function init() {
-    const user = NS.session.get();
-    if ((!user && !NS.authToken.get()) || typeof fetch !== "function") {
+  async function init() {
+    /* Accès strictement réservé à l'administrateur : tout autre compte est renvoyé. */
+    let user = NS.session.get();
+    if (!user || user.role !== "admin") {
+      try {
+        user = await NS.ensureSession();
+      } catch (e) {
+        user = null;
+      }
+    }
+    if (!user) {
+      window.location.replace("auth.html");
+      return;
+    }
+    if (user.role !== "admin") {
+      window.location.replace("index.html");
+      return;
+    }
+    if (typeof fetch !== "function") {
       showDenied();
       return;
     }

@@ -7,7 +7,8 @@
   "use strict";
 
   const NS = window.Joudada;
-  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js";
+  /* Bibliothèque embarquée localement (plus de dépendance CDN). */
+  const LIB_URL = "assets/js/vendor/html2pdf.bundle.min.js?v=1";
 
   function safeName(value) {
     return String(value || "joudada")
@@ -73,18 +74,16 @@
       return;
     }
     const script = document.createElement("script");
-    script.src = CDN;
+    script.src = LIB_URL;
     script.async = true;
     script.setAttribute("data-html2pdf", "1");
     script.onload = function () {
       runHtml2pdf(article, filename);
     };
-    script.onerror = fallbackPrint;
+    script.onerror = function () {
+      NS.toast && NS.toast("PDF direct indisponible : ouverture de l'impression.", "error");
+      fallbackPrint();
+    };
     document.head.appendChild(script);
-    setTimeout(function () {
-      if (!window.html2pdf && !script.dataset.done) {
-        /* si le CDN n'a pas répondu, proposer l'impression */
-      }
-    }, 6000);
   };
 })();

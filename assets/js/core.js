@@ -369,6 +369,9 @@
 
     host.innerHTML =
       '<div class="topbar">' +
+      '<button class="menu-toggle" id="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">' +
+      NS.icons.menu +
+      "</button>" +
       '<a class="brand" href="index.html" aria-label="Fiches.ma">' +
       '<span class="brand-mark">' + NS.icons.books + "</span>" +
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
@@ -386,9 +389,37 @@
       '<div class="docs-side-title" data-i18n="docs.explore"></div>' +
       '<nav class="main-nav" id="main-nav" aria-label="Navigation">' + navHtml + "</nav>" +
       '<div class="docs-side-note"><strong>Ousstadi.com</strong><span data-i18n="brand.tagline"></span></div>' +
-      "</aside>";
+      "</aside>" +
+      '<div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>';
 
     i18n.apply(host);
+
+    /* Menu mobile (bouton hamburger + tiroir contenant tous les liens). */
+    const menuBtn = host.querySelector("#mobile-menu-btn");
+    const side = host.querySelector("#docs-side");
+    const backdrop = host.querySelector("#mobile-nav-backdrop");
+    const closeMenu = function () {
+      if (side) side.classList.remove("is-open");
+      if (backdrop) backdrop.classList.remove("is-open");
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("nav-open");
+    };
+    if (menuBtn && side) {
+      menuBtn.addEventListener("click", function () {
+        const open = !side.classList.contains("is-open");
+        side.classList.toggle("is-open", open);
+        if (backdrop) backdrop.classList.toggle("is-open", open);
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        document.body.classList.toggle("nav-open", open);
+      });
+      if (backdrop) backdrop.addEventListener("click", closeMenu);
+      Array.prototype.forEach.call(side.querySelectorAll("a"), function (link) {
+        link.addEventListener("click", closeMenu);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeMenu();
+      });
+    }
 
     const select = host.querySelector("#lang-select");
     if (select) {
@@ -484,41 +515,22 @@
     const host = document.getElementById("site-footer");
     if (!host) return;
     host.innerHTML =
-      '<div class="container">' +
-      '<div class="footer-card">' +
-      '<div class="footer-grid">' +
-      '<div class="footer-brand">' +
-      '<a class="brand" href="index.html">' +
+      '<div class="container footer-bar">' +
+      '<a class="footer-brand-mini" href="index.html">' +
       '<span class="brand-mark">' + NS.icons.books + "</span>" +
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
       "</a>" +
-      '<p data-i18n="footer.tagline"></p>' +
-      '<span class="footer-parent" data-i18n="brand.parent"></span>' +
-      "</div>" +
-      '<div class="footer-col">' +
-      '<h4 data-i18n="footer.navTitle"></h4>' +
+      '<nav class="footer-links" aria-label="Footer">' +
       '<a href="index.html" data-i18n="nav.home"></a>' +
       '<a href="generator.html" data-i18n="nav.generator"></a>' +
-      '<a href="mes-fiches.html" data-i18n="nav.myfiches"></a>' +
-      "</div>" +
-      '<div class="footer-col">' +
-      '<h4 data-i18n="footer.modulesTitle"></h4>' +
       '<a href="bibliotheque.html" data-i18n="nav.library"></a>' +
-      '<a href="settings.html" data-i18n="nav.settings"></a>' +
-      '<a href="auth.html" data-i18n="nav.login"></a>' +
-      "</div>" +
-      '<div class="footer-col">' +
-      '<h4 data-i18n="footer.legalTitle"></h4>' +
+      '<a href="mes-fiches.html" data-i18n="nav.myfiches"></a>' +
       '<a href="cgu.html" data-i18n="footer.terms"></a>' +
       '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
       '<a href="contact.html" data-i18n="footer.contact"></a>' +
-      "</div>" +
-      "</div>" +
-      '<div class="footer-bottom">' +
-      '<span>© ' + new Date().getFullYear() + ' Fiches.ma</span>' +
-      '<span><span data-i18n="footer.madeIn"></span> · <span data-i18n="footer.rights"></span></span>' +
-      "</div>" +
-      "</div>" +
+      "</nav>" +
+      '<span class="footer-copy">© ' + new Date().getFullYear() +
+      ' <span class="footer-name">Fiches.ma</span> · <span data-i18n="footer.tagline"></span></span>' +
       "</div>";
     i18n.apply(host);
   }
@@ -598,6 +610,9 @@
       el.innerHTML = brandHtml;
     });
     document.title = document.title.replace(/Fiches\.ma/g, name);
+    Array.prototype.forEach.call(document.querySelectorAll(".footer-name"), function (el) {
+      el.textContent = name;
+    });
     if (settings.site_tagline) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-i18n="footer.tagline"]'), function (el) {
         el.textContent = settings.site_tagline;
@@ -929,7 +944,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=7", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=8", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
