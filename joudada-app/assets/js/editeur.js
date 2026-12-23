@@ -170,27 +170,32 @@
 
   function init() {
     const id = NS.getParam("id");
-    const found = id ? NS.data.getFiche(id) : null;
-    if (!found || NS.data.isSeed(id)) {
-      if (el("ed-empty")) el("ed-empty").classList.remove("hidden");
-      return;
-    }
-    fiche = found;
-    if (el("ed-form")) el("ed-form").classList.remove("hidden");
-    fillForm();
-    el("ed-form").addEventListener("submit", onSave);
-    el("ed-phases").addEventListener("click", onPhasesClick);
-    el("ed-add-phase").addEventListener("click", addPhase);
-    el("ed-color").addEventListener("input", function () {
-      el("ed-color-code").textContent = el("ed-color").value.toUpperCase();
-    });
-    document.addEventListener("joudada:fiches-synced", function () {
-      const again = NS.data.getFiche(id);
-      if (again && !fiche) {
-        fiche = again;
-        el("ed-form").classList.remove("hidden");
-        fillForm();
+    const showFiche = function () {
+      const found = id ? NS.data.getFiche(id) : null;
+      if (!found || NS.data.isSeed(id)) {
+        if (!fiche) {
+          if (el("ed-empty")) el("ed-empty").classList.remove("hidden");
+          if (el("ed-form")) el("ed-form").classList.add("hidden");
+        }
+        return false;
       }
+      fiche = found;
+      if (el("ed-empty")) el("ed-empty").classList.add("hidden");
+      if (el("ed-form")) el("ed-form").classList.remove("hidden");
+      fillForm();
+      return true;
+    };
+
+    if (showFiche()) {
+      el("ed-form").addEventListener("submit", onSave);
+      el("ed-phases").addEventListener("click", onPhasesClick);
+      el("ed-add-phase").addEventListener("click", addPhase);
+      el("ed-color").addEventListener("input", function () {
+        el("ed-color-code").textContent = el("ed-color").value.toUpperCase();
+      });
+    }
+    document.addEventListener("joudada:fiches-synced", function () {
+      if (!fiche) showFiche();
     });
   }
 
