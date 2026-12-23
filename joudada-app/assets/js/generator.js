@@ -274,9 +274,9 @@
     return true;
   }
 
-  function saveGenerated(result, extra) {
+  async function saveGenerated(result, extra) {
     const user = NS.session.get();
-    return NS.data.saveFiche(
+    const saved = NS.data.saveFiche(
       Object.assign(
         {
           author: user ? user.name : "Invité",
@@ -293,6 +293,13 @@
         extra || {}
       )
     );
+    /* Attendre l'enregistrement Supabase avant de quitter la page. */
+    if (NS.cloud && NS.cloud.pushFiche) {
+      try {
+        await NS.cloud.pushFiche(saved);
+      } catch (e) {}
+    }
+    return saved;
   }
 
   /* ---------- Formulaire rapide de l'accueil ---------- */
@@ -325,7 +332,7 @@
 
     try {
       const result = await NS.api.generate(payload);
-      const saved = saveGenerated(result);
+      const saved = await saveGenerated(result);
       setLoading(button, false);
       NS.toast(NS.i18n.t("toast.generated"), "success");
       if (NS.modal) {
@@ -374,7 +381,7 @@
     try {
       const result = await NS.api.generate(payload);
       const style = { design: selectedDesign, color: selectedColor };
-      const saved = saveGenerated(
+      const saved = await saveGenerated(
         result,
         editingId ? Object.assign({ id: editingId }, style) : style
       );

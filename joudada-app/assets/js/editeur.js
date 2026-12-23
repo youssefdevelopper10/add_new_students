@@ -147,7 +147,7 @@
     const button = el("ed-save");
     if (button) button.disabled = true;
     try {
-      NS.data.saveFiche({
+      const saved = NS.data.saveFiche({
         id: fiche.id,
         content: content,
         design: el("ed-design").value || "classic",
@@ -155,6 +155,11 @@
         visibility: visibility,
         status: visibility === "public" ? "published" : "draft"
       });
+      if (NS.cloud && NS.cloud.pushFiche) {
+        try {
+          await NS.cloud.pushFiche(saved);
+        } catch (e) {}
+      }
       NS.toast("Fiche enregistrée.", "success");
       window.location.href = "joudada.html?id=" + encodeURIComponent(fiche.id);
     } catch (err) {
