@@ -170,11 +170,20 @@ async function currentUid(req: Request): Promise<string | null> {
   return uid;
 }
 
+const OWNER_EMAIL = "youssefcontact13@gmail.com";
+
 async function requireAdmin(req: Request): Promise<{ uid: string } | Response> {
   const uid = await verifyUid(req);
   if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
   const prof = await getProfile(uid);
-  if (!prof || prof.role !== "admin" || prof.suspended === true) {
+  const authUser = await adminGetUser(uid);
+  if (
+    !prof ||
+    prof.role !== "admin" ||
+    prof.suspended === true ||
+    !authUser ||
+    String(authUser.email || "").toLowerCase() !== OWNER_EMAIL
+  ) {
     return json({ error: "Accès réservé à l'administrateur.", code: "forbidden" }, 403);
   }
   return { uid };
@@ -1845,7 +1854,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           const email = String(data.email || "").trim().toLowerCase().slice(0, 120);
           const password = String(data.password || "").trim();
           const school = String(data.school || "").trim().slice(0, 100);
-          const role = data.role === "admin" ? "admin" : "teacher";
+          const role = "teacher";
           if (name.length < 2) return json({ error: "Le nom est requis (2 caractères minimum).", code: "validation.name" }, 400);
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
           if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
@@ -1909,7 +1918,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
           const role = data.role === "admin" ? "admin" : data.role === "teacher" ? "teacher" : "";
           if (!role) return json({ error: "Rôle invalide.", code: "validation.role" }, 400);
-          if (targetId === adminUid && role !== "admin") {
+          if (role === "admin") {
+            return json({ error: "Un seul administrateur est autorisé.", code: "owner_only" }, 403);
+          }
+          if (targetId === adminUid) {
             return json({ error: "Impossible de retirer votre propre rôle admin.", code: "self_role" }, 400);
           }
           const { status } = await sbFetch(
