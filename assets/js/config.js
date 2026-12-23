@@ -97,15 +97,25 @@ window.JOUDADA_CONFIG = {
 
 /* En ligne :
    - hébergé sur *.supabase.co : API = Edge Function /functions/v1/api (même origine) ;
-   - hébergé sur GitHub Pages (*.github.io) : API = Edge Function Supabase (cross-origin, token) ;
-   - en local (Flask, 127.0.0.1 / LAN) ou file:// : même origine / repli hors ligne. */
+   - hébergé sur GitHub Pages (*.github.io) OU sur un domaine personnalisé (ex. fiches.ma) :
+     API = Edge Function Supabase (URL complète) ;
+   - en local (localhost / IP LAN) ou file:// : même origine / repli hors ligne. */
 (function () {
   var cfg = window.JOUDADA_CONFIG;
   if (!cfg || cfg.apiBase || typeof window === "undefined") return;
+  if (window.location.protocol === "file:") return;
   var host = window.location.hostname || "";
+  var isLocal =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "[::1]" ||
+    /^192\.168\./.test(host) ||
+    /^10\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
   if (/\.supabase\.co$/i.test(host)) {
     cfg.apiBase = "/functions/v1";
-  } else if (/\.github\.io$/i.test(host)) {
+  } else if (!isLocal) {
     cfg.apiBase = "https://bqkpmqfctcqyxdiwuwjf.supabase.co/functions/v1";
   }
 })();
