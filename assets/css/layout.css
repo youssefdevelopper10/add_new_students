@@ -595,7 +595,7 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
   .docs-side-title {
     display: block;
     padding: 0 8px 10px;
-    color: var(--muted-2);
+    color: var(--muted);
     font-size: 0.64rem;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -610,7 +610,7 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     margin-top: auto;
     padding: 14px 8px 0;
     border-top: 1px solid var(--line);
-    color: var(--muted-2);
+    color: var(--muted);
     font-size: 0.7rem;
     font-weight: 600;
     line-height: 1.45;
@@ -689,7 +689,7 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     border-inline-end: 1px solid var(--line);
     background: #fff;
   }
-  .docs-side-title { display: block; padding: 0 10px 10px; color: var(--muted-2); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .docs-side-title { display: block; padding: 0 10px 10px; color: var(--muted); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 
   .main-nav { flex-direction: column; flex-wrap: nowrap; gap: 3px; }
   .nav-link { padding: 9px 10px; border-radius: 9px; font-size: 0.86rem; gap: 8px; }
@@ -702,7 +702,7 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     margin-top: auto;
     padding: 12px 10px 0;
     border-top: 1px solid var(--line);
-    color: var(--muted-2);
+    color: var(--muted);
     font-size: 0.68rem;
     font-weight: 600;
     line-height: 1.45;
@@ -1172,7 +1172,7 @@ html[lang="en"] .pv-langs i[data-lang="en"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgba(27, 21, 37, 0.55);
+  color: #4d455d;
   font-size: 0.56rem;
   font-weight: 800;
   letter-spacing: 0.05em;

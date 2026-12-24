@@ -430,10 +430,13 @@
         '<div class="account-divider" role="separator"></div>' +
         accountLangHtml +
         "</div>";
+    const accountLabel = user
+      ? shortName + " — " + i18n.t("account.menuLabel")
+      : i18n.t("account.defaultName") + " — " + i18n.t("account.menuLabel");
     const accountHtml =
       '<div class="account-menu' + (user ? "" : " is-guest") + '" id="account-menu">' +
       '<button class="account-btn' + (user ? "" : " is-guest") + '" id="account-btn" type="button" ' +
-      'aria-haspopup="true" aria-expanded="false" data-i18n-aria="account.menuLabel">' +
+      'aria-haspopup="true" aria-expanded="false" aria-label="' + escapeHtml(accountLabel) + '">' +
       '<span class="account-name">' +
       (user ? escapeHtml(shortName || "?") : '<span data-i18n="account.defaultName"></span>') +
       "</span>" +
@@ -446,7 +449,7 @@
       '<div class="notif-menu" id="notif-menu">' +
       '<button class="notif-btn" id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="notif.label">' +
       NS.icons.bell +
-      '<span class="notif-badge hidden" data-notif-badge></span>' +
+      '<span class="notif-badge hidden" data-notif-badge aria-hidden="true"></span>' +
       "</button>" +
       '<div class="notif-panel" id="notif-panel" role="dialog">' +
       '<div class="notif-panel-head">' +
@@ -900,7 +903,7 @@
     overlay.id = "auth-gate";
     overlay.className = "auth-gate";
     overlay.innerHTML =
-      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-card" role="dialog" aria-modal="true" aria-label="Fiches.ma">' +
       '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.user + "</div>" +
       "<h2>" + escapeHtml(tr("authRequired.title")) + "</h2>" +
       "<p>" + escapeHtml(tr("authRequired.message")) + "</p>" +
@@ -972,7 +975,7 @@
     overlay.id = "payment-gate";
     overlay.className = "auth-gate";
     overlay.innerHTML =
-      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-card" role="dialog" aria-modal="true" aria-label="Fiches.ma">' +
       '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.star + "</div>" +
       "<h2>Compte non activé</h2>" +
       "<p></p>" +
@@ -1010,7 +1013,7 @@
     overlay.id = "welcome-gate";
     overlay.className = "auth-gate";
     overlay.innerHTML =
-      '<div class="auth-gate-card" role="dialog" aria-modal="true">' +
+      '<div class="auth-gate-card" role="dialog" aria-modal="true" aria-label="Fiches.ma">' +
       '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.books + "</div>" +
       "<h2>Bienvenue sur Fiches.ma</h2>" +
       "<p></p>" +
@@ -1354,9 +1357,11 @@
     if (NS.loadSiteSettings) NS.loadSiteSettings();
     if (NS.loadNotifications) NS.loadNotifications();
 
-    /* PWA : service worker (cache hors-ligne + installation mobile). */
+    /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=21", { updateViaCache: "none" }).catch(function () {});
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js?v=22", { updateViaCache: "none" }).catch(function () {});
+      });
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
