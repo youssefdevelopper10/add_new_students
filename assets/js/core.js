@@ -637,6 +637,14 @@
       '<a href="cgu.html" data-i18n="footer.terms"></a>' +
       langLinks +
       "</nav>" +
+      "</div>" +
+      '<div class="footer-bottom-bar">' +
+      '<div class="container footer-brand-row">' +
+      '<a class="footer-brand-mini" href="index.html" aria-label="Fiches.ma">' +
+      '<span class="brand-mark">' + NS.icons.books + "</span>" +
+      '<span class="brand-text">Fiches<span>.ma</span></span>' +
+      "</a>" +
+      "</div>" +
       "</div>";
     i18n.apply(host);
     Array.prototype.forEach.call(host.querySelectorAll("[data-footer-lang]"), function (link) {
@@ -1086,7 +1094,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=16", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=17", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

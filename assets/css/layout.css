@@ -950,51 +950,78 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
 .pv-lines b { display: block; width: 78%; height: 5px; border-radius: 3px; background: #dcd0ef; }
 .pv-lines i { display: block; width: 52%; height: 5px; border-radius: 3px; background: #ece5f6; }
 
-/* ---------- Pied de page (mention IA + liens, couleur du thème, collé en bas) ---------- */
+/* ---------- Pied de page compact blanc + barre logo tout en bas ---------- */
 .site-footer {
   margin-top: auto;
-  padding: 26px clamp(14px, 3vw, 24px);
-  background: var(--brand-600);
-  color: #fff;
-  font-size: 0.82rem;
+  padding: 0;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
 }
-.site-footer .container { padding-inline: 0; }
+.site-footer .container { padding-inline: clamp(12px, 3vw, 20px); }
 .footer-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 7px;
+  padding: 13px 0 11px;
   text-align: center;
 }
 .footer-ai {
   margin: 0;
-  color: rgba(255, 255, 255, 0.84);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: 0.76rem;
   font-weight: 500;
-  line-height: 1.55;
+  line-height: 1.45;
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 10px;
+  gap: 4px 8px;
 }
 .footer-links a {
-  color: #fff;
-  font-size: 0.8rem;
+  color: var(--brand-700);
+  font-size: 0.74rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  opacity: 0.92;
 }
-.footer-links a:hover { opacity: 1; text-decoration: underline; }
+.footer-links a:hover { color: var(--brand-600); text-decoration: underline; }
 .footer-dot {
-  color: rgba(255, 255, 255, 0.45);
-  font-size: 0.8rem;
+  color: var(--muted-2);
+  font-size: 0.74rem;
   line-height: 1;
 }
+.footer-bottom-bar {
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.footer-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.footer-brand-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1;
+}
+.footer-brand-mini:hover { text-decoration: none; }
+.footer-brand-mini .brand-mark { width: 22px; height: 22px; }
+.footer-brand-mini .brand-mark svg { width: 19px; height: 19px; display: block; }
+.footer-brand-mini .brand-text { color: var(--ink); }
+.footer-brand-mini .brand-text span { color: var(--brand-600); }
 
 /* ---------- Titres de section ---------- */
 .section-head {
