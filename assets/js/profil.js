@@ -51,15 +51,15 @@
     const hero = el("profile-hero");
     if (hero) {
       hero.innerHTML =
-        '<span class="profile-avatar">' + initial + "</span>" +
         '<div class="profile-hero-main">' +
-        '<h2 dir="auto">' + esc(user.name || "?") + "</h2>" +
+        '<h2 dir="auto">' + esc(NS.shortDisplayName(user.name || user.email || "?")) + "</h2>" +
         '<p dir="auto">' + esc(user.email || "") + "</p>" +
         '<div class="profile-badges">' +
         '<span class="badge badge-accent">' + esc(roleLabel) + "</span>" +
         '<span class="badge ' + (paid ? "badge-soft" : "badge-muted") + '">' + esc(statusLabel) + "</span>" +
         "</div>" +
-        "</div>";
+        "</div>" +
+        '<span class="profile-avatar">' + initial + "</span>";
     }
 
     const info = [
