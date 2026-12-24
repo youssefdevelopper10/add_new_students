@@ -371,6 +371,7 @@
       '<div class="topbar">' +
       '<button class="menu-toggle" id="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">' +
       NS.icons.menu +
+      '<span class="menu-toggle-label" data-i18n="nav.menu"></span>' +
       "</button>" +
       '<a class="brand" href="index.html" aria-label="Fiches.ma">' +
       '<span class="brand-mark">' + NS.icons.books + "</span>" +
@@ -944,7 +945,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=8", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=9", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

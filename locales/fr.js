@@ -13,6 +13,7 @@ window.JOUDADA_LOCALES.fr = {
   "nav.logout": "Déconnexion",
   "nav.admin": "Administration",
   "nav.menu": "Menu",
+  "nav.menu": "Menu",
 
   "home.eyebrow": "Pour les enseignants",
   "home.badge": "Nouveau",
