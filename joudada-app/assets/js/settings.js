@@ -7,7 +7,7 @@
 
   const NS = window.Joudada;
   const KEYS = NS.config.storageKeys;
-  const LANG_LABELS = { ar: "العربية", fr: "Français", en: "English" };
+  const LANG_LABELS = { ar: "AR", fr: "FR", en: "EN" };
 
   function el(id) {
     return document.getElementById(id);

@@ -1,5 +1,5 @@
 /* Fiches.ma — Service Worker (PWA installable + cache hors-ligne) */
-const CACHE = "fiches-ma-v19";
+const CACHE = "fiches-ma-v20";
 const ASSETS = [
   "./",
   "./index.html",

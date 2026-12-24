@@ -314,6 +314,14 @@
     gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>'
   };
 
+  /* Abréviation du nom (ex. « HAMID » -> « HA », « ELMANDILI Aymane » -> « EA »). */
+  NS.shortDisplayName = function (name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  };
+
   /* ---------- Barre supérieure + sidebar de navigation (façon docs) ---------- */
   function renderHeader() {
     const host = document.getElementById("site-header");
@@ -353,6 +361,7 @@
     }
     const isAdmin = !!(user && user.role === "admin");
     const userName = user ? (user.name || "") : "";
+    const shortName = user ? NS.shortDisplayName(userName) : "";
     const avatarLetter = user
       ? (escapeHtml((user.name || "?").trim().charAt(0).toUpperCase()) || "?")
       : "O";
@@ -364,7 +373,7 @@
         '<div class="account-dropdown-head">' +
         '<span class="account-head-avatar">' + avatarLetter + "</span>" +
         '<div class="account-head-text">' +
-        '<strong class="account-head-name">' + escapeHtml(userName || "?") + "</strong>" +
+        '<strong class="account-head-name">' + escapeHtml(shortName || "?") + "</strong>" +
         '<span class="account-head-sub">' + headSub + "</span>" +
         "</div>" +
         "</div>" +
@@ -401,16 +410,16 @@
       '<div class="account-menu' + (user ? "" : " is-guest") + '" id="account-menu">' +
       '<button class="account-btn' + (user ? "" : " is-guest") + '" id="account-btn" type="button" ' +
       'aria-haspopup="true" aria-expanded="false" data-i18n-aria="account.menuLabel">' +
-      '<span class="account-avatar">' + avatarLetter + "</span>" +
       '<span class="account-name">' +
-      (user ? escapeHtml(userName || "?") : '<span data-i18n="account.defaultName"></span>') +
+      (user ? escapeHtml(shortName || "?") : '<span data-i18n="account.defaultName"></span>') +
       "</span>" +
-      NS.icons.chevronDown +
+      '<span class="account-avatar">' + avatarLetter + "</span>" +
       "</button>" +
       accountDropdown +
       "</div>";
 
-    const labels = { ar: "العربية", fr: "Français", en: "English" };
+    const labels = { ar: "AR", fr: "FR", en: "EN" };
+    const langNames = { ar: "العربية", fr: "Français", en: "English" };
     const localeList = CFG.locales || ["ar", "fr", "en"];
     const currentLocale = i18n.locale();
     const langItems = localeList
@@ -418,8 +427,9 @@
         const active = currentLocale === l;
         return (
           '<button class="lang-item' + (active ? " is-active" : "") + '" type="button" role="menuitemradio" ' +
-          'aria-checked="' + (active ? "true" : "false") + '" data-lang="' + l + '" lang="' + l + '">' +
-          "<span>" + (labels[l] || l) + "</span>" +
+          'aria-checked="' + (active ? "true" : "false") + '" data-lang="' + l + '" lang="' + l + '" title="' +
+          escapeHtml(langNames[l] || l) + '">' +
+          "<span>" + (labels[l] || l.toUpperCase()) + "</span>" +
           (active ? NS.icons.check : "") +
           "</button>"
         );
@@ -427,9 +437,10 @@
       .join("");
     const langHtml =
       '<div class="lang-menu" id="lang-menu">' +
-      '<button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="lang.menuLabel">' +
+      '<button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="lang.menuLabel" title="' +
+      escapeHtml(langNames[currentLocale] || currentLocale) + '">' +
       NS.icons.globe +
-      '<span class="lang-current">' + (labels[currentLocale] || currentLocale) + "</span>" +
+      '<span class="lang-current">' + (labels[currentLocale] || currentLocale.toUpperCase()) + "</span>" +
       NS.icons.chevronDown +
       "</button>" +
       '<div class="lang-dropdown" id="lang-dropdown" role="menu">' + langItems + "</div>" +
@@ -712,9 +723,9 @@
     if (!host) return;
     const currentLocale = i18n.locale();
     const langLinks = [
-      { code: "ar", label: "العربية" },
-      { code: "fr", label: "Français" },
-      { code: "en", label: "English" }
+      { code: "ar", label: "AR", name: "العربية" },
+      { code: "fr", label: "FR", name: "Français" },
+      { code: "en", label: "EN", name: "English" }
     ]
       .filter(function (item) {
         return item.code !== currentLocale;
@@ -722,7 +733,8 @@
       .map(function (item) {
         return (
           '<span class="footer-dot" aria-hidden="true">·</span>' +
-          '<a href="#" data-footer-lang="' + item.code + '" lang="' + item.code + '">' + item.label + "</a>"
+          '<a href="#" data-footer-lang="' + item.code + '" lang="' + item.code + '" title="' + item.name + '">' +
+          item.label + "</a>"
         );
       })
       .join("");
@@ -1349,7 +1361,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=18", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=19", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

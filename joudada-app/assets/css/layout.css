@@ -176,7 +176,7 @@ html[dir="rtl"] .user-chip { padding: 5px 5px 5px 12px; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 8px 4px 4px;
+  padding: 4px 4px 4px 10px;
   border: 1px solid var(--brand-100);
   border-radius: 999px;
   background: var(--brand-50);
@@ -188,7 +188,7 @@ html[dir="rtl"] .user-chip { padding: 5px 5px 5px 12px; }
   max-width: 190px;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-html[dir="rtl"] .account-btn { padding: 4px 4px 4px 8px; }
+html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
 .account-btn:hover,
 .account-btn[aria-expanded="true"] {
   background: var(--brand-100);
@@ -1507,8 +1507,8 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   .doc-card-btn { width: 100%; }
   .user-chip .name { display: none; }
   .account-name { display: none; }
-  .account-btn { padding: 4px 6px 4px 4px; }
-  html[dir="rtl"] .account-btn { padding: 4px 4px 4px 6px; }
+  .account-btn { padding: 4px; }
+  html[dir="rtl"] .account-btn { padding: 4px; }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { justify-content: center; text-align: center; }
 }
