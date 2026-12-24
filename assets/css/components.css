@@ -769,24 +769,59 @@ body.has-gate { overflow: hidden; }
 .message-reply-form .textarea { min-height: 74px; font-size: 0.86rem; }
 .message-reply-actions { display: flex; justify-content: flex-end; }
 
-/* ---------- Fiches favorites (page Fiches générées) ---------- */
-.favorites-section { margin-bottom: 26px; }
-.favorites-head {
+/* ---------- Rubriques Fiches générées / Favoris ---------- */
+.rubric-tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin: 18px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
-.favorites-head h2 {
-  margin: 0;
-  display: flex;
+.rubric-tab {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.15rem;
-  color: var(--ink);
+  padding: 9px 14px;
+  border: 1px solid var(--brand-100);
+  border-radius: 999px;
+  background: #fff;
+  color: #4d455d;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.favorites-head h2 .icon { width: 20px; height: 20px; color: var(--brand-600); }
+.rubric-tab .icon { width: 17px; height: 17px; opacity: 0.85; flex-shrink: 0; }
+.rubric-tab:hover { background: var(--brand-50); color: var(--brand-700); }
+.rubric-tab.is-active {
+  background: var(--brand-600);
+  border-color: var(--brand-600);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(106, 61, 154, 0.65);
+}
+.rubric-tab.is-active .icon { opacity: 1; }
+.rubric-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.rubric-tab.is-active .rubric-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.rubric-panel.hidden { display: none; }
+.favorites-empty.mb-16 { margin-bottom: 16px; }
 .favorites-empty {
   padding: 16px 18px;
   border: 1px dashed #d9cdeb;

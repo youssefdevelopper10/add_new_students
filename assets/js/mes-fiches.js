@@ -96,6 +96,22 @@
     );
   }
 
+  let activeRubric = "myfiches";
+
+  function setRubric(name) {
+    activeRubric = name === "favorites" ? "favorites" : "myfiches";
+    ["myfiches", "favorites"].forEach(function (key) {
+      const tab = el("tab-" + key);
+      const panel = el("panel-" + key);
+      const active = key === activeRubric;
+      if (tab) {
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+      }
+      if (panel) panel.classList.toggle("hidden", !active);
+    });
+  }
+
   function renderFavorites() {
     const container = el("favorites-list");
     if (!container) return;
@@ -105,13 +121,10 @@
         return NS.data.getFiche(id);
       })
       .filter(Boolean);
-    const count = el("favorites-count");
+    const count = el("favorites-tab-count");
     if (count) count.textContent = list.length;
-    if (!list.length) {
-      container.innerHTML =
-        '<div class="favorites-empty">' + NS.escapeHtml(NS.i18n.t("favorites.empty")) + "</div>";
-      return;
-    }
+    const empty = el("favorites-empty");
+    if (empty) empty.classList.toggle("hidden", list.length > 0);
     container.innerHTML = list.map(favoriteRow).join("");
   }
 
@@ -120,9 +133,12 @@
     if (!container) return;
 
     renderFavorites();
+    setRubric(activeRubric);
     const list = NS.data.getUserFiches();
     const count = el("myfiches-count");
     if (count) count.textContent = list.length;
+    const tabCount = el("myfiches-tab-count");
+    if (tabCount) tabCount.textContent = list.length;
     const unit = el("myfiches-unit");
     if (unit) unit.textContent = NS.i18n.t(list.length === 1 ? "home.stats.fiche" : "home.stats.fiches");
     const pill = el("myfiches-pill");
@@ -190,6 +206,12 @@
     if (container) container.addEventListener("click", onClick);
     const favContainer = el("favorites-list");
     if (favContainer) favContainer.addEventListener("click", onFavoritesClick);
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rubric]"), function (tab) {
+      tab.addEventListener("click", function () {
+        setRubric(tab.getAttribute("data-rubric"));
+      });
+    });
 
     render();
     document.addEventListener("joudada:locale", render);
