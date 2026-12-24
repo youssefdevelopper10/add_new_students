@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/base.css?v=16">
-  <link rel="stylesheet" href="assets/css/layout.css?v=16">
-  <link rel="stylesheet" href="assets/css/components.css?v=16">
-  <link rel="stylesheet" href="assets/css/rtl.css?v=16">
-  <link rel="stylesheet" href="assets/css/print.css?v=16">
+  <link rel="stylesheet" href="assets/css/base.css?v=17">
+  <link rel="stylesheet" href="assets/css/layout.css?v=17">
+  <link rel="stylesheet" href="assets/css/components.css?v=17">
+  <link rel="stylesheet" href="assets/css/rtl.css?v=17">
+  <link rel="stylesheet" href="assets/css/print.css?v=17">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -39,36 +39,41 @@
     <hr class="doc-rule">
     <p class="doc-lead" data-i18n="myfiches.subtitle"></p>
 
-    <div class="actions-row doc-toolbar">
-      <a class="btn btn-primary btn-sm" href="generator.html">
-        <span data-i18n="home.cta"></span>
-      </a>
+    <div class="rubric-tabs" role="tablist" aria-label="Fiches">
+      <button class="rubric-tab is-active" id="tab-myfiches" type="button" role="tab"
+        aria-selected="true" aria-controls="panel-myfiches" data-rubric="myfiches">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+        <span data-i18n="myfiches.title"></span>
+        <span class="rubric-count" id="myfiches-tab-count">0</span>
+      </button>
+      <button class="rubric-tab" id="tab-favorites" type="button" role="tab"
+        aria-selected="false" aria-controls="panel-favorites" data-rubric="favorites">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+        <span data-i18n="favorites.title"></span>
+        <span class="rubric-count" id="favorites-tab-count">0</span>
+      </button>
     </div>
 
-    <section class="favorites-section" id="favorites-section">
-      <div class="favorites-head">
-        <h2>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
-          <span data-i18n="favorites.title"></span>
-        </h2>
-        <span class="count-pill" id="favorites-pill"><strong id="favorites-count">0</strong></span>
-      </div>
-      <div class="docs-list" id="favorites-list"></div>
-    </section>
+    <div class="rubric-panel" id="panel-myfiches" role="tabpanel" aria-labelledby="tab-myfiches">
+      <div class="docs-list" id="myfiches-list"></div>
+    </div>
 
-    <div class="docs-list" id="myfiches-list"></div>
+    <div class="rubric-panel hidden" id="panel-favorites" role="tabpanel" aria-labelledby="tab-favorites">
+      <div class="favorites-empty mb-16 hidden" id="favorites-empty" data-i18n="favorites.empty"></div>
+      <div class="docs-list" id="favorites-list"></div>
+    </div>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script src="assets/js/config.js?v=16"></script>
-  <script src="locales/ar.js?v=16"></script>
-  <script src="locales/fr.js?v=16"></script>
-  <script src="locales/en.js?v=16"></script>
-  <script src="locales/es.js?v=16"></script>
-  <script src="assets/js/core.js?v=16"></script>
-  <script src="assets/js/data.js?v=16"></script>
-  <script src="assets/js/cloud.js?v=16"></script>
-  <script src="assets/js/mes-fiches.js?v=16"></script>
+  <script src="assets/js/config.js?v=17"></script>
+  <script src="locales/ar.js?v=17"></script>
+  <script src="locales/fr.js?v=17"></script>
+  <script src="locales/en.js?v=17"></script>
+  <script src="locales/es.js?v=17"></script>
+  <script src="assets/js/core.js?v=17"></script>
+  <script src="assets/js/data.js?v=17"></script>
+  <script src="assets/js/cloud.js?v=17"></script>
+  <script src="assets/js/mes-fiches.js?v=17"></script>
 </body>
 </html>

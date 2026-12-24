@@ -1,6 +1,9 @@
 /* ============================================================
    export-pdf.js — téléchargement PDF direct (html2pdf) avec repli
    sur l'impression A4 du navigateur.
+   Le rendu se fait sur une copie isolée à largeur fixe (A4) pour
+   éviter tout décalage / rognage lié à la mise en page mobile ou
+   à la barre latérale.
    ============================================================ */
 
 (function () {
@@ -9,6 +12,7 @@
   const NS = window.Joudada;
   /* Bibliothèque embarquée localement (plus de dépendance CDN). */
   const LIB_URL = "assets/js/vendor/html2pdf.bundle.min.js?v=1";
+  let busy = false;
 
   function safeName(value) {
     return String(value || "joudada")
@@ -21,13 +25,53 @@
     window.print();
   }
 
+  function removeStage(stage) {
+    if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+  }
+
+  function buildStage(article) {
+    const stage = document.createElement("div");
+    stage.className = "pdf-export-stage";
+    stage.setAttribute("aria-hidden", "true");
+    stage.style.cssText =
+      "position:absolute;left:-10000px;top:0;width:760px;min-width:760px;" +
+      "margin:0;padding:0;background:#ffffff;pointer-events:none;overflow:visible;";
+
+    const clone = article.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.style.width = "760px";
+    clone.style.maxWidth = "none";
+    clone.style.minWidth = "0";
+    clone.style.margin = "0";
+    clone.style.boxSizing = "border-box";
+    clone.style.background = "#ffffff";
+    clone.style.boxShadow = "none";
+    clone.style.borderRadius = "0";
+    clone.style.border = "0";
+    clone.style.padding = "28px";
+    clone.style.overflow = "visible";
+
+    stage.appendChild(clone);
+    document.body.appendChild(stage);
+    return { stage: stage, clone: clone };
+  }
+
   function runHtml2pdf(article, filename) {
     if (!window.html2pdf) {
       fallbackPrint();
       return;
     }
+    if (busy) return;
+    busy = true;
+
+    let stage = null;
     try {
       if (NS.toast) NS.toast("Génération du PDF en cours...", "success");
+      const built = buildStage(article);
+      stage = built.stage;
+      const clone = built.clone;
+      const height = Math.max(1000, Math.ceil(clone.getBoundingClientRect().height) + 120);
+
       window
         .html2pdf()
         .set({
@@ -38,17 +82,28 @@
             scale: 2,
             useCORS: true,
             backgroundColor: "#ffffff",
-            windowWidth: 1100
+            windowWidth: 900,
+            windowHeight: height,
+            scrollX: 0,
+            scrollY: 0
           },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"] }
+          pagebreak: { mode: ["css", "legacy"], avoid: [".phase-block", ".step-table tr", ".fiche-meta-table tr"] }
         })
-        .from(article)
+        .from(clone)
         .save()
+        .then(function () {
+          removeStage(stage);
+          busy = false;
+        })
         .catch(function () {
+          removeStage(stage);
+          busy = false;
           fallbackPrint();
         });
     } catch (err) {
+      removeStage(stage);
+      busy = false;
       fallbackPrint();
     }
   }
