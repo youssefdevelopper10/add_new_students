@@ -362,6 +362,7 @@ window.JOUDADA_LOCALES.en = {
   "creator.tag3": "Made in Morocco",
 
   "footer.tagline": "Lesson plans for primary, middle and high school.",
+  "footer.aiNotice": "AI-generated content, to be verified before use.",
   "footer.rights": "All rights reserved.",
   "footer.madeIn": "Made in Morocco",
   "footer.navTitle": "Navigation",
