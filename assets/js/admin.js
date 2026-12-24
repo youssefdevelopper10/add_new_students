@@ -352,15 +352,20 @@
     if (!body) return;
     const list = state.notifications || [];
     if (!list.length) {
-      body.innerHTML = '<tr><td class="cell-empty" colspan="5">Aucun message envoyé.</td></tr>';
+      body.innerHTML = '<tr><td class="cell-empty" colspan="6">Aucun message envoyé.</td></tr>';
       return;
     }
     body.innerHTML = list.map(function (n) {
+      const replyCell = n.reply
+        ? '<div class="cell-main" style="font-weight:600">' + esc(n.reply) + "</div>" +
+          '<div class="cell-sub">' + esc(formatDate(n.replied_at, true)) + "</div>"
+        : '<span class="cell-sub">—</span>';
       return "<tr>" +
         '<td class="nowrap">' + esc(formatDate(n.created_at, true)) + "</td>" +
         '<td class="cell-main">' + esc(n.user_name || "Utilisateur") + "</td>" +
         "<td>" + esc(n.title || "") + "</td>" +
         "<td>" + esc(String(n.body || "").slice(0, 100)) + "</td>" +
+        "<td>" + replyCell + "</td>" +
         '<td><span class="admin-chip ' + (n.read_at ? "admin-chip-ok" : "admin-chip-teacher") + '">' + (n.read_at ? "Lu" : "Non lu") + "</span></td>" +
         "</tr>";
     }).join("");

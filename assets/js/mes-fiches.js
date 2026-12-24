@@ -56,10 +56,70 @@
     );
   }
 
+  function favoriteRow(fiche) {
+    const c = fiche.content || {};
+    const m = c.meta || {};
+    const esc = NS.escapeHtml;
+    const subjectLabel = NS.i18n.t("subjects." + m.subject);
+    const desc = String(c.lecon || m.unit || "").trim() || subjectLabel;
+    const isSeed = NS.data.isSeed(fiche.id);
+
+    return (
+      '<article class="doc-card" data-subject="' + esc(m.subject) + '" data-id="' + esc(fiche.id) + '">' +
+      '<div class="doc-thumb">' +
+      '<span class="doc-thumb-icon">' + NS.icons.bookOpen + "</span>" +
+      '<span class="doc-thumb-label">' + esc(subjectLabel) + "</span>" +
+      "</div>" +
+      '<div class="doc-card-body">' +
+      '<h3 dir="auto">' + esc(m.title) + "</h3>" +
+      '<p class="doc-card-desc" dir="auto">' + esc(desc) + "</p>" +
+      '<div class="doc-card-foot">' +
+      '<div class="doc-tags">' +
+      '<span class="badge badge-accent">★ ' + esc(NS.i18n.t("common.favorite")) + "</span>" +
+      '<span class="badge">' + esc(NS.i18n.t("levels." + m.level)) + "</span>" +
+      '<span class="badge badge-soft">' + esc(subjectLabel) + "</span>" +
+      (m.duration_min ? '<span class="doc-meta">' + esc(m.duration_min) + " " + esc(NS.i18n.t("common.minutes")) + "</span>" : "") +
+      "</div>" +
+      '<div class="myfiche-actions">' +
+      '<a class="btn btn-primary btn-sm" href="joudada.html?id=' + encodeURIComponent(fiche.id) + '">' +
+      esc(NS.i18n.t("history.open")) + "</a>" +
+      (!isSeed
+        ? '<a class="btn btn-secondary btn-sm" href="editeur.html?id=' + encodeURIComponent(fiche.id) + '">' +
+          NS.icons.edit + "<span>" + esc(NS.i18n.t("common.edit")) + "</span></a>"
+        : "") +
+      '<button class="btn btn-secondary btn-sm" type="button" data-fav-action="unfavorite">' +
+      esc(NS.i18n.t("common.unfavorite")) + "</button>" +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderFavorites() {
+    const container = el("favorites-list");
+    if (!container) return;
+    const ids = NS.data.getFavorites ? NS.data.getFavorites() : [];
+    const list = ids
+      .map(function (id) {
+        return NS.data.getFiche(id);
+      })
+      .filter(Boolean);
+    const count = el("favorites-count");
+    if (count) count.textContent = list.length;
+    if (!list.length) {
+      container.innerHTML =
+        '<div class="favorites-empty">' + NS.escapeHtml(NS.i18n.t("favorites.empty")) + "</div>";
+      return;
+    }
+    container.innerHTML = list.map(favoriteRow).join("");
+  }
+
   function render() {
     const container = el("myfiches-list");
     if (!container) return;
 
+    renderFavorites();
     const list = NS.data.getUserFiches();
     const count = el("myfiches-count");
     if (count) count.textContent = list.length;
@@ -114,9 +174,22 @@
     }
   }
 
+  function onFavoritesClick(event) {
+    const button = event.target.closest("[data-fav-action]");
+    if (!button) return;
+    const article = button.closest("[data-id]");
+    if (!article) return;
+    const id = article.getAttribute("data-id");
+    NS.data.toggleFavorite(id);
+    NS.toast(NS.i18n.t("toast.favoriteRemoved"), "success");
+    renderFavorites();
+  }
+
   function init() {
     const container = el("myfiches-list");
     if (container) container.addEventListener("click", onClick);
+    const favContainer = el("favorites-list");
+    if (favContainer) favContainer.addEventListener("click", onFavoritesClick);
 
     render();
     document.addEventListener("joudada:locale", render);

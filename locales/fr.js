@@ -13,7 +13,7 @@ window.JOUDADA_LOCALES.fr = {
   "nav.logout": "Déconnexion",
   "nav.admin": "Administration",
   "nav.menu": "Menu",
-  "nav.menu": "Menu",
+  "nav.messages": "Messages",
 
   "home.eyebrow": "Pour les enseignants",
   "home.badge": "Nouveau",
@@ -287,6 +287,21 @@ window.JOUDADA_LOCALES.fr = {
   "myfiches.private": "Privée",
   "myfiches.public": "Publique",
   "myfiches.deleteConfirm": "Supprimer cette fiche ?",
+
+  "favorites.title": "Fiches favorites",
+  "favorites.empty": "Aucune fiche favorite pour le moment. Ajoute des fiches aux favoris depuis leur page (bouton « Ajouter aux favoris »).",
+
+  "messages.title": "Mes messages",
+  "messages.subtitle": "Retrouve ici les messages envoyés par l'administrateur et réponds-lui directement.",
+  "messages.empty": "Aucun message pour le moment.",
+  "messages.received": "Message reçu",
+  "messages.yourReply": "Ta réponse",
+  "messages.replyPlaceholder": "Écris ta réponse ici...",
+  "messages.replySend": "Envoyer la réponse",
+  "messages.replySent": "Réponse envoyée à l'administrateur.",
+  "messages.replyError": "Impossible d'envoyer la réponse.",
+  "messages.unread": "Non lu",
+  "messages.read": "Lu",
 
   "settings.title": "Réglages",
   "settings.subtitle": "Langue, profil et données.",
