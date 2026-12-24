@@ -8,51 +8,51 @@
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/app.css?v=25">
-  <link rel="stylesheet" href="assets/css/print.css?v=25" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=26">
+  <link rel="stylesheet" href="assets/css/print.css?v=26" media="print">
 </head>
 <body data-page="editor">
   <header id="site-header" class="site-header"></header>
 
   <main id="main" class="container doc-page">
     <div class="doc-title-row">
-      <h1 data-i18n="editor.title"></h1>
-      <span class="count-pill" id="ed-level-pill" data-i18n="editor.pill"></span>
+      <h1 data-i18n="editor.title">Modifier la fiche</h1>
+      <span class="count-pill" id="ed-level-pill" data-i18n="editor.pill">Éditeur</span>
     </div>
     <hr class="doc-rule">
-    <p class="doc-lead" data-i18n="editor.lead"></p>
+    <p class="doc-lead" data-i18n="editor.lead">Modifie directement le contenu de ta fiche : titre, leçon, objectifs, matériel, phases, étapes, notes, design et couleur.</p>
 
     <div id="ed-empty" class="card empty hidden" style="padding:32px">
-      <p data-i18n="editor.notFound"></p>
-      <a class="btn btn-primary" href="mes-fiches.html" data-i18n="editor.myFiches"></a>
+      <p data-i18n="editor.notFound">Fiche introuvable ou non modifiable.</p>
+      <a class="btn btn-primary" href="mes-fiches.html" data-i18n="editor.myFiches">Mes fiches</a>
     </div>
 
     <form id="ed-form" class="ed-form hidden" novalidate>
       <div class="card ed-card">
-        <h2 class="ed-section" data-i18n="editor.general"></h2>
+        <h2 class="ed-section" data-i18n="editor.general">Informations générales</h2>
         <div class="ed-grid">
           <div class="field field-full">
-            <label for="ed-title" data-i18n="editor.titleLabel"></label>
+            <label for="ed-title" data-i18n="editor.titleLabel">Titre de la fiche</label>
             <input class="input" id="ed-title" type="text" maxlength="120" required>
           </div>
           <div class="field">
-            <label for="ed-unit" data-i18n="editor.unitLabel"></label>
+            <label for="ed-unit" data-i18n="editor.unitLabel">Unité</label>
             <input class="input" id="ed-unit" type="text" maxlength="80">
           </div>
           <div class="field">
-            <label for="ed-materiel" data-i18n="editor.materialLabel"></label>
+            <label for="ed-materiel" data-i18n="editor.materialLabel">Matériel pédagogique</label>
             <input class="input" id="ed-materiel" type="text" maxlength="500">
           </div>
           <div class="field field-full">
-            <label for="ed-lecon" data-i18n="editor.lessonLabel"></label>
+            <label for="ed-lecon" data-i18n="editor.lessonLabel">Leçon (résumé)</label>
             <textarea class="textarea" id="ed-lecon" maxlength="800"></textarea>
           </div>
           <div class="field field-full">
-            <label for="ed-objectifs" data-i18n="editor.objectivesLabel"></label>
+            <label for="ed-objectifs" data-i18n="editor.objectivesLabel">Objectifs d'apprentissage (un objectif par ligne)</label>
             <textarea class="textarea" id="ed-objectifs" maxlength="3000"></textarea>
           </div>
           <div class="field field-full">
-            <label for="ed-notes" data-i18n="editor.notesLabel"></label>
+            <label for="ed-notes" data-i18n="editor.notesLabel">Notes / conseils</label>
             <textarea class="textarea" id="ed-notes" maxlength="500"></textarea>
           </div>
         </div>
@@ -60,58 +60,58 @@
 
       <div class="card ed-card">
         <div class="ed-head">
-          <h2 class="ed-section" style="margin:0" data-i18n="editor.phasesTitle"></h2>
-          <button class="btn btn-secondary btn-sm" id="ed-add-phase" type="button" data-i18n="editor.addPhase"></button>
+          <h2 class="ed-section" style="margin:0" data-i18n="editor.phasesTitle">Phases et étapes</h2>
+          <button class="btn btn-secondary btn-sm" id="ed-add-phase" type="button" data-i18n="editor.addPhase">+ Ajouter une phase</button>
         </div>
         <div id="ed-phases" class="ed-phases"></div>
       </div>
 
       <div class="card ed-card">
-        <h2 class="ed-section" data-i18n="editor.appearance"></h2>
+        <h2 class="ed-section" data-i18n="editor.appearance">Design et apparence</h2>
         <div class="ed-grid">
           <div class="field">
-            <label for="ed-design" data-i18n="editor.designLabel"></label>
+            <label for="ed-design" data-i18n="editor.designLabel">Design</label>
             <select class="select" id="ed-design">
-              <option value="classic" data-i18n="designs.classic.name"></option>
-              <option value="modern" data-i18n="designs.modern.name"></option>
-              <option value="minimal" data-i18n="designs.minimal.name"></option>
-              <option value="royal" data-i18n="designs.royal.name"></option>
+              <option value="classic" data-i18n="designs.classic.name">Classique</option>
+              <option value="modern" data-i18n="designs.modern.name">Moderne</option>
+              <option value="minimal" data-i18n="designs.minimal.name">Minimal</option>
+              <option value="royal" data-i18n="designs.royal.name">Prestigieux</option>
             </select>
           </div>
           <div class="field">
-            <label for="ed-color" data-i18n="editor.colorLabel"></label>
+            <label for="ed-color" data-i18n="editor.colorLabel">Couleur</label>
             <div class="admin-color-row" style="display:flex;align-items:center;gap:10px">
               <input type="color" id="ed-color" value="#6A3D9A" style="width:46px;height:40px;border:1px solid #ddd5ec;border-radius:10px;padding:2px;background:#fff">
               <code id="ed-color-code">#6A3D9A</code>
             </div>
           </div>
           <div class="field">
-            <label for="ed-visibility" data-i18n="editor.visibilityLabel"></label>
+            <label for="ed-visibility" data-i18n="editor.visibilityLabel">Visibilité</label>
             <select class="select" id="ed-visibility">
-              <option value="public" data-i18n="editor.public"></option>
-              <option value="private" data-i18n="editor.private"></option>
+              <option value="public" data-i18n="editor.public">Publique</option>
+              <option value="private" data-i18n="editor.private">Privée</option>
             </select>
           </div>
         </div>
       </div>
 
       <div class="ed-actions">
-        <button class="btn btn-primary btn-lg" id="ed-save" type="submit" data-i18n="editor.save"></button>
-        <a class="btn btn-secondary btn-lg" id="ed-cancel" href="mes-fiches.html" data-i18n="editor.cancel"></a>
+        <button class="btn btn-primary btn-lg" id="ed-save" type="submit" data-i18n="editor.save">Enregistrer la fiche</button>
+        <a class="btn btn-secondary btn-lg" id="ed-cancel" href="mes-fiches.html" data-i18n="editor.cancel">Annuler</a>
       </div>
     </form>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=25"></script>
-  <script defer src="locales/ar.js?v=25"></script>
-  <script defer src="locales/fr.js?v=25"></script>
-  <script defer src="locales/en.js?v=25"></script>
-  <script defer src="locales/es.js?v=25"></script>
-  <script defer src="assets/js/core.js?v=25"></script>
-  <script defer src="assets/js/data.js?v=25"></script>
-  <script defer src="assets/js/cloud.js?v=25"></script>
-  <script defer src="assets/js/editeur.js?v=25"></script>
+  <script defer src="assets/js/config.js?v=26"></script>
+  <script defer src="locales/ar.js?v=26"></script>
+  <script defer src="locales/fr.js?v=26"></script>
+  <script defer src="locales/en.js?v=26"></script>
+  <script defer src="locales/es.js?v=26"></script>
+  <script defer src="assets/js/core.js?v=26"></script>
+  <script defer src="assets/js/data.js?v=26"></script>
+  <script defer src="assets/js/cloud.js?v=26"></script>
+  <script defer src="assets/js/editeur.js?v=26"></script>
 </body>
 </html>

@@ -7,8 +7,8 @@
   <meta name="description" content="Connexion et création de compte Fiches.ma.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=25">
-  <link rel="stylesheet" href="assets/css/print.css?v=25" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=26">
+  <link rel="stylesheet" href="assets/css/print.css?v=26" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -20,8 +20,8 @@
     <div class="auth-wrap">
       <div class="auth-card">
         <div class="pill-row" style="margin-bottom:16px">
-          <button class="btn btn-sm btn-secondary" id="tab-login" type="button" data-i18n="auth.loginTitle"></button>
-          <button class="btn btn-sm btn-ghost" id="tab-signup" type="button" data-i18n="auth.signupTitle"></button>
+          <button class="btn btn-sm btn-secondary" id="tab-login" type="button" data-i18n="auth.loginTitle">Connexion</button>
+          <button class="btn btn-sm btn-ghost" id="tab-signup" type="button" data-i18n="auth.signupTitle">Créer un compte</button>
         </div>
 
         <h2 id="auth-heading"></h2>
@@ -29,28 +29,28 @@
 
         <form id="form-login" class="stack" novalidate>
           <div class="field">
-            <label for="login-email" data-i18n="auth.email"></label>
+            <label for="login-email" data-i18n="auth.email">E-mail</label>
             <input class="input" id="login-email" type="email" autocomplete="email" required>
           </div>
           <div class="field">
-            <label for="login-password" data-i18n="auth.password"></label>
+            <label for="login-password" data-i18n="auth.password">Mot de passe</label>
             <input class="input" id="login-password" type="password" autocomplete="current-password" required>
           </div>
-          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.login"></button>
-          <button class="link-btn" id="to-forgot" type="button" data-i18n="auth.forgotLink"></button>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.login">Se connecter</button>
+          <button class="link-btn" id="to-forgot" type="button" data-i18n="auth.forgotLink">Mot de passe oublié ?</button>
         </form>
 
         <form id="form-signup" class="stack hidden" novalidate>
           <div class="field">
-            <label for="signup-name" data-i18n="auth.name"></label>
+            <label for="signup-name" data-i18n="auth.name">Nom complet</label>
             <input class="input" id="signup-name" type="text" autocomplete="name" required>
           </div>
           <div class="field">
-            <label for="signup-email" data-i18n="auth.email"></label>
+            <label for="signup-email" data-i18n="auth.email">E-mail</label>
             <input class="input" id="signup-email" type="email" autocomplete="email" required>
           </div>
           <div class="field">
-            <label for="signup-password" data-i18n="auth.password"></label>
+            <label for="signup-password" data-i18n="auth.password">Mot de passe</label>
             <input class="input" id="signup-password" type="password" autocomplete="new-password" required>
           </div>
           <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
@@ -58,16 +58,16 @@
             <input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
           <div id="turnstile-box" class="turnstile-box hidden"></div>
-          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.signup"></button>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.signup">S'inscrire</button>
         </form>
 
         <form id="form-forgot" class="stack hidden" novalidate>
           <div class="field">
-            <label for="forgot-email" data-i18n="auth.email"></label>
+            <label for="forgot-email" data-i18n="auth.email">E-mail</label>
             <input class="input" id="forgot-email" type="email" autocomplete="email" required>
           </div>
-          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.forgotSubmit"></button>
-          <button class="link-btn" id="back-to-login" type="button" data-i18n="auth.backToLogin"></button>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="auth.forgotSubmit">Envoyer le lien</button>
+          <button class="link-btn" id="back-to-login" type="button" data-i18n="auth.backToLogin">Retour à la connexion</button>
         </form>
 
         <p id="auth-error" class="notice hidden" style="background:var(--danger-soft);border-color:#fecaca;color:#991b1b;margin-top:16px"></p>
@@ -77,11 +77,11 @@
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=25"></script>
-  <script defer src="locales/ar.js?v=25"></script>
-  <script defer src="locales/fr.js?v=25"></script>
-  <script defer src="locales/en.js?v=25"></script>
-  <script defer src="assets/js/core.js?v=25"></script>
-  <script defer src="assets/js/auth.js?v=25"></script>
+  <script defer src="assets/js/config.js?v=26"></script>
+  <script defer src="locales/ar.js?v=26"></script>
+  <script defer src="locales/fr.js?v=26"></script>
+  <script defer src="locales/en.js?v=26"></script>
+  <script defer src="assets/js/core.js?v=26"></script>
+  <script defer src="assets/js/auth.js?v=26"></script>
 </body>
 </html>

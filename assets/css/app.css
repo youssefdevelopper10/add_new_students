@@ -183,6 +183,8 @@ code {
 /* ---------- Barre supérieure + sidebar toujours visible (façon docs) ---------- */
 .site-header {
   background: #fff;
+  /* Réserve la hauteur de la barre avant l'injection JS (évite le décalage CLS). */
+  min-height: 60px;
 }
 
 .topbar {
@@ -801,7 +803,8 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px;
+    height: 60px;
+    padding: 0 12px;
   }
   .topbar .menu-toggle { grid-column: 1; justify-self: start; }
   .topbar .brand { grid-column: 2; justify-self: center; margin-inline-end: 0; }

@@ -7,8 +7,8 @@
   <meta name="description" content="Bibliothèque de joudadas (fiches pédagogiques) pour le primaire, le collège et le lycée au Maroc : filtrez par niveau et matière, recherchez par objectif et ouvrez la fiche.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=25">
-  <link rel="stylesheet" href="assets/css/print.css?v=25" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=26">
+  <link rel="stylesheet" href="assets/css/print.css?v=26" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -28,25 +28,25 @@
     <div class="doc-content">
       <section id="library">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html" data-i18n="nav.home"></a>
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
           <span class="crumb-sep" aria-hidden="true">›</span>
-          <span data-i18n="nav.library"></span>
+          <span data-i18n="nav.library">Bibliothèque</span>
         </nav>
 
         <div class="doc-title-row">
-          <h1 data-i18n="library.title"></h1>
+          <h1 data-i18n="library.title">Bibliothèque de fiches</h1>
           <span class="count-pill" id="results-count"></span>
         </div>
         <hr class="doc-rule">
-        <p class="doc-lead" data-i18n="library.subtitle"></p>
+        <p class="doc-lead" data-i18n="library.subtitle">Des fiches prêtes pour tous les niveaux et toutes les matières : choisissez-en une et ouvrez-la en un clic.</p>
 
         <div class="filters doc-filters">
           <div class="field">
-            <label for="level-filter" data-i18n="filters.level"></label>
+            <label for="level-filter" data-i18n="filters.level">Niveau</label>
             <select class="select" id="level-filter"></select>
           </div>
           <div class="field">
-            <label for="subject-filter" data-i18n="filters.subject"></label>
+            <label for="subject-filter" data-i18n="filters.subject">Matière</label>
             <select class="select" id="subject-filter"></select>
           </div>
         </div>
@@ -61,15 +61,15 @@
   <!-- ================= Modale plein écran de la joudada ================= -->
   <div class="joudada-modal" id="joudada-modal" hidden role="dialog" aria-modal="true" aria-label="Joudada">
     <div class="modal-bar no-print">
-      <span class="modal-bar-title" data-i18n="modal.title"></span>
+      <span class="modal-bar-title" data-i18n="modal.title">Fiche pédagogique</span>
       <span class="badge badge-muted modal-source hidden" id="modal-source"></span>
       <span class="spacer"></span>
       <div class="modal-actions">
         <button class="btn btn-secondary btn-sm" id="modal-word" type="button">
-          <span data-i18n="common.word"></span>
+          <span data-i18n="common.word">Télécharger Word</span>
         </button>
         <button class="btn btn-primary btn-sm" id="modal-pdf" type="button">
-          <span data-i18n="common.pdf"></span>
+          <span data-i18n="common.pdf">Télécharger PDF</span>
         </button>
         <button class="btn btn-ghost btn-sm modal-close" id="modal-close" type="button" data-i18n-aria="common.close">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -79,19 +79,19 @@
     <div class="modal-body" id="modal-body"></div>
   </div>
 
-  <script defer src="assets/js/config.js?v=25"></script>
-  <script defer src="locales/ar.js?v=25"></script>
-  <script defer src="locales/fr.js?v=25"></script>
-  <script defer src="locales/en.js?v=25"></script>
-  <script defer src="locales/es.js?v=25"></script>
-  <script defer src="assets/js/core.js?v=25"></script>
-  <script defer src="assets/js/data.js?v=25"></script>
-  <script defer src="assets/js/cloud.js?v=25"></script>
-  <script defer src="assets/js/affiche.js?v=25"></script>
-  <script defer src="assets/js/api.js?v=25"></script>
-  <script defer src="assets/js/export-word.js?v=25"></script>
-  <script defer src="assets/js/export-pdf.js?v=25"></script>
-  <script defer src="assets/js/modal.js?v=25"></script>
-  <script defer src="assets/js/library.js?v=25"></script>
+  <script defer src="assets/js/config.js?v=26"></script>
+  <script defer src="locales/ar.js?v=26"></script>
+  <script defer src="locales/fr.js?v=26"></script>
+  <script defer src="locales/en.js?v=26"></script>
+  <script defer src="locales/es.js?v=26"></script>
+  <script defer src="assets/js/core.js?v=26"></script>
+  <script defer src="assets/js/data.js?v=26"></script>
+  <script defer src="assets/js/cloud.js?v=26"></script>
+  <script defer src="assets/js/affiche.js?v=26"></script>
+  <script defer src="assets/js/api.js?v=26"></script>
+  <script defer src="assets/js/export-word.js?v=26"></script>
+  <script defer src="assets/js/export-pdf.js?v=26"></script>
+  <script defer src="assets/js/modal.js?v=26"></script>
+  <script defer src="assets/js/library.js?v=26"></script>
 </body>
 </html>

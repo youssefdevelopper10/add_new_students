@@ -7,8 +7,8 @@
   <meta name="description" content="Vos joudadas générées et enregistrées sur cet appareil.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=25">
-  <link rel="stylesheet" href="assets/css/print.css?v=25" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=26">
+  <link rel="stylesheet" href="assets/css/print.css?v=26" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -18,32 +18,32 @@
 
   <main id="main" class="container doc-page">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="index.html" data-i18n="nav.home"></a>
+      <a href="index.html" data-i18n="nav.home">Accueil</a>
       <span class="crumb-sep" aria-hidden="true">›</span>
-      <span data-i18n="nav.myfiches"></span>
+      <span data-i18n="nav.myfiches">Fiches générées</span>
     </nav>
 
     <div class="doc-title-row">
-      <h1 data-i18n="myfiches.title"></h1>
+      <h1 data-i18n="myfiches.title">Fiches générées</h1>
       <span class="count-pill hidden" id="myfiches-pill">
         <strong id="myfiches-count">0</strong>
         <span id="myfiches-unit"></span>
       </span>
     </div>
     <hr class="doc-rule">
-    <p class="doc-lead" data-i18n="myfiches.subtitle"></p>
+    <p class="doc-lead" data-i18n="myfiches.subtitle">Retrouvez les fiches créées ou ouvertes sur cet appareil.</p>
 
     <div class="rubric-tabs" role="tablist" aria-label="Fiches">
       <button class="rubric-tab is-active" id="tab-myfiches" type="button" role="tab"
         aria-selected="true" aria-controls="panel-myfiches" data-rubric="myfiches">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
-        <span data-i18n="myfiches.title"></span>
+        <span data-i18n="myfiches.title">Fiches générées</span>
         <span class="rubric-count" id="myfiches-tab-count">0</span>
       </button>
       <button class="rubric-tab" id="tab-favorites" type="button" role="tab"
         aria-selected="false" aria-controls="panel-favorites" data-rubric="favorites">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
-        <span data-i18n="favorites.title"></span>
+        <span data-i18n="favorites.title">Fiches favorites</span>
         <span class="rubric-count" id="favorites-tab-count">0</span>
       </button>
     </div>
@@ -53,21 +53,21 @@
     </div>
 
     <div class="rubric-panel hidden" id="panel-favorites" role="tabpanel" aria-labelledby="tab-favorites">
-      <div class="favorites-empty mb-16 hidden" id="favorites-empty" data-i18n="favorites.empty"></div>
+      <div class="favorites-empty mb-16 hidden" id="favorites-empty" data-i18n="favorites.empty">Aucune fiche favorite pour le moment. Ajoute des fiches aux favoris depuis leur page (bouton « Ajouter aux favoris »).</div>
       <div class="docs-list" id="favorites-list"></div>
     </div>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=25"></script>
-  <script defer src="locales/ar.js?v=25"></script>
-  <script defer src="locales/fr.js?v=25"></script>
-  <script defer src="locales/en.js?v=25"></script>
-  <script defer src="locales/es.js?v=25"></script>
-  <script defer src="assets/js/core.js?v=25"></script>
-  <script defer src="assets/js/data.js?v=25"></script>
-  <script defer src="assets/js/cloud.js?v=25"></script>
-  <script defer src="assets/js/mes-fiches.js?v=25"></script>
+  <script defer src="assets/js/config.js?v=26"></script>
+  <script defer src="locales/ar.js?v=26"></script>
+  <script defer src="locales/fr.js?v=26"></script>
+  <script defer src="locales/en.js?v=26"></script>
+  <script defer src="locales/es.js?v=26"></script>
+  <script defer src="assets/js/core.js?v=26"></script>
+  <script defer src="assets/js/data.js?v=26"></script>
+  <script defer src="assets/js/cloud.js?v=26"></script>
+  <script defer src="assets/js/mes-fiches.js?v=26"></script>
 </body>
 </html>
