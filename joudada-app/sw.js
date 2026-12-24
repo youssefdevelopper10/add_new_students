@@ -1,5 +1,5 @@
 /* Fiches.ma — Service Worker (PWA installable + cache hors-ligne) */
-const CACHE = "fiches-ma-v18";
+const CACHE = "fiches-ma-v19";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./settings.html",
   "./admin.html",
   "./messages.html",
+  "./profil.html",
   "./editeur.html",
   "./partage.html",
   "./reset-password.html",
@@ -49,6 +50,7 @@ const ASSETS = [
   "./assets/js/vendor/html2pdf.bundle.min.js",
   "./assets/js/admin.js",
   "./assets/js/messages.js",
+  "./assets/js/profil.js",
   "./locales/ar.js",
   "./locales/fr.js",
   "./locales/en.js",

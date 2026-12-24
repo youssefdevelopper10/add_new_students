@@ -322,6 +322,216 @@ html[dir="rtl"] .account-btn { padding: 4px 4px 4px 8px; }
 .account-item-danger:hover { background: #fdeceb; color: #b4232a; }
 .account-divider { height: 1px; margin: 6px 4px; background: var(--line); }
 
+/* ---------- Menu de langue personnalisé ---------- */
+.lang-menu {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--brand-100);
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.lang-btn:hover,
+.lang-btn[aria-expanded="true"] {
+  background: var(--brand-100);
+  border-color: #d7c7ec;
+}
+.lang-btn > .icon:first-child { width: 16px; height: 16px; opacity: 0.85; flex-shrink: 0; }
+.lang-btn .account-chevron { width: 13px !important; height: 13px !important; }
+.lang-btn[aria-expanded="true"] .account-chevron { transform: rotate(180deg); }
+.lang-current { white-space: nowrap; }
+.lang-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 130;
+  display: none;
+  width: 176px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 22px 50px -18px rgba(27, 21, 37, 0.42);
+}
+.lang-dropdown.is-open { display: block; animation: accountPop 0.14s ease; }
+.lang-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #3f374d;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.lang-item:hover { background: var(--brand-50); color: var(--brand-800); }
+.lang-item.is-active { background: var(--brand-50); color: var(--brand-700); font-weight: 800; }
+.lang-item .icon { width: 15px; height: 15px; color: var(--brand-600); flex-shrink: 0; }
+
+/* ---------- Bouton notifications + panneau ---------- */
+.notif-menu {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.notif-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--brand-100);
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.notif-btn:hover,
+.notif-btn[aria-expanded="true"] {
+  background: var(--brand-100);
+  border-color: #d7c7ec;
+}
+.notif-btn .icon { width: 18px; height: 18px; }
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #e5484d;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 4px 10px -4px rgba(229, 72, 77, 0.7);
+}
+.notif-badge.hidden { display: none !important; }
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 135;
+  display: none;
+  width: 330px;
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 55px -18px rgba(27, 21, 37, 0.45);
+  overflow: hidden;
+}
+.notif-panel.is-open { display: block; animation: accountPop 0.14s ease; }
+.notif-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.notif-panel-head strong { font-size: 0.86rem; color: var(--ink); font-weight: 800; }
+.notif-mark-all {
+  border: 0;
+  background: transparent;
+  color: var(--brand-700);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 7px;
+}
+.notif-mark-all:hover { background: var(--brand-50); }
+.notif-mark-all.hidden { display: none; }
+.notif-panel-list { max-height: 330px; overflow-y: auto; padding: 6px; }
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  font-family: inherit;
+}
+.notif-item:hover { background: var(--brand-50); }
+.notif-item.is-unread { background: #fbf8ff; }
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+  margin-top: 5px;
+  flex-shrink: 0;
+  opacity: 0;
+}
+.notif-item.is-unread .notif-dot { opacity: 1; }
+.notif-item-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notif-item-main strong {
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.notif-item-main span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.notif-item-main em { color: var(--muted-2); font-size: 0.66rem; font-style: normal; font-weight: 600; }
+.notif-empty { margin: 0; padding: 18px 14px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+.notif-guest { padding: 8px 6px 6px; text-align: center; }
+.notif-guest p { margin: 0 0 10px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+.notif-panel-foot { border-top: 1px solid var(--line); padding: 7px 10px; text-align: center; }
+.notif-panel-foot.hidden { display: none; }
+.notif-panel-foot a {
+  display: block;
+  padding: 5px;
+  border-radius: 8px;
+  color: var(--brand-700);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.notif-panel-foot a:hover { background: var(--brand-50); }
+
 /* Mobile / tablette : tiroir latéral déclenché par le bouton menu */
 @media (max-width: 700px) {
   .menu-toggle { display: inline-flex; }

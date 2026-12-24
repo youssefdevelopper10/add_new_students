@@ -307,6 +307,7 @@
     library: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
     user: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     mail: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
+    bell: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
     chevronDown: '<svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
     logout: '<svg class="icon icon-directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
     shield: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -367,11 +368,8 @@
         '<span class="account-head-sub">' + headSub + "</span>" +
         "</div>" +
         "</div>" +
-        '<a class="account-item" href="mes-fiches.html" role="menuitem">' + NS.icons.file +
-        '<span data-i18n="nav.myfiches"></span></a>' +
-        '<a class="account-item" href="messages.html" role="menuitem">' + NS.icons.mail +
-        '<span data-i18n="nav.messages"></span>' +
-        '<span class="nav-badge hidden" data-msg-badge></span></a>' +
+        '<a class="account-item" href="profil.html" role="menuitem">' + NS.icons.user +
+        '<span data-i18n="nav.profile"></span></a>' +
         '<a class="account-item" href="settings.html" role="menuitem">' + NS.icons.gear +
         '<span data-i18n="nav.settings"></span></a>' +
         (isAdmin
@@ -413,11 +411,46 @@
       "</div>";
 
     const labels = { ar: "العربية", fr: "Français", en: "English" };
-    const langOptions = (CFG.locales || ["ar", "fr", "en"])
+    const localeList = CFG.locales || ["ar", "fr", "en"];
+    const currentLocale = i18n.locale();
+    const langItems = localeList
       .map(function (l) {
-        return '<option value="' + l + '"' + (i18n.locale() === l ? " selected" : "") + ">" + (labels[l] || l) + "</option>";
+        const active = currentLocale === l;
+        return (
+          '<button class="lang-item' + (active ? " is-active" : "") + '" type="button" role="menuitemradio" ' +
+          'aria-checked="' + (active ? "true" : "false") + '" data-lang="' + l + '" lang="' + l + '">' +
+          "<span>" + (labels[l] || l) + "</span>" +
+          (active ? NS.icons.check : "") +
+          "</button>"
+        );
       })
       .join("");
+    const langHtml =
+      '<div class="lang-menu" id="lang-menu">' +
+      '<button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="lang.menuLabel">' +
+      NS.icons.globe +
+      '<span class="lang-current">' + (labels[currentLocale] || currentLocale) + "</span>" +
+      NS.icons.chevronDown +
+      "</button>" +
+      '<div class="lang-dropdown" id="lang-dropdown" role="menu">' + langItems + "</div>" +
+      "</div>";
+    const notifHtml =
+      '<div class="notif-menu" id="notif-menu">' +
+      '<button class="notif-btn" id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="notif.label">' +
+      NS.icons.bell +
+      '<span class="notif-badge hidden" data-notif-badge></span>' +
+      "</button>" +
+      '<div class="notif-panel" id="notif-panel" role="dialog">' +
+      '<div class="notif-panel-head">' +
+      '<strong data-i18n="notif.title"></strong>' +
+      '<button class="notif-mark-all" id="notif-mark-all" type="button" data-i18n="notif.markAll"></button>' +
+      "</div>" +
+      '<div class="notif-panel-list" id="notif-panel-list"></div>' +
+      '<div class="notif-panel-foot" id="notif-panel-foot">' +
+      '<a href="messages.html" data-i18n="notif.viewAll"></a>' +
+      "</div>" +
+      "</div>" +
+      "</div>";
 
     host.innerHTML =
       '<div class="topbar">' +
@@ -430,7 +463,8 @@
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
       "</a>" +
       '<div class="topbar-actions">' +
-      '<select class="lang-select" id="lang-select" aria-label="Language">' + langOptions + "</select>" +
+      langHtml +
+      notifHtml +
       accountHtml +
       "</div>" +
       "</div>" +
@@ -470,58 +504,116 @@
       });
     }
 
-    const select = host.querySelector("#lang-select");
-    if (select) {
-      select.addEventListener("change", function (e) {
-        i18n.set(e.target.value);
-      });
-    }
-
-    /* Menu du compte (regroupe espace personnel, administration et déconnexion). */
-    const accountBtn = host.querySelector("#account-btn");
-    const accountMenu = host.querySelector("#account-menu");
-    function closeAccountMenu() {
-      const dd = document.getElementById("account-dropdown");
-      if (dd) dd.classList.remove("is-open");
-      const btn = document.getElementById("account-btn");
-      if (btn) btn.setAttribute("aria-expanded", "false");
-    }
-    if (accountBtn) {
-      accountBtn.addEventListener("click", function (event) {
-        event.stopPropagation();
-        const dd = host.querySelector("#account-dropdown");
-        if (!dd) return;
-        const open = !dd.classList.contains("is-open");
-        if (open) {
-          if (window.innerWidth <= 700) {
-            const rect = accountBtn.getBoundingClientRect();
-            dd.style.position = "fixed";
-            dd.style.top = Math.round(rect.bottom + 8) + "px";
-            dd.style.insetInlineStart = "10px";
-            dd.style.insetInlineEnd = "10px";
-            dd.style.width = "auto";
-          } else {
-            dd.removeAttribute("style");
-          }
+    /* Menus déroulants de la barre : langue, notifications, compte. */
+    const headerMenus = [
+      ["account-menu", "account-btn", "account-dropdown"],
+      ["lang-menu", "lang-btn", "lang-dropdown"],
+      ["notif-menu", "notif-btn", "notif-panel"]
+    ];
+    function closeHeaderPanel(panelId) {
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.remove("is-open");
+      headerMenus.forEach(function (m) {
+        if (m[2] === panelId) {
+          const btn = document.getElementById(m[1]);
+          if (btn) btn.setAttribute("aria-expanded", "false");
         }
-        dd.classList.toggle("is-open", open);
-        accountBtn.setAttribute("aria-expanded", open ? "true" : "false");
       });
-      if (NS._accountOutsideHandler) document.removeEventListener("click", NS._accountOutsideHandler);
-      NS._accountOutsideHandler = function (event) {
-        if (!accountMenu || accountMenu.contains(event.target)) return;
-        closeAccountMenu();
-      };
-      document.addEventListener("click", NS._accountOutsideHandler);
-      if (!NS._accountKeyHandler) {
-        NS._accountKeyHandler = function (event) {
-          if (event.key === "Escape") closeAccountMenu();
-        };
-        document.addEventListener("keydown", NS._accountKeyHandler);
+    }
+    function closeAllHeaderPanels(exceptId) {
+      headerMenus.forEach(function (m) {
+        if (m[2] === exceptId) return;
+        closeHeaderPanel(m[2]);
+      });
+    }
+    function positionHeaderPanel(panel, btn, kind) {
+      if (window.innerWidth <= 700) {
+        const rect = btn.getBoundingClientRect();
+        panel.style.position = "fixed";
+        panel.style.top = Math.round(rect.bottom + 8) + "px";
+        if (kind === "lang") {
+          const width = Math.min(200, window.innerWidth - 20);
+          const left = Math.max(10, Math.min(Math.round(rect.left), window.innerWidth - width - 10));
+          panel.style.left = left + "px";
+          panel.style.right = "auto";
+          panel.style.insetInlineStart = "auto";
+          panel.style.insetInlineEnd = "auto";
+          panel.style.width = width + "px";
+        } else {
+          panel.style.left = "";
+          panel.style.right = "";
+          panel.style.insetInlineStart = "10px";
+          panel.style.insetInlineEnd = "10px";
+          panel.style.width = "auto";
+        }
+      } else {
+        panel.removeAttribute("style");
       }
-      if (NS._accountResizeHandler) window.removeEventListener("resize", NS._accountResizeHandler);
-      NS._accountResizeHandler = closeAccountMenu;
-      window.addEventListener("resize", NS._accountResizeHandler);
+    }
+    function setupHeaderMenu(btnId, panelId, kind, onOpen) {
+      const btn = host.querySelector("#" + btnId);
+      const panel = host.querySelector("#" + panelId);
+      if (!btn || !panel) return;
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const open = !panel.classList.contains("is-open");
+        closeAllHeaderPanels(panelId);
+        if (open) {
+          positionHeaderPanel(panel, btn, kind);
+          panel.classList.add("is-open");
+          btn.setAttribute("aria-expanded", "true");
+          if (onOpen) onOpen();
+        } else {
+          panel.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+    setupHeaderMenu("lang-btn", "lang-dropdown", "lang");
+    setupHeaderMenu("account-btn", "account-dropdown", "account");
+    setupHeaderMenu("notif-btn", "notif-panel", "notif", function () {
+      renderNotificationsPanel();
+      if (NS.session.get() || NS.authToken.get()) fetchNotifications();
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".lang-item[data-lang]"), function (item) {
+      item.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const code = item.getAttribute("data-lang");
+        closeAllHeaderPanels();
+        i18n.set(code);
+        renderHeader();
+      });
+    });
+    if (NS._headerClickHandler) document.removeEventListener("click", NS._headerClickHandler);
+    NS._headerClickHandler = function (event) {
+      headerMenus.forEach(function (m) {
+        const menu = document.getElementById(m[0]);
+        if (!menu || menu.contains(event.target)) return;
+        closeHeaderPanel(m[2]);
+      });
+    };
+    document.addEventListener("click", NS._headerClickHandler);
+    if (!NS._headerKeyHandler) {
+      NS._headerKeyHandler = function (event) {
+        if (event.key !== "Escape") return;
+        headerMenus.forEach(function (m) {
+          closeHeaderPanel(m[2]);
+        });
+      };
+      document.addEventListener("keydown", NS._headerKeyHandler);
+    }
+    if (NS._headerResizeHandler) window.removeEventListener("resize", NS._headerResizeHandler);
+    NS._headerResizeHandler = function () {
+      closeAllHeaderPanels();
+    };
+    window.addEventListener("resize", NS._headerResizeHandler);
+
+    const markAllBtn = host.querySelector("#notif-mark-all");
+    if (markAllBtn) {
+      markAllBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        markAllNotificationsRead();
+      });
     }
 
     const returnAdmin = host.querySelector("#admin-return-btn");
@@ -542,6 +634,8 @@
         function finish() {
           NS.authToken.clear();
           NS.session.clear();
+          NS._notifications = [];
+          NS._notifUnread = 0;
           window.location.href = "index.html";
         }
         if (typeof fetch === "function" && window.location.protocol !== "file:") {
@@ -557,6 +651,9 @@
         }
       });
     }
+
+    renderNotificationsPanel();
+    NS.updateMessageBadges(NS._notifUnread || 0);
   }
 
   /* Synchronise le compte connecté avec le serveur (cookie de session). */
@@ -600,7 +697,10 @@
         } else if (cached || NS.authToken.get()) {
           NS.authToken.clear();
           NS.session.clear();
+          NS._notifications = [];
+          NS._notifUnread = 0;
           renderHeader();
+          NS.updateMessageBadges(0);
         }
       })
       .catch(function () {});
@@ -936,13 +1036,181 @@
 
   NS.updateMessageBadges = function (count) {
     const n = Math.max(0, Number(count) || 0);
-    Array.prototype.forEach.call(document.querySelectorAll("[data-msg-badge]"), function (badge) {
+    NS._notifUnread = n;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-msg-badge],[data-notif-badge]"), function (badge) {
       badge.textContent = n > 99 ? "99+" : n > 0 ? String(n) : "";
       badge.classList.toggle("hidden", n <= 0);
     });
     const menuBtn = document.getElementById("mobile-menu-btn");
     if (menuBtn) menuBtn.classList.toggle("has-unread", n > 0);
+    const bell = document.getElementById("notif-btn");
+    if (bell) bell.classList.toggle("has-unread", n > 0);
   };
+
+  function formatNotifDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    try {
+      return d.toLocaleDateString(i18n.locale() === "ar" ? "ar-MA" : i18n.locale() === "en" ? "en-GB" : "fr-FR", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (e) {
+      return String(iso).slice(0, 10);
+    }
+  }
+
+  function renderNotificationsPanel() {
+    const list = document.getElementById("notif-panel-list");
+    if (!list) return;
+    const logged = !!(NS.session.get() || NS.authToken.get());
+    const markAll = document.getElementById("notif-mark-all");
+    const foot = document.getElementById("notif-panel-foot");
+    const items = Array.isArray(NS._notifications) ? NS._notifications : [];
+
+    if (!logged) {
+      if (markAll) markAll.classList.add("hidden");
+      if (foot) foot.classList.add("hidden");
+      list.innerHTML =
+        '<div class="notif-guest">' +
+        "<p>" + escapeHtml(i18n.t("notif.guest")) + "</p>" +
+        '<a class="account-item account-item-primary" href="auth.html">' +
+        NS.icons.user + '<span data-i18n="nav.login"></span></a>' +
+        "</div>";
+      i18n.apply(list);
+      return;
+    }
+
+    const unread = items.filter(function (n) {
+      return !n.read_at;
+    });
+    if (markAll) {
+      markAll.classList.toggle("hidden", !unread.length);
+      markAll.textContent = i18n.t("notif.markAll");
+    }
+    if (foot) foot.classList.remove("hidden");
+
+    if (!items.length) {
+      list.innerHTML = '<p class="notif-empty">' + escapeHtml(i18n.t("notif.empty")) + "</p>";
+      return;
+    }
+
+    list.innerHTML = items
+      .slice(0, 15)
+      .map(function (n) {
+        return (
+          '<button class="notif-item' + (n.read_at ? "" : " is-unread") + '" type="button" data-notif-id="' +
+          escapeHtml(n.id) + '">' +
+          '<span class="notif-dot" aria-hidden="true"></span>' +
+          '<span class="notif-item-main">' +
+          "<strong>" + escapeHtml(n.title || i18n.t("notif.title")) + "</strong>" +
+          "<span>" + escapeHtml(String(n.body || "").slice(0, 140)) + "</span>" +
+          "<em>" + escapeHtml(formatNotifDate(n.created_at)) + "</em>" +
+          "</span>" +
+          "</button>"
+        );
+      })
+      .join("");
+
+    Array.prototype.forEach.call(list.querySelectorAll("[data-notif-id]"), function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const id = btn.getAttribute("data-notif-id");
+        markNotificationRead(id).then(function () {
+          window.location.href = "messages.html";
+        });
+      });
+    });
+  }
+
+  function markNotificationRead(id) {
+    if (!id) return Promise.resolve();
+    const token = NS.authToken.get() || NS.session.get();
+    if (!token && !NS.session.get()) return Promise.resolve();
+    const list = Array.isArray(NS._notifications) ? NS._notifications : [];
+    const item = list.find(function (n) {
+      return n.id === id;
+    });
+    if (item && !item.read_at) {
+      item.read_at = new Date().toISOString();
+      const count = list.filter(function (n) {
+        return !n.read_at;
+      }).length;
+      NS.updateMessageBadges(count);
+      renderNotificationsPanel();
+    }
+    return fetch(NS.apiUrl("/api/notifications/" + encodeURIComponent(id) + "/read"), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: NS.authHeaders({ "Content-Type": "application/json" }),
+      body: "{}"
+    })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (data && typeof data.unread_count === "number") {
+          NS.updateMessageBadges(data.unread_count);
+          renderNotificationsPanel();
+        }
+      })
+      .catch(function () {});
+  }
+
+  function markAllNotificationsRead() {
+    const list = Array.isArray(NS._notifications) ? NS._notifications : [];
+    const unread = list.filter(function (n) {
+      return !n.read_at;
+    });
+    if (!unread.length) return Promise.resolve();
+    const now = new Date().toISOString();
+    unread.forEach(function (n) {
+      n.read_at = now;
+    });
+    NS.updateMessageBadges(0);
+    renderNotificationsPanel();
+    return Promise.all(
+      unread.map(function (n) {
+        return fetch(NS.apiUrl("/api/notifications/" + encodeURIComponent(n.id) + "/read"), {
+          method: "POST",
+          credentials: "same-origin",
+          headers: NS.authHeaders({ "Content-Type": "application/json" }),
+          body: "{}"
+        }).catch(function () {});
+      })
+    );
+  }
+
+  function fetchNotifications() {
+    if ((!NS.session.get() && !NS.authToken.get()) || typeof fetch !== "function") return Promise.resolve(null);
+    if (typeof window !== "undefined" && window.location.protocol === "file:") return Promise.resolve(null);
+    return fetch(NS.apiUrl("/api/notifications"), {
+      credentials: "same-origin",
+      headers: NS.authHeaders()
+    })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (data && Array.isArray(data.notifications)) {
+          NS._notifications = data.notifications;
+          const unread = data.notifications.filter(function (n) {
+            return !n.read_at;
+          });
+          const count = typeof data.unread_count === "number" ? data.unread_count : unread.length;
+          NS.updateMessageBadges(count);
+          renderNotificationsPanel();
+          return data;
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
 
   function showNextNotification() {
     if (document.getElementById("site-notification") || !notifQueue.length) return;
@@ -990,29 +1258,16 @@
   }
 
   NS.loadNotifications = function () {
-    if ((!NS.session.get() && !NS.authToken.get()) || typeof fetch !== "function") return;
-    if (typeof window !== "undefined" && window.location.protocol === "file:") return;
-    fetch(NS.apiUrl("/api/notifications"), {
-      credentials: "same-origin",
-      headers: NS.authHeaders()
-    })
-      .then(function (r) {
-        return r.ok ? r.json() : null;
-      })
-      .then(function (data) {
-        if (data && Array.isArray(data.notifications)) {
-          const unread = data.notifications.filter(function (n) {
-            return !n.read_at;
-          });
-          const count = typeof data.unread_count === "number" ? data.unread_count : unread.length;
-          NS.updateMessageBadges(count);
-          if (unread.length) {
-            notifQueue = unread.slice();
-            showNextNotification();
-          }
-        }
-      })
-      .catch(function () {});
+    return fetchNotifications().then(function (data) {
+      if (!data || !Array.isArray(data.notifications)) return;
+      const unread = data.notifications.filter(function (n) {
+        return !n.read_at;
+      });
+      if (unread.length) {
+        notifQueue = unread.slice();
+        showNextNotification();
+      }
+    });
   };
 
   NS.loadSiteSettings = function () {
@@ -1094,7 +1349,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=17", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=18", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
