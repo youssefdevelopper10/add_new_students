@@ -51,6 +51,7 @@ window.JOUDADA_LOCALES.fr = {
   "profile.stat.public": "Fiches publiques",
   "profile.stat.favorites": "Fiches favorites",
   "profile.stat.unread": "Messages non lus",
+  "profile.statsHint": "Aper?u de ton activit? sur Fiches.ma.",
   "profile.edit": "Modifier mon profil",
   "profile.settings": "Réglages du compte",
 
@@ -65,7 +66,6 @@ window.JOUDADA_LOCALES.fr = {
   "home.stats.fiche": "fiche",
   "home.stats.fiches": "fiches",
   "home.stats.levels": "niveaux",
-  "home.stats.free": "gratuit",
 
   "filters.level": "Niveau",
   "filters.subject": "Matière",

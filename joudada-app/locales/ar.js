@@ -51,6 +51,7 @@ window.JOUDADA_LOCALES.ar = {
   "profile.stat.public": "الجذاذات العامة",
   "profile.stat.favorites": "الجذاذات المفضلة",
   "profile.stat.unread": "رسائل غير مقروءة",
+  "profile.statsHint": "???? ???? ??? ????? ?? Fiches.ma.",
   "profile.edit": "تعديل ملفي",
   "profile.settings": "إعدادات الحساب",
 
@@ -65,7 +66,6 @@ window.JOUDADA_LOCALES.ar = {
   "home.stats.fiche": "جذاذة",
   "home.stats.fiches": "جذاذات",
   "home.stats.levels": "مستويات",
-  "home.stats.free": "مجانا",
 
   "filters.level": "المستوى",
   "filters.subject": "المادة",

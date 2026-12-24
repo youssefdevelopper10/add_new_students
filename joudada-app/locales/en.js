@@ -51,6 +51,7 @@ window.JOUDADA_LOCALES.en = {
   "profile.stat.public": "Public plans",
   "profile.stat.favorites": "Favorite plans",
   "profile.stat.unread": "Unread messages",
+  "profile.statsHint": "Overview of your activity on Fiches.ma.",
   "profile.edit": "Edit my profile",
   "profile.settings": "Account settings",
 
@@ -65,7 +66,6 @@ window.JOUDADA_LOCALES.en = {
   "home.stats.fiche": "plan",
   "home.stats.fiches": "plans",
   "home.stats.levels": "grades",
-  "home.stats.free": "free",
 
   "filters.level": "Grade",
   "filters.subject": "Subject",
