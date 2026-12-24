@@ -51,7 +51,8 @@ window.JOUDADA_LOCALES.fr = {
   "profile.stat.public": "Fiches publiques",
   "profile.stat.favorites": "Fiches favorites",
   "profile.stat.unread": "Messages non lus",
-  "profile.statsHint": "Aper?u de ton activit? sur Fiches.ma.",
+  "profile.accountHint": "Tes informations personnelles et l'état de ton compte.",
+  "profile.statsHint": "Aperçu de ton activité sur Fiches.ma.",
   "profile.edit": "Modifier mon profil",
   "profile.settings": "Réglages du compte",
 

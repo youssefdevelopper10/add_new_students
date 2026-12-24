@@ -51,7 +51,8 @@ window.JOUDADA_LOCALES.ar = {
   "profile.stat.public": "الجذاذات العامة",
   "profile.stat.favorites": "الجذاذات المفضلة",
   "profile.stat.unread": "رسائل غير مقروءة",
-  "profile.statsHint": "???? ???? ??? ????? ?? Fiches.ma.",
+  "profile.accountHint": "معلوماتك الشخصية وحالة حسابك.",
+  "profile.statsHint": "نظرة عامة على نشاطك في Fiches.ma.",
   "profile.edit": "تعديل ملفي",
   "profile.settings": "إعدادات الحساب",
 
