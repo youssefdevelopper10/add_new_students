@@ -193,6 +193,8 @@ code {
 /* ---------- Barre supérieure + sidebar toujours visible (façon docs) ---------- */
 .site-header {
   background: #fff;
+  /* Réserve la hauteur de la barre avant l'injection JS (évite le décalage CLS). */
+  min-height: 60px;
 }
 
 .topbar {
@@ -811,7 +813,8 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px;
+    height: 60px;
+    padding: 0 12px;
   }
   .topbar .menu-toggle { grid-column: 1; justify-self: start; }
   .topbar .brand { grid-column: 2; justify-self: center; margin-inline-end: 0; }
@@ -3277,7 +3280,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=25" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=26" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -3292,31 +3295,31 @@ html[dir="rtl"] .lang-select {
         <div class="hero-inner">
           <div class="hero-copy">
             <span class="hero-eyebrow">
-              <span class="hero-pill" data-i18n="home.badge"></span>
-              <span data-i18n="home.badgeText"></span>
+              <span class="hero-pill" data-i18n="home.badge">Nouveau</span>
+              <span data-i18n="home.badgeText">L'IA au service de vos joudadas</span>
             </span>
-            <h1 class="hero-title" data-i18n="home.title"></h1>
-            <p class="hero-sub" data-i18n="home.subtitle"></p>
+            <h1 class="hero-title" data-i18n="home.title">Des fiches pédagogiques prêtes, en quelques minutes.</h1>
+            <p class="hero-sub" data-i18n="home.subtitle">Choisissez le niveau et la matière, saisissez n'importe quelle leçon, et obtenez une joudada structurée à télécharger en Word ou PDF.</p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="generator.html">
-                <span data-i18n="home.cta"></span>
+                <span data-i18n="home.cta">+ Générer une fiche</span>
               </a>
               <a class="btn btn-secondary btn-lg" href="bibliotheque.html">
-                <span data-i18n="home.secondary"></span>
+                <span data-i18n="home.secondary">Parcourir la bibliothèque</span>
               </a>
             </div>
             <div class="hero-stats">
               <div class="hero-stat">
-                <strong id="stat-fiches">6</strong>
-                <span data-i18n="home.stats.fiches"></span>
+                <strong id="stat-fiches">14</strong>
+                <span data-i18n="home.stats.fiches">fiches</span>
               </div>
               <div class="hero-stat">
-                <strong id="stat-levels">5</strong>
-                <span data-i18n="home.stats.levels"></span>
+                <strong id="stat-levels">12</strong>
+                <span data-i18n="home.stats.levels">niveaux</span>
               </div>
               <div class="hero-stat">
                 <strong>100%</strong>
-                <span data-i18n="home.stats.free"></span>
+                <span data-i18n="home.stats.free">gratuit</span>
               </div>
             </div>
           </div>
@@ -3351,10 +3354,10 @@ html[dir="rtl"] .lang-select {
                   <span class="pv-cta"></span>
                 </div>
                 <div class="pv-stats">
-                  <div class="pv-stat pv-a"><span class="pv-k" data-i18n="preview.grade"></span><strong data-i18n="preview.gradeValue">CE2</strong><em></em></div>
-                  <div class="pv-stat pv-b"><span class="pv-k" data-i18n="preview.duration"></span><strong data-i18n="preview.durationValue">45 min</strong><em></em></div>
-                  <div class="pv-stat pv-c"><span class="pv-k" data-i18n="preview.phases"></span><strong>3</strong><em></em></div>
-                  <div class="pv-stat pv-d"><span class="pv-k" data-i18n="preview.export"></span><strong>Word/PDF</strong><em></em></div>
+                  <div class="pv-stat pv-a"><span class="pv-k" data-i18n="preview.grade">Niveau</span><strong data-i18n="preview.gradeValue">CE2</strong><em></em></div>
+                  <div class="pv-stat pv-b"><span class="pv-k" data-i18n="preview.duration">Durée</span><strong data-i18n="preview.durationValue">45 min</strong><em></em></div>
+                  <div class="pv-stat pv-c"><span class="pv-k" data-i18n="preview.phases">Phases</span><strong>3</strong><em></em></div>
+                  <div class="pv-stat pv-d"><span class="pv-k" data-i18n="preview.export">Export</span><strong>Word/PDF</strong><em></em></div>
                 </div>
                 <div class="pv-table">
                   <div class="pv-row pv-row-head"><span></span><span></span><span></span></div>
@@ -3384,8 +3387,8 @@ html[dir="rtl"] .lang-select {
       <section class="doc-section features-section" id="features">
         <div class="section-head section-head-center">
           <div>
-            <h2 data-i18n="features.title"></h2>
-            <p data-i18n="features.subtitle"></p>
+            <h2 data-i18n="features.title">Tout ce qu'il faut pour préparer vos joudadas</h2>
+            <p data-i18n="features.subtitle">Une plateforme unique pour chercher, générer, relire et télécharger vos fiches pédagogiques.</p>
           </div>
         </div>
         <div class="features-grid">
@@ -3393,43 +3396,43 @@ html[dir="rtl"] .lang-select {
             <span class="feature-icon tile-purple">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>
             </span>
-            <h3 data-i18n="features.ai.title"></h3>
-            <p data-i18n="features.ai.desc"></p>
+            <h3 data-i18n="features.ai.title">Génération IA</h3>
+            <p data-i18n="features.ai.desc">DeepSeek rédige une joudada complète pour n'importe quelle leçon, avec un modèle local en secours hors ligne.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon tile-pink">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </span>
-            <h3 data-i18n="features.any.title"></h3>
-            <p data-i18n="features.any.desc"></p>
+            <h3 data-i18n="features.any.title">Toute leçon</h3>
+            <p data-i18n="features.any.desc">Choisissez une suggestion ou saisissez librement le sujet, la durée et le matériel pédagogique.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon tile-blue">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
             </span>
-            <h3 data-i18n="features.library.title"></h3>
-            <p data-i18n="features.library.desc"></p>
+            <h3 data-i18n="features.library.title">Bibliothèque intégrée</h3>
+            <p data-i18n="features.library.desc">Filtrez par niveau et matière, recherchez par objectif et ouvrez chaque fiche en plein écran.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon tile-green">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
             </span>
-            <h3 data-i18n="features.rtl.title"></h3>
-            <p data-i18n="features.rtl.desc"></p>
+            <h3 data-i18n="features.rtl.title">RTL &amp; multilingue</h3>
+            <p data-i18n="features.rtl.desc">Les leçons en arabe passent automatiquement en lecture de droite à gauche ; l'interface et les fiches existent en français, arabe et anglais.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon tile-amber">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             </span>
-            <h3 data-i18n="features.download.title"></h3>
-            <p data-i18n="features.download.desc"></p>
+            <h3 data-i18n="features.download.title">Téléchargement Word / PDF</h3>
+            <p data-i18n="features.download.desc">Téléchargez votre fiche en Word (.doc) ou en PDF prête à imprimer en A4.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon tile-lav">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>
             </span>
-            <h3 data-i18n="features.saved.title"></h3>
-            <p data-i18n="features.saved.desc"></p>
+            <h3 data-i18n="features.saved.title">Mes fiches générées</h3>
+            <p data-i18n="features.saved.desc">Retrouvez, rouvrez et supprimez les fiches enregistrées sur votre appareil.</p>
           </article>
         </div>
       </section>
@@ -3439,14 +3442,14 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=25"></script>
-  <script defer src="locales/ar.js?v=25"></script>
-  <script defer src="locales/fr.js?v=25"></script>
-  <script defer src="locales/en.js?v=25"></script>
-  <script defer src="locales/es.js?v=25"></script>
-  <script defer src="assets/js/core.js?v=25"></script>
-  <script defer src="assets/js/data.js?v=25"></script>
-  <script defer src="assets/js/cloud.js?v=25"></script>
-  <script defer src="assets/js/library.js?v=25"></script>
+  <script defer src="assets/js/config.js?v=26"></script>
+  <script defer src="locales/ar.js?v=26"></script>
+  <script defer src="locales/fr.js?v=26"></script>
+  <script defer src="locales/en.js?v=26"></script>
+  <script defer src="locales/es.js?v=26"></script>
+  <script defer src="assets/js/core.js?v=26"></script>
+  <script defer src="assets/js/data.js?v=26"></script>
+  <script defer src="assets/js/cloud.js?v=26"></script>
+  <script defer src="assets/js/library.js?v=26"></script>
 </body>
 </html>
