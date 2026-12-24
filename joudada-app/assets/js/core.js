@@ -592,7 +592,6 @@
         const code = item.getAttribute("data-lang");
         closeAllHeaderPanels();
         i18n.set(code);
-        renderHeader();
       });
     });
     if (NS._headerClickHandler) document.removeEventListener("click", NS._headerClickHandler);
@@ -763,7 +762,6 @@
       link.addEventListener("click", function (event) {
         event.preventDefault();
         i18n.set(link.getAttribute("data-footer-lang"));
-        renderFooter();
       });
     });
   }
@@ -1344,6 +1342,11 @@
     renderHeader();
     renderFooter();
     i18n.apply(document);
+    /* Changement de langue (menu, pied de page, réglages) : en-tête + pied à jour. */
+    document.addEventListener("joudada:locale", function () {
+      renderHeader();
+      renderFooter();
+    });
     if (NS.syncSession) NS.syncSession();
 
     queue.forEach(function (fn) {
@@ -1361,7 +1364,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=19", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
