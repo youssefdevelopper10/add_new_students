@@ -33,13 +33,18 @@
     const stage = document.createElement("div");
     stage.className = "pdf-export-stage";
     stage.setAttribute("aria-hidden", "true");
+    /* Largeur utile A4 : 210mm - marges 8mm x 2 = 194mm ≈ 733px à 96dpi.
+       html2pdf place la copie dans un conteneur de cette largeur : la copie
+       doit donc faire exactement 733px pour ne rien rogner à droite. */
+    const pageWidth = 733;
     stage.style.cssText =
-      "position:absolute;left:-10000px;top:0;width:760px;min-width:760px;" +
+      "position:absolute;left:-10000px;top:0;width:" + pageWidth + "px;min-width:" + pageWidth + "px;" +
       "margin:0;padding:0;background:#ffffff;pointer-events:none;overflow:visible;";
 
     const clone = article.cloneNode(true);
     clone.removeAttribute("id");
-    clone.style.width = "760px";
+    clone.classList.add("pdf-export-clone");
+    clone.style.width = pageWidth + "px";
     clone.style.maxWidth = "none";
     clone.style.minWidth = "0";
     clone.style.margin = "0";
@@ -48,7 +53,7 @@
     clone.style.boxShadow = "none";
     clone.style.borderRadius = "0";
     clone.style.border = "0";
-    clone.style.padding = "28px";
+    clone.style.padding = "20px";
     clone.style.overflow = "visible";
 
     stage.appendChild(clone);
@@ -70,7 +75,6 @@
       const built = buildStage(article);
       stage = built.stage;
       const clone = built.clone;
-      const height = Math.max(1000, Math.ceil(clone.getBoundingClientRect().height) + 120);
 
       window
         .html2pdf()
@@ -81,11 +85,7 @@
           html2canvas: {
             scale: 2,
             useCORS: true,
-            backgroundColor: "#ffffff",
-            windowWidth: 900,
-            windowHeight: height,
-            scrollX: 0,
-            scrollY: 0
+            backgroundColor: "#ffffff"
           },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
           pagebreak: { mode: ["css", "legacy"], avoid: [".phase-block", ".step-table tr", ".fiche-meta-table tr"] }
