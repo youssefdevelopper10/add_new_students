@@ -14,6 +14,12 @@ window.JOUDADA_LOCALES.ar = {
   "nav.admin": "الإدارة",
   "nav.menu": "القائمة",
   "nav.messages": "الرسائل",
+  "nav.account": "حسابي",
+  "nav.signup": "إنشاء حساب",
+  "account.menuLabel": "قائمة الحساب",
+  "account.defaultName": "Ousstadi",
+  "account.guest": "زائر",
+  "account.guestHint": "حساب افتراضي",
 
   "home.eyebrow": "للمدرّسين والمدرّسات",
   "home.badge": "جديد",

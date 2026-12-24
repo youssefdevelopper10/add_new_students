@@ -170,8 +170,10 @@
     NS.toast(NS.i18n.t("settings.saved"), "success");
 
     /* Met à jour l'en-tête sans recharger. */
-    const headerName = document.querySelector(".user-chip .name");
+    const headerName = document.querySelector(".account-name");
     if (headerName) headerName.textContent = name;
+    const headName = document.querySelector(".account-head-name");
+    if (headName) headName.textContent = name;
   }
 
   function clearData() {

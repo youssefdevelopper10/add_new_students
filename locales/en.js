@@ -14,6 +14,12 @@ window.JOUDADA_LOCALES.en = {
   "nav.admin": "Admin panel",
   "nav.menu": "Menu",
   "nav.messages": "Messages",
+  "nav.account": "My account",
+  "nav.signup": "Create account",
+  "account.menuLabel": "Account menu",
+  "account.defaultName": "Ousstadi",
+  "account.guest": "Guest",
+  "account.guestHint": "Default account",
 
   "home.eyebrow": "For teachers",
   "home.badge": "New",
