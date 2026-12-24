@@ -29,6 +29,42 @@
     if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
   }
 
+  /* Arabe : html2canvas casse les liaisons des lettres quand un texte contient
+     des espaces/retours ou letter-spacing. On isole chaque mot arabe dans un
+     span inline-block pour que chaque mot soit rendu entier et bien lié. */
+  const ARABIC_RE = /[\u0600-\u06FF]/;
+
+  function wrapArabicWords(root) {
+    const nodes = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.nodeValue && node.nodeValue.trim()) nodes.push(node);
+    }
+    nodes.forEach(function (node) {
+      const text = node.nodeValue || "";
+      if (!ARABIC_RE.test(text)) return;
+      const parent = node.parentNode;
+      if (!parent || parent.nodeName === "SCRIPT" || parent.nodeName === "STYLE") return;
+      if (parent.closest && parent.closest(".pdf-word")) return;
+      const parts = text.split(/(\s+)/);
+      const frag = document.createDocumentFragment();
+      parts.forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(" "));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "pdf-word";
+        span.style.display = "inline-block";
+        span.textContent = part;
+        frag.appendChild(span);
+      });
+      parent.replaceChild(frag, node);
+    });
+  }
+
   function buildStage(article) {
     const stage = document.createElement("div");
     stage.className = "pdf-export-stage";
@@ -55,6 +91,20 @@
     clone.style.border = "0";
     clone.style.padding = "20px";
     clone.style.overflow = "visible";
+
+    const isArabic = clone.getAttribute("lang") === "ar" || clone.getAttribute("dir") === "rtl";
+    if (isArabic) {
+      clone.classList.add("pdf-export-arabic");
+      const all = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll("*")));
+      all.forEach(function (el) {
+        /* html2canvas découpe les lettres si letter-spacing ou break-word est actif. */
+        el.style.setProperty("overflow-wrap", "normal", "important");
+        el.style.setProperty("word-wrap", "normal", "important");
+        el.style.setProperty("word-break", "normal", "important");
+        el.style.setProperty("letter-spacing", "0px", "important");
+      });
+      wrapArabicWords(clone);
+    }
 
     stage.appendChild(clone);
     document.body.appendChild(stage);
