@@ -1605,22 +1605,36 @@ async function handleAdminLibraryUpdate(req: Request, id: string): Promise<Respo
 }
 
 // ---------- Notifications ----------
+function notificationPublic(n: any): any {
+  return {
+    id: n.id,
+    title: n.title || "",
+    body: n.body || "",
+    created_at: n.created_at || "",
+    read_at: n.read_at || null,
+    reply: n.reply || "",
+    replied_at: n.replied_at || null,
+  };
+}
+
+async function unreadNotificationsCount(uid: string): Promise<number> {
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/notifications?select=id&user_id=eq." + encodeURIComponent(uid) + "&read_at=is.null",
+  );
+  return status === 200 && Array.isArray(payload) ? payload.length : 0;
+}
+
 async function handleNotificationsList(req: Request): Promise<Response> {
   const uid = await currentUid(req);
   if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
   const { status, payload } = await sbFetch(
     "GET",
-    "/rest/v1/notifications?select=*&user_id=eq." + encodeURIComponent(uid) + "&read_at=is.null&order=created_at.desc&limit=10",
+    "/rest/v1/notifications?select=*&user_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=100",
   );
-  if (status !== 200 || !Array.isArray(payload)) return json({ notifications: [] });
-  return json({
-    notifications: payload.map((n: any) => ({
-      id: n.id,
-      title: n.title || "",
-      body: n.body || "",
-      created_at: n.created_at || "",
-    })),
-  });
+  const rows = status === 200 && Array.isArray(payload) ? payload : [];
+  const unread = rows.filter((n: any) => !n.read_at).length;
+  return json({ notifications: rows.map(notificationPublic), unread_count: unread });
 }
 
 async function handleNotificationRead(req: Request, id: string): Promise<Response> {
@@ -1628,11 +1642,38 @@ async function handleNotificationRead(req: Request, id: string): Promise<Respons
   if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
   await sbFetch(
     "PATCH",
-    "/rest/v1/notifications?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid),
+    "/rest/v1/notifications?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid) + "&read_at=is.null",
     { read_at: new Date().toISOString() },
     { Prefer: "return=minimal" },
   );
-  return json({ ok: true });
+  return json({ ok: true, unread_count: await unreadNotificationsCount(uid) });
+}
+
+async function handleNotificationReply(req: Request, id: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const message = String(data.message || "").trim().slice(0, 800);
+  if (!message) return json({ error: "La réponse est vide.", code: "validation.reply" }, 400);
+  const existing = await sbFetch(
+    "GET",
+    "/rest/v1/notifications?select=*&id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid) + "&limit=1",
+  );
+  const row = existing.status === 200 && Array.isArray(existing.payload) ? existing.payload[0] : null;
+  if (!row) return json({ error: "Message introuvable.", code: "not_found" }, 404);
+  const now = new Date().toISOString();
+  const patch: Record<string, any> = { reply: message, replied_at: now };
+  if (!row.read_at) patch.read_at = now;
+  const { status } = await sbFetch(
+    "PATCH",
+    "/rest/v1/notifications?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid),
+    patch,
+    { Prefer: "return=minimal" },
+  );
+  if (status !== 204 && status !== 200) {
+    return json({ error: "Envoi de la réponse impossible.", code: "server_error" }, 503);
+  }
+  return json({ ok: true, reply: message, replied_at: now, unread_count: await unreadNotificationsCount(uid) });
 }
 
 async function handleAdminNotificationsList(): Promise<Response> {
@@ -1652,6 +1693,8 @@ async function handleAdminNotificationsList(): Promise<Response> {
       body: n.body || "",
       created_at: n.created_at || "",
       read_at: n.read_at || null,
+      reply: n.reply || "",
+      replied_at: n.replied_at || null,
     })),
   });
 }
@@ -1818,6 +1861,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const notifReadMatch = path.match(/^\/notifications\/([^/]+)\/read$/);
     if (req.method === "POST" && notifReadMatch) {
       return await handleNotificationRead(req, decodeURIComponent(notifReadMatch[1]));
+    }
+    const notifReplyMatch = path.match(/^\/notifications\/([^/]+)\/reply$/);
+    if (req.method === "POST" && notifReplyMatch) {
+      return await handleNotificationReply(req, decodeURIComponent(notifReplyMatch[1]));
     }
 
     // ---------- Routes admin ----------

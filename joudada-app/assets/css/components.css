@@ -671,6 +671,132 @@ body.has-gate { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 
+/* Badge rouge messages non lus (sidebar / menu mobile) */
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 4px 10px -4px rgba(229, 72, 77, 0.7);
+}
+.nav-badge.hidden { display: none !important; }
+.menu-toggle { position: relative; }
+.menu-toggle.has-unread::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e5484d;
+  border: 2px solid #fff;
+}
+
+/* ---------- Page Mes messages ---------- */
+.messages-list { display: flex; flex-direction: column; gap: 14px; }
+.message-card {
+  padding: 18px 20px;
+  border: 1px solid #e9e3f3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+}
+.message-card.is-unread { border-color: #c9b6e6; background: #fbf8ff; }
+.message-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.message-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.message-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5484d;
+  flex-shrink: 0;
+}
+.message-date { color: var(--muted-2); font-size: 0.76rem; font-weight: 600; }
+.message-body {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message-reply-existing {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--brand-50);
+  border-inline-start: 3px solid var(--brand-500);
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message-reply-existing strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--brand-700);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.message-reply-form { display: flex; flex-direction: column; gap: 8px; }
+.message-reply-form .textarea { min-height: 74px; font-size: 0.86rem; }
+.message-reply-actions { display: flex; justify-content: flex-end; }
+
+/* ---------- Fiches favorites (page Fiches générées) ---------- */
+.favorites-section { margin-bottom: 26px; }
+.favorites-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.favorites-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.favorites-head h2 .icon { width: 20px; height: 20px; color: var(--brand-600); }
+.favorites-empty {
+  padding: 16px 18px;
+  border: 1px dashed #d9cdeb;
+  border-radius: 14px;
+  background: #fbf9fe;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
 /* ---------- Affiche joudada (document) ---------- */
 .affiche {
   --doc-accent: #6a3d9a;

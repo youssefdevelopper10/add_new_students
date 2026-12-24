@@ -13,7 +13,7 @@ window.JOUDADA_LOCALES.ar = {
   "nav.logout": "تسجيل الخروج",
   "nav.admin": "الإدارة",
   "nav.menu": "القائمة",
-  "nav.menu": "القائمة",
+  "nav.messages": "الرسائل",
 
   "home.eyebrow": "للمدرّسين والمدرّسات",
   "home.badge": "جديد",
@@ -287,6 +287,21 @@ window.JOUDADA_LOCALES.ar = {
   "myfiches.private": "خاصة",
   "myfiches.public": "عامة",
   "myfiches.deleteConfirm": "هل تريد حذف هذه الجذاذة؟",
+
+  "favorites.title": "الجذاذات المفضلة",
+  "favorites.empty": "لا توجد جذاذات مفضلة حاليا. أضف جذاذات إلى المفضلة من صفحتها (زر «إضافة إلى المفضلة»).",
+
+  "messages.title": "رسائلي",
+  "messages.subtitle": "تجد هنا الرسائل التي أرسلها المشرف ويمكنك الرد عليه مباشرة.",
+  "messages.empty": "لا توجد رسائل حاليا.",
+  "messages.received": "رسالة واردة",
+  "messages.yourReply": "ردك",
+  "messages.replyPlaceholder": "اكتب ردك هنا...",
+  "messages.replySend": "إرسال الرد",
+  "messages.replySent": "تم إرسال الرد إلى المشرف.",
+  "messages.replyError": "تعذر إرسال الرد.",
+  "messages.unread": "غير مقروءة",
+  "messages.read": "مقروءة",
 
   "settings.title": "الإعدادات",
   "settings.subtitle": "اللغة والملف الشخصي والبيانات.",

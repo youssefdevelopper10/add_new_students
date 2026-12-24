@@ -306,6 +306,7 @@
     home: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
     library: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
     user: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    mail: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
     gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>'
   };
 
@@ -320,7 +321,8 @@
       { href: "index.html", key: "nav.home", id: "home", icon: NS.icons.home },
       { href: "generator.html", key: "nav.generator", id: "generator", icon: NS.icons.sparkles },
       { href: "bibliotheque.html", key: "nav.library", id: "library", icon: NS.icons.library },
-      { href: "mes-fiches.html", key: "nav.myfiches", id: "myfiches", icon: NS.icons.file }
+      { href: "mes-fiches.html", key: "nav.myfiches", id: "myfiches", icon: NS.icons.file },
+      { href: "messages.html", key: "nav.messages", id: "messages", icon: NS.icons.mail }
     ];
 
     const activeId = page;
@@ -332,6 +334,7 @@
           '<a class="nav-link' + active + '" href="' + l.href + '" data-nav="' + l.id + '">' +
           l.icon +
           '<span data-i18n="' + l.key + '"></span>' +
+          (l.id === "messages" ? '<span class="nav-badge hidden" data-msg-badge></span>' : "") +
           "</a>"
         );
       })
@@ -814,6 +817,16 @@
   /* ---------- Notifications admin pour l'utilisateur connecté ---------- */
   let notifQueue = [];
 
+  NS.updateMessageBadges = function (count) {
+    const n = Math.max(0, Number(count) || 0);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-msg-badge]"), function (badge) {
+      badge.textContent = n > 99 ? "99+" : n > 0 ? String(n) : "";
+      badge.classList.toggle("hidden", n <= 0);
+    });
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    if (menuBtn) menuBtn.classList.toggle("has-unread", n > 0);
+  };
+
   function showNextNotification() {
     if (document.getElementById("site-notification") || !notifQueue.length) return;
     const item = notifQueue.shift();
@@ -833,7 +846,16 @@
           method: "POST",
           credentials: "same-origin",
           headers: NS.authHeaders()
-        }).catch(function () {});
+        })
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .then(function (data) {
+            if (data && typeof data.unread_count === "number") {
+              NS.updateMessageBadges(data.unread_count);
+            }
+          })
+          .catch(function () {});
       }
       showNextNotification();
     };
@@ -861,9 +883,16 @@
         return r.ok ? r.json() : null;
       })
       .then(function (data) {
-        if (data && Array.isArray(data.notifications) && data.notifications.length) {
-          notifQueue = data.notifications.slice();
-          showNextNotification();
+        if (data && Array.isArray(data.notifications)) {
+          const unread = data.notifications.filter(function (n) {
+            return !n.read_at;
+          });
+          const count = typeof data.unread_count === "number" ? data.unread_count : unread.length;
+          NS.updateMessageBadges(count);
+          if (unread.length) {
+            notifQueue = unread.slice();
+            showNextNotification();
+          }
         }
       })
       .catch(function () {});
@@ -945,7 +974,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=9", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=10", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

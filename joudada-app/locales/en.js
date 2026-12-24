@@ -13,7 +13,7 @@ window.JOUDADA_LOCALES.en = {
   "nav.logout": "Log out",
   "nav.admin": "Admin panel",
   "nav.menu": "Menu",
-  "nav.menu": "Menu",
+  "nav.messages": "Messages",
 
   "home.eyebrow": "For teachers",
   "home.badge": "New",
@@ -287,6 +287,21 @@ window.JOUDADA_LOCALES.en = {
   "myfiches.private": "Private",
   "myfiches.public": "Public",
   "myfiches.deleteConfirm": "Delete this plan?",
+
+  "favorites.title": "Favorite plans",
+  "favorites.empty": "No favorite plans yet. Add plans to favorites from their page (\"Add to favorites\" button).",
+
+  "messages.title": "My messages",
+  "messages.subtitle": "Find here the messages sent by the administrator and reply directly.",
+  "messages.empty": "No messages yet.",
+  "messages.received": "Received message",
+  "messages.yourReply": "Your reply",
+  "messages.replyPlaceholder": "Write your reply here...",
+  "messages.replySend": "Send reply",
+  "messages.replySent": "Reply sent to the administrator.",
+  "messages.replyError": "Unable to send reply.",
+  "messages.unread": "Unread",
+  "messages.read": "Read",
 
   "settings.title": "Settings",
   "settings.subtitle": "Language, profile and data.",
