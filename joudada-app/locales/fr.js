@@ -14,6 +14,12 @@ window.JOUDADA_LOCALES.fr = {
   "nav.admin": "Administration",
   "nav.menu": "Menu",
   "nav.messages": "Messages",
+  "nav.account": "Mon compte",
+  "nav.signup": "Créer un compte",
+  "account.menuLabel": "Menu du compte",
+  "account.defaultName": "Ousstadi",
+  "account.guest": "Visiteur",
+  "account.guestHint": "Compte par défaut",
 
   "home.eyebrow": "Pour les enseignants",
   "home.badge": "Nouveau",

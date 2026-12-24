@@ -307,6 +307,9 @@
     library: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
     user: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     mail: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
+    chevronDown: '<svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    logout: '<svg class="icon icon-directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+    shield: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
     gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>'
   };
 
@@ -347,21 +350,67 @@
     } catch (e) {
       adminBackup = null;
     }
-    const returnAdminHtml = adminBackup
-      ? '<button class="btn btn-accent btn-sm topbar-return-admin" id="admin-return-btn" type="button">Revenir admin</button>'
-      : "";
-    const adminHtml =
-      user && user.role === "admin"
-        ? '<a class="btn btn-secondary btn-sm topbar-admin" href="admin.html" data-i18n="nav.admin"></a>'
-        : "";
-    const authHtml = user
-      ? adminHtml +
-        '<span class="user-chip"><span class="avatar">' +
-        escapeHtml((user.name || "?").trim().charAt(0).toUpperCase()) +
-        '</span><span class="name">' +
-        escapeHtml(user.name || "") +
-        '</span></span><button class="btn btn-ghost btn-sm topbar-logout" id="logout-btn" type="button" data-i18n="nav.logout"></button>'
-      : '<a class="btn btn-ghost btn-sm topbar-login" href="auth.html" data-i18n="nav.login"></a>';
+    const isAdmin = !!(user && user.role === "admin");
+    const userName = user ? (user.name || "") : "";
+    const avatarLetter = user
+      ? (escapeHtml((user.name || "?").trim().charAt(0).toUpperCase()) || "?")
+      : "O";
+    const headSub = user
+      ? escapeHtml(user.email || "")
+      : '<span data-i18n="account.guestHint"></span>';
+    const accountDropdown = user
+      ? '<div class="account-dropdown" id="account-dropdown" role="menu">' +
+        '<div class="account-dropdown-head">' +
+        '<span class="account-head-avatar">' + avatarLetter + "</span>" +
+        '<div class="account-head-text">' +
+        '<strong class="account-head-name">' + escapeHtml(userName || "?") + "</strong>" +
+        '<span class="account-head-sub">' + headSub + "</span>" +
+        "</div>" +
+        "</div>" +
+        '<a class="account-item" href="mes-fiches.html" role="menuitem">' + NS.icons.file +
+        '<span data-i18n="nav.myfiches"></span></a>' +
+        '<a class="account-item" href="messages.html" role="menuitem">' + NS.icons.mail +
+        '<span data-i18n="nav.messages"></span>' +
+        '<span class="nav-badge hidden" data-msg-badge></span></a>' +
+        '<a class="account-item" href="settings.html" role="menuitem">' + NS.icons.gear +
+        '<span data-i18n="nav.settings"></span></a>' +
+        (isAdmin
+          ? '<a class="account-item" href="admin.html" role="menuitem">' + NS.icons.shield +
+            '<span data-i18n="nav.admin"></span></a>'
+          : "") +
+        (adminBackup
+          ? '<button class="account-item account-item-accent" id="admin-return-btn" type="button" role="menuitem">' +
+            NS.icons.back + "<span>Revenir admin</span></button>"
+          : "") +
+        '<div class="account-divider" role="separator"></div>' +
+        '<button class="account-item account-item-danger" id="logout-btn" type="button" role="menuitem">' +
+        NS.icons.logout + '<span data-i18n="nav.logout"></span></button>' +
+        "</div>"
+      : '<div class="account-dropdown" id="account-dropdown" role="menu">' +
+        '<div class="account-dropdown-head">' +
+        '<span class="account-head-avatar">O</span>' +
+        '<div class="account-head-text">' +
+        '<strong class="account-head-name" data-i18n="account.defaultName"></strong>' +
+        '<span class="account-head-sub" data-i18n="account.guest"></span>' +
+        "</div>" +
+        "</div>" +
+        '<a class="account-item account-item-primary" href="auth.html" role="menuitem">' +
+        NS.icons.user + '<span data-i18n="nav.login"></span></a>' +
+        '<a class="account-item" href="auth.html?mode=signup" role="menuitem">' +
+        NS.icons.plus + '<span data-i18n="nav.signup"></span></a>' +
+        "</div>";
+    const accountHtml =
+      '<div class="account-menu' + (user ? "" : " is-guest") + '" id="account-menu">' +
+      '<button class="account-btn' + (user ? "" : " is-guest") + '" id="account-btn" type="button" ' +
+      'aria-haspopup="true" aria-expanded="false" data-i18n-aria="account.menuLabel">' +
+      '<span class="account-avatar">' + avatarLetter + "</span>" +
+      '<span class="account-name">' +
+      (user ? escapeHtml(userName || "?") : '<span data-i18n="account.defaultName"></span>') +
+      "</span>" +
+      NS.icons.chevronDown +
+      "</button>" +
+      accountDropdown +
+      "</div>";
 
     const labels = { ar: "العربية", fr: "Français", en: "English" };
     const langOptions = (CFG.locales || ["ar", "fr", "en"])
@@ -381,9 +430,8 @@
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
       "</a>" +
       '<div class="topbar-actions">' +
-      returnAdminHtml +
       '<select class="lang-select" id="lang-select" aria-label="Language">' + langOptions + "</select>" +
-      authHtml +
+      accountHtml +
       '<a class="btn btn-primary btn-sm topbar-cta" id="header-cta" href="generator.html">' +
       '<span data-i18n="home.cta"></span>' +
       "</a>" +
@@ -430,6 +478,53 @@
       select.addEventListener("change", function (e) {
         i18n.set(e.target.value);
       });
+    }
+
+    /* Menu du compte (regroupe espace personnel, administration et déconnexion). */
+    const accountBtn = host.querySelector("#account-btn");
+    const accountMenu = host.querySelector("#account-menu");
+    function closeAccountMenu() {
+      const dd = document.getElementById("account-dropdown");
+      if (dd) dd.classList.remove("is-open");
+      const btn = document.getElementById("account-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+    if (accountBtn) {
+      accountBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const dd = host.querySelector("#account-dropdown");
+        if (!dd) return;
+        const open = !dd.classList.contains("is-open");
+        if (open) {
+          if (window.innerWidth <= 700) {
+            const rect = accountBtn.getBoundingClientRect();
+            dd.style.position = "fixed";
+            dd.style.top = Math.round(rect.bottom + 8) + "px";
+            dd.style.insetInlineStart = "10px";
+            dd.style.insetInlineEnd = "10px";
+            dd.style.width = "auto";
+          } else {
+            dd.removeAttribute("style");
+          }
+        }
+        dd.classList.toggle("is-open", open);
+        accountBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (NS._accountOutsideHandler) document.removeEventListener("click", NS._accountOutsideHandler);
+      NS._accountOutsideHandler = function (event) {
+        if (!accountMenu || accountMenu.contains(event.target)) return;
+        closeAccountMenu();
+      };
+      document.addEventListener("click", NS._accountOutsideHandler);
+      if (!NS._accountKeyHandler) {
+        NS._accountKeyHandler = function (event) {
+          if (event.key === "Escape") closeAccountMenu();
+        };
+        document.addEventListener("keydown", NS._accountKeyHandler);
+      }
+      if (NS._accountResizeHandler) window.removeEventListener("resize", NS._accountResizeHandler);
+      NS._accountResizeHandler = closeAccountMenu;
+      window.addEventListener("resize", NS._accountResizeHandler);
     }
 
     const returnAdmin = host.querySelector("#admin-return-btn");
@@ -977,7 +1072,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=11", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=12", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
