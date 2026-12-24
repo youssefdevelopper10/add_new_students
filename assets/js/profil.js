@@ -51,6 +51,7 @@
     const hero = el("profile-hero");
     if (hero) {
       hero.innerHTML =
+        '<div class="profile-hero-top">' +
         '<div class="profile-hero-main">' +
         '<h2 dir="auto">' + esc(NS.shortDisplayName(user.name || user.email || "?")) + "</h2>" +
         '<p dir="auto">' + esc(user.email || "") + "</p>" +
@@ -59,7 +60,12 @@
         '<span class="badge ' + (paid ? "badge-soft" : "badge-muted") + '">' + esc(statusLabel) + "</span>" +
         "</div>" +
         "</div>" +
-        '<span class="profile-avatar">' + initial + "</span>";
+        '<span class="profile-avatar">' + initial + "</span>" +
+        "</div>" +
+        '<div class="profile-hero-actions">' +
+        '<a class="btn btn-primary btn-sm" href="settings.html">' + NS.icons.edit + "<span>" + esc(t("profile.edit")) + "</span></a>" +
+        '<a class="btn btn-secondary btn-sm" href="settings.html">' + NS.icons.gear + "<span>" + esc(t("profile.settings")) + "</span></a>" +
+        "</div>";
     }
 
     const info = [
@@ -101,8 +107,6 @@
         .join("");
     }
 
-    const editLink = el("profile-edit-link");
-    if (editLink) editLink.textContent = t("profile.edit");
   }
 
   async function init() {
