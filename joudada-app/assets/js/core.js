@@ -927,7 +927,10 @@
         /* Visiteur non connecté : écran d'accueil l'invitant à se connecter / payer.
            Il peut fermer pour scroller, mais les fonctions restent bloquées. */
         const page = (window.location.pathname || "").split("/").pop() || "index.html";
-        const welcomePages = ["index.html", "generator.html", "bibliotheque.html", "mes-fiches.html", "settings.html"];
+        /* L'écran de bienvenue s'affiche à l'arrivée sur l'accueil uniquement :
+           sur le générateur, le visiteur peut régler Niveau/Matière (les fonctions
+           restent bloquées au moment de générer). */
+        const welcomePages = ["index.html"];
         let dismissed = false;
         try { dismissed = sessionStorage.getItem("joudada.welcome_dismissed") === "1"; } catch (e) {}
         if (
@@ -974,7 +977,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=10", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=11", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */
