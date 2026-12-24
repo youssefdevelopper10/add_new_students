@@ -368,6 +368,26 @@
     const headSub = user
       ? escapeHtml(user.email || "")
       : '<span data-i18n="account.guestHint"></span>';
+    const labels = { ar: "AR", fr: "FR", en: "EN" };
+    const langNames = { ar: "العربية", fr: "Français", en: "English" };
+    const localeList = CFG.locales || ["ar", "fr", "en"];
+    const currentLocale = i18n.locale();
+    const accountLangHtml =
+      '<div class="account-lang">' +
+      '<span class="account-lang-label" data-i18n="lang.menuLabel"></span>' +
+      '<div class="account-lang-options">' +
+      localeList
+        .map(function (l) {
+          const active = currentLocale === l;
+          return (
+            '<button class="account-lang-btn' + (active ? " is-active" : "") + '" type="button" ' +
+            'data-account-lang="' + l + '" lang="' + l + '" title="' + escapeHtml(langNames[l] || l) + '">' +
+            (labels[l] || l.toUpperCase()) + "</button>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      "</div>";
     const accountDropdown = user
       ? '<div class="account-dropdown" id="account-dropdown" role="menu">' +
         '<div class="account-dropdown-head">' +
@@ -390,6 +410,8 @@
             NS.icons.back + "<span>Revenir admin</span></button>"
           : "") +
         '<div class="account-divider" role="separator"></div>' +
+        accountLangHtml +
+        '<div class="account-divider" role="separator"></div>' +
         '<button class="account-item account-item-danger" id="logout-btn" type="button" role="menuitem">' +
         NS.icons.logout + '<span data-i18n="nav.logout"></span></button>' +
         "</div>"
@@ -405,6 +427,8 @@
         NS.icons.user + '<span data-i18n="nav.login"></span></a>' +
         '<a class="account-item" href="auth.html?mode=signup" role="menuitem">' +
         NS.icons.plus + '<span data-i18n="nav.signup"></span></a>' +
+        '<div class="account-divider" role="separator"></div>' +
+        accountLangHtml +
         "</div>";
     const accountHtml =
       '<div class="account-menu' + (user ? "" : " is-guest") + '" id="account-menu">' +
@@ -418,33 +442,6 @@
       accountDropdown +
       "</div>";
 
-    const labels = { ar: "AR", fr: "FR", en: "EN" };
-    const langNames = { ar: "العربية", fr: "Français", en: "English" };
-    const localeList = CFG.locales || ["ar", "fr", "en"];
-    const currentLocale = i18n.locale();
-    const langItems = localeList
-      .map(function (l) {
-        const active = currentLocale === l;
-        return (
-          '<button class="lang-item' + (active ? " is-active" : "") + '" type="button" role="menuitemradio" ' +
-          'aria-checked="' + (active ? "true" : "false") + '" data-lang="' + l + '" lang="' + l + '" title="' +
-          escapeHtml(langNames[l] || l) + '">' +
-          "<span>" + (labels[l] || l.toUpperCase()) + "</span>" +
-          (active ? NS.icons.check : "") +
-          "</button>"
-        );
-      })
-      .join("");
-    const langHtml =
-      '<div class="lang-menu" id="lang-menu">' +
-      '<button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="lang.menuLabel" title="' +
-      escapeHtml(langNames[currentLocale] || currentLocale) + '">' +
-      NS.icons.globe +
-      '<span class="lang-current">' + (labels[currentLocale] || currentLocale.toUpperCase()) + "</span>" +
-      NS.icons.chevronDown +
-      "</button>" +
-      '<div class="lang-dropdown" id="lang-dropdown" role="menu">' + langItems + "</div>" +
-      "</div>";
     const notifHtml =
       '<div class="notif-menu" id="notif-menu">' +
       '<button class="notif-btn" id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="notif.label">' +
@@ -474,7 +471,6 @@
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
       "</a>" +
       '<div class="topbar-actions">' +
-      langHtml +
       notifHtml +
       accountHtml +
       "</div>" +
@@ -515,10 +511,9 @@
       });
     }
 
-    /* Menus déroulants de la barre : langue, notifications, compte. */
+    /* Menus déroulants de la barre : notifications et compte (langue dans le compte). */
     const headerMenus = [
       ["account-menu", "account-btn", "account-dropdown"],
-      ["lang-menu", "lang-btn", "lang-dropdown"],
       ["notif-menu", "notif-btn", "notif-panel"]
     ];
     function closeHeaderPanel(panelId) {
@@ -580,18 +575,15 @@
         }
       });
     }
-    setupHeaderMenu("lang-btn", "lang-dropdown", "lang");
     setupHeaderMenu("account-btn", "account-dropdown", "account");
     setupHeaderMenu("notif-btn", "notif-panel", "notif", function () {
       renderNotificationsPanel();
       if (NS.session.get() || NS.authToken.get()) fetchNotifications();
     });
-    Array.prototype.forEach.call(host.querySelectorAll(".lang-item[data-lang]"), function (item) {
-      item.addEventListener("click", function (event) {
+    Array.prototype.forEach.call(host.querySelectorAll("[data-account-lang]"), function (btn) {
+      btn.addEventListener("click", function (event) {
         event.stopPropagation();
-        const code = item.getAttribute("data-lang");
-        closeAllHeaderPanels();
-        i18n.set(code);
+        i18n.set(btn.getAttribute("data-account-lang"));
       });
     });
     if (NS._headerClickHandler) document.removeEventListener("click", NS._headerClickHandler);
@@ -1364,7 +1356,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=20", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=21", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

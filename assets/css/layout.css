@@ -322,6 +322,38 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
 .account-item-danger:hover { background: #fdeceb; color: #b4232a; }
 .account-divider { height: 1px; margin: 6px 4px; background: var(--line); }
 
+/* Langue dans le menu du compte */
+.account-lang { padding: 4px 6px 6px; }
+.account-lang-label {
+  display: block;
+  margin: 0 4px 6px;
+  color: var(--muted-2);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.account-lang-options { display: flex; gap: 6px; }
+.account-lang-btn {
+  flex: 1;
+  padding: 7px 8px;
+  border: 1px solid var(--brand-100);
+  border-radius: 9px;
+  background: #fff;
+  color: #4d455d;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.account-lang-btn:hover { background: var(--brand-50); color: var(--brand-700); }
+.account-lang-btn.is-active {
+  background: var(--brand-600);
+  border-color: var(--brand-600);
+  color: #fff;
+}
+
 /* ---------- Menu de langue personnalisé ---------- */
 .lang-menu {
   position: relative;
@@ -584,7 +616,28 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
     line-height: 1.45;
   }
   .docs-side-note strong { color: var(--brand-700); font-weight: 800; }
-  .topbar .brand { margin-inline-end: auto; }
+
+  /* Mobile : Menu à gauche, Fiches.ma centré, notifications + profil à droite */
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .topbar .menu-toggle { grid-column: 1; justify-self: start; }
+  .topbar .brand { grid-column: 2; justify-self: center; margin-inline-end: 0; }
+  .topbar-actions {
+    grid-column: 3;
+    order: 0;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    justify-self: end;
+    gap: 6px;
+  }
 }
 
 /* Dès 701px : barre supérieure pleine largeur + vraie sidebar verticale à gauche */
