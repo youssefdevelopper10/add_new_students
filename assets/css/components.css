@@ -1043,6 +1043,16 @@ body.has-gate { overflow: hidden; }
   .phase-title { padding: 8px 10px; font-size: 0.86rem; margin-top: 18px; }
 }
 
+/* Rendu PDF : garde la mise en page A4 même si la fiche est générée depuis un téléphone */
+.pdf-export-clone .affiche-title { font-size: 1.55rem; }
+.pdf-export-clone .fiche-meta-table td,
+.pdf-export-clone .step-table th,
+.pdf-export-clone .step-table td { padding: 10px 12px; font-size: 13px; }
+.pdf-export-clone .fiche-meta-table td.lbl { width: 19%; font-size: 12px; }
+.pdf-export-clone .step-table .step-col { width: 20%; }
+.pdf-export-clone .phase-title { padding: 10px 14px; font-size: 0.94rem; margin-top: 22px; }
+.pdf-export-clone .affiche-notes { font-size: 12.5px; }
+
 /* ---------- Designs de la fiche (classic / modern / minimal / royal) ---------- */
 .affiche--modern {
   border-radius: 22px;
