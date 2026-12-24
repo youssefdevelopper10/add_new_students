@@ -13,6 +13,7 @@ window.JOUDADA_LOCALES.en = {
   "nav.logout": "Log out",
   "nav.admin": "Admin panel",
   "nav.menu": "Menu",
+  "nav.menu": "Menu",
 
   "home.eyebrow": "For teachers",
   "home.badge": "New",

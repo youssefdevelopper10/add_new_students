@@ -13,6 +13,7 @@ window.JOUDADA_LOCALES.ar = {
   "nav.logout": "تسجيل الخروج",
   "nav.admin": "الإدارة",
   "nav.menu": "القائمة",
+  "nav.menu": "القائمة",
 
   "home.eyebrow": "للمدرّسين والمدرّسات",
   "home.badge": "جديد",
