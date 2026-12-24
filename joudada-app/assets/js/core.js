@@ -432,9 +432,6 @@
       '<div class="topbar-actions">' +
       '<select class="lang-select" id="lang-select" aria-label="Language">' + langOptions + "</select>" +
       accountHtml +
-      '<a class="btn btn-primary btn-sm topbar-cta" id="header-cta" href="generator.html">' +
-      '<span data-i18n="home.cta"></span>' +
-      "</a>" +
       "</div>" +
       "</div>" +
       '<aside class="docs-side" id="docs-side">' +
@@ -613,25 +610,42 @@
   function renderFooter() {
     const host = document.getElementById("site-footer");
     if (!host) return;
+    const currentLocale = i18n.locale();
+    const langLinks = [
+      { code: "ar", label: "العربية" },
+      { code: "fr", label: "Français" },
+      { code: "en", label: "English" }
+    ]
+      .filter(function (item) {
+        return item.code !== currentLocale;
+      })
+      .map(function (item) {
+        return (
+          '<span class="footer-dot" aria-hidden="true">·</span>' +
+          '<a href="#" data-footer-lang="' + item.code + '" lang="' + item.code + '">' + item.label + "</a>"
+        );
+      })
+      .join("");
     host.innerHTML =
-      '<div class="container footer-bar">' +
-      '<a class="footer-brand-mini" href="index.html">' +
-      '<span class="brand-mark">' + NS.icons.books + "</span>" +
-      '<span class="brand-text">Fiches<span>.ma</span></span>' +
-      "</a>" +
+      '<div class="container footer-inner">' +
+      '<p class="footer-ai" data-i18n="footer.aiNotice"></p>' +
       '<nav class="footer-links" aria-label="Footer">' +
-      '<a href="index.html" data-i18n="nav.home"></a>' +
-      '<a href="generator.html" data-i18n="nav.generator"></a>' +
-      '<a href="bibliotheque.html" data-i18n="nav.library"></a>' +
-      '<a href="mes-fiches.html" data-i18n="nav.myfiches"></a>' +
-      '<a href="cgu.html" data-i18n="footer.terms"></a>' +
-      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
       '<a href="contact.html" data-i18n="footer.contact"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="cgu.html" data-i18n="footer.terms"></a>' +
+      langLinks +
       "</nav>" +
-      '<span class="footer-copy">© ' + new Date().getFullYear() +
-      ' <span class="footer-name">Fiches.ma</span> · <span data-i18n="footer.tagline"></span></span>' +
       "</div>";
     i18n.apply(host);
+    Array.prototype.forEach.call(host.querySelectorAll("[data-footer-lang]"), function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        i18n.set(link.getAttribute("data-footer-lang"));
+        renderFooter();
+      });
+    });
   }
 
   /* ---------- Réglages publics du site (annonce, marque, maintenance…) ---------- */
@@ -1072,7 +1086,7 @@
 
     /* PWA : service worker (cache hors-ligne + installation mobile). */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
-      navigator.serviceWorker.register("sw.js?v=12", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=13", { updateViaCache: "none" }).catch(function () {});
     }
 
     /* Analytics interne respectueuse (sans cookie ni traçage publicitaire). */

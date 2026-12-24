@@ -950,60 +950,50 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
 .pv-lines b { display: block; width: 78%; height: 5px; border-radius: 3px; background: #dcd0ef; }
 .pv-lines i { display: block; width: 52%; height: 5px; border-radius: 3px; background: #ece5f6; }
 
-/* ---------- Pied de page compact (collé en bas de page) ---------- */
+/* ---------- Pied de page (mention IA + liens, couleur du thème, collé en bas) ---------- */
 .site-footer {
   margin-top: auto;
-  padding: 12px clamp(12px, 3vw, 20px);
-  background: #fff;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.78rem;
+  padding: 26px clamp(14px, 3vw, 24px);
+  background: var(--brand-800);
+  color: #fff;
+  font-size: 0.82rem;
 }
 .site-footer .container { padding-inline: 0; }
-.footer-bar {
+.footer-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
 }
-.footer-brand-mini {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  color: var(--ink);
-  text-decoration: none;
-  flex-shrink: 0;
+.footer-ai {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.55;
 }
-.footer-brand-mini:hover { text-decoration: none; }
-.footer-brand-mini .brand-mark { width: 26px; height: 26px; }
-.footer-brand-mini .brand-mark svg { width: 22px; height: 22px; }
-.footer-brand-mini .brand-text { color: var(--ink); }
-.footer-brand-mini .brand-text span { color: var(--brand-600); }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  justify-content: center;
+  gap: 6px 10px;
 }
 .footer-links a {
-  color: var(--muted);
-  font-size: 0.76rem;
+  color: #fff;
+  font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  opacity: 0.92;
 }
-.footer-links a:hover { color: var(--brand-700); text-decoration: underline; }
-.footer-copy {
-  color: var(--muted-2);
-  font-size: 0.72rem;
-  font-weight: 500;
-  flex-basis: 100%;
-}
-@media (min-width: 900px) {
-  .footer-copy { flex-basis: auto; text-align: end; }
+.footer-links a:hover { opacity: 1; text-decoration: underline; }
+.footer-dot {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.8rem;
+  line-height: 1;
 }
 
 /* ---------- Titres de section ---------- */

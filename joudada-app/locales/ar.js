@@ -362,6 +362,7 @@ window.JOUDADA_LOCALES.ar = {
   "creator.tag3": "صُنع في المغرب",
 
   "footer.tagline": "جذاذات تربوية للتعليم الابتدائي والإعدادي والتأهيلي.",
+  "footer.aiNotice": "محتوى مُولّد بالذكاء الاصطناعي، يجب التحقق منه قبل الاستخدام.",
   "footer.rights": "جميع الحقوق محفوظة.",
   "footer.madeIn": "صُنع في المغرب",
   "footer.navTitle": "التنقل",

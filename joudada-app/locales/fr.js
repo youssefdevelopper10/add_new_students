@@ -362,6 +362,7 @@ window.JOUDADA_LOCALES.fr = {
   "creator.tag3": "Fait au Maroc",
 
   "footer.tagline": "Des fiches pédagogiques pour le primaire, le collège et le lycée.",
+  "footer.aiNotice": "Contenu généré par IA, à vérifier avant utilisation.",
   "footer.rights": "Tous droits réservés.",
   "footer.madeIn": "Fait au Maroc",
   "footer.navTitle": "Navigation",
