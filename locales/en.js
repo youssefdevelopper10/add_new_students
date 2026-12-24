@@ -51,6 +51,7 @@ window.JOUDADA_LOCALES.en = {
   "profile.stat.public": "Public plans",
   "profile.stat.favorites": "Favorite plans",
   "profile.stat.unread": "Unread messages",
+  "profile.accountHint": "Your personal information and account status.",
   "profile.statsHint": "Overview of your activity on Fiches.ma.",
   "profile.edit": "Edit my profile",
   "profile.settings": "Account settings",
