@@ -1,11 +1,12 @@
 /* Fiches.ma — Service Worker (PWA installable + cache hors-ligne) */
-const CACHE = "fiches-ma-v36";
+const CACHE = "fiches-ma-v37";
 /* Pré-cache minimal : le reste (admin, pdf, pages secondaires) est mis en cache
    à la demande pendant la navigation pour ne pas ralentir le premier chargement. */
 const ASSETS = [
   "./",
   "./index.html",
   "./auth.html",
+  "./feed.html",
   "./manifest.webmanifest",
   "./assets/css/app.css",
   "./assets/css/print.css",
@@ -18,6 +19,7 @@ const ASSETS = [
   "./assets/js/data.js",
   "./assets/js/cloud.js",
   "./assets/js/reviews.js",
+  "./assets/js/feed.js",
   "./locales/ar.js",
   "./locales/fr.js",
   "./locales/en.js",

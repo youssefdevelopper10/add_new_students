@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiches.ma — Feed</title>
+  <meta name="description" content="News, mises à jour et annonces de Fiches.ma.">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css?v=38">
+  <link rel="stylesheet" href="assets/css/print.css?v=38" media="print">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+</head>
+<body data-page="feed" data-title-key="feed.title">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container doc-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html" data-i18n="nav.home">Accueil</a>
+      <span class="crumb-sep" aria-hidden="true">›</span>
+      <span data-i18n="nav.feed">Feed</span>
+    </nav>
+
+    <div class="doc-title-row">
+      <h1 data-i18n="feed.title">Feed</h1>
+      <span class="count-pill hidden" id="feed-pill"><strong id="feed-count">0</strong></span>
+    </div>
+    <hr class="doc-rule">
+    <p class="doc-lead" data-i18n="feed.subtitle">Les nouvelles, mises à jour et annonces de Fiches.ma.</p>
+
+    <div class="feed-layout">
+      <section class="feed-composer hidden" id="feed-composer">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>
+          <span data-i18n="feed.publish">Publier une news</span>
+        </h2>
+        <form id="feed-form">
+          <textarea class="textarea" id="feed-content" maxlength="3000" required data-i18n-placeholder="feed.placeholder" placeholder="Écris une news, une nouveauté ou une annonce..."></textarea>
+          <div class="feed-composer-actions">
+            <button class="btn btn-primary btn-sm" type="submit" data-i18n="feed.post">Publier</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="feed-list" id="feed-list">
+        <div class="feed-empty" data-i18n="feed.loading">Chargement...</div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script defer src="assets/js/config.js?v=38"></script>
+  <script defer src="locales/ar.js?v=38"></script>
+  <script defer src="locales/fr.js?v=38"></script>
+  <script defer src="locales/en.js?v=38"></script>
+  <script defer src="locales/es.js?v=38"></script>
+  <script defer src="assets/js/core.js?v=38"></script>
+  <script defer src="assets/js/feed.js?v=38"></script>
+</body>
+</html>
