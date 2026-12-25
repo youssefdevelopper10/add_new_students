@@ -57,12 +57,11 @@
 
   function runXml(text, o) {
     o = o || {};
-    const rPr = [];
+    const rPr = ['<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Tahoma"/>'];
     if (o.bold) rPr.push("<w:b/><w:bCs/>");
     if (o.italic) rPr.push("<w:i/><w:iCs/>");
     if (o.color) rPr.push('<w:color w:val="' + hexColor(o.color, "222222") + '"/>');
     if (o.size) rPr.push('<w:sz w:val="' + Math.round(o.size * 2) + '"/><w:szCs w:val="' + Math.round(o.size * 2) + '"/>');
-    rPr.push('<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Tahoma"/>');
     if (o.rtl) rPr.push("<w:rtl/>");
     const raw = String(text == null ? "" : text);
     const lines = raw.split(/\r?\n/);
@@ -77,6 +76,7 @@
   function pXml(runs, o) {
     o = o || {};
     const pPr = [];
+    if (o.keepNext) pPr.push("<w:keepNext/>");
     if (o.borderLeft) {
       pPr.push(
         '<w:pBdr><w:left w:val="single" w:sz="' + (o.borderLeft.size || 24) +
@@ -94,7 +94,6 @@
       pPr.push('<w:spacing w:before="' + Math.round((o.spacingBefore || 0) * 20) + '" w:after="' + Math.round((o.spacingAfter || 0) * 20) + '" w:line="300" w:lineRule="auto"/>');
     }
     if (o.align) pPr.push('<w:jc w:val="' + o.align + '"/>');
-    if (o.keepNext) pPr.push("<w:keepNext/>");
     const runsXml = Array.isArray(runs) ? runs.join("") : runs;
     return "<w:p><w:pPr>" + pPr.join("") + "</w:pPr>" + runsXml + "</w:p>";
   }

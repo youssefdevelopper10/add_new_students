@@ -153,10 +153,14 @@
     });
     if (!children.length) return false;
 
+    clone.classList.add("pdf-page");
+    clone.style.height = "auto";
     clone.style.setProperty("padding", PAD_TOP + "px 16px " + PAD_BOTTOM + "px", "important");
     const blocks = children.map(function (el) {
       return { el: el, h: Math.max(1, el.getBoundingClientRect().height) };
     });
+    clone.classList.remove("pdf-page");
+    clone.style.height = "";
     clone.style.setProperty("padding", "0", "important");
 
     for (let i = 0; i < blocks.length; i++) {
@@ -197,7 +201,7 @@
       const leftover = CONTENT_H - pageData.used;
       const rows = page.querySelectorAll(".fiche-meta-table tr, .step-table tr");
       if (rows.length && leftover > 4) {
-        const extra = Math.max(0, Math.min(9, Math.floor((leftover - 4) / (rows.length * 2))));
+        const extra = Math.max(0, Math.min(12, Math.floor((leftover - 4) / (rows.length * 2))));
         if (extra > 0) {
           Array.prototype.forEach.call(rows, function (tr) {
             Array.prototype.forEach.call(tr.children, function (cell) {
