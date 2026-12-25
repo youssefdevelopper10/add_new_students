@@ -1714,8 +1714,41 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
 .settings-card { padding: 24px; min-width: 0; }
 .settings-card h3 { margin: 0 0 14px; font-size: 1.05rem; color: var(--ink); }
 .settings-card .field { margin-bottom: 12px; }
-.settings-card .field > label { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+.settings-card .field > label,
+.settings-card .field > .field-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
 .settings-card form .btn { margin-top: 4px; }
+
+/* Langue dans les réglages : même menu personnalisé que le menu du compte */
+.settings-lang-menu { display: block; width: 100%; }
+.settings-lang-btn {
+  width: 100%;
+  height: 44px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.settings-lang-btn:hover,
+.settings-lang-btn[aria-expanded="true"] {
+  background: #fff;
+  border-color: var(--brand-500);
+}
+.settings-lang-btn > .icon:first-child { width: 17px; height: 17px; color: var(--brand-600); opacity: 1; }
+.settings-lang-btn .lang-current { flex: 1; text-align: start; color: var(--ink); white-space: nowrap; }
+.settings-lang-btn .account-chevron { width: 15px !important; height: 15px !important; color: var(--brand-600); opacity: 0.9; }
+.settings-lang-dropdown {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  width: 100%;
+  top: calc(100% + 6px);
+  padding: 6px;
+  border-radius: 14px;
+}
 @media (max-width: 900px) {
   .settings-grid { display: flex; flex-direction: column; gap: 16px; }
   .settings-col { display: contents; }
@@ -3338,7 +3371,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=31" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=32" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -3496,14 +3529,14 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=31"></script>
-  <script defer src="locales/ar.js?v=31"></script>
-  <script defer src="locales/fr.js?v=31"></script>
-  <script defer src="locales/en.js?v=31"></script>
-  <script defer src="locales/es.js?v=31"></script>
-  <script defer src="assets/js/core.js?v=31"></script>
-  <script defer src="assets/js/data.js?v=31"></script>
-  <script defer src="assets/js/cloud.js?v=31"></script>
-  <script defer src="assets/js/library.js?v=31"></script>
+  <script defer src="assets/js/config.js?v=32"></script>
+  <script defer src="locales/ar.js?v=32"></script>
+  <script defer src="locales/fr.js?v=32"></script>
+  <script defer src="locales/en.js?v=32"></script>
+  <script defer src="locales/es.js?v=32"></script>
+  <script defer src="assets/js/core.js?v=32"></script>
+  <script defer src="assets/js/data.js?v=32"></script>
+  <script defer src="assets/js/cloud.js?v=32"></script>
+  <script defer src="assets/js/library.js?v=32"></script>
 </body>
 </html>

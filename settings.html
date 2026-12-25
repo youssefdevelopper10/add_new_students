@@ -9,8 +9,8 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/app.css?v=31">
-  <link rel="stylesheet" href="assets/css/print.css?v=31" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=32">
+  <link rel="stylesheet" href="assets/css/print.css?v=32" media="print">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
@@ -67,8 +67,15 @@
         <section class="card settings-card settings-card-langue">
           <h3 data-i18n="settings.language">Langue</h3>
           <div class="field">
-            <label for="settings-lang" data-i18n="settings.language">Langue</label>
-            <select class="select" id="settings-lang"></select>
+            <span class="field-label" data-i18n="settings.language">Langue</span>
+            <div class="lang-menu settings-lang-menu" id="settings-lang-menu">
+              <button class="lang-btn settings-lang-btn" id="settings-lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria="lang.menuLabel" aria-label="Langue du site">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
+                <span class="lang-current" id="settings-lang-current">FR</span>
+                <svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="lang-dropdown settings-lang-dropdown" id="settings-lang-dropdown" role="menu"></div>
+            </div>
           </div>
         </section>
 
@@ -89,12 +96,12 @@
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=31"></script>
-  <script defer src="locales/ar.js?v=31"></script>
-  <script defer src="locales/fr.js?v=31"></script>
-  <script defer src="locales/en.js?v=31"></script>
-  <script defer src="locales/es.js?v=31"></script>
-  <script defer src="assets/js/core.js?v=31"></script>
-  <script defer src="assets/js/settings.js?v=31"></script>
+  <script defer src="assets/js/config.js?v=32"></script>
+  <script defer src="locales/ar.js?v=32"></script>
+  <script defer src="locales/fr.js?v=32"></script>
+  <script defer src="locales/en.js?v=32"></script>
+  <script defer src="locales/es.js?v=32"></script>
+  <script defer src="assets/js/core.js?v=32"></script>
+  <script defer src="assets/js/settings.js?v=32"></script>
 </body>
 </html>
