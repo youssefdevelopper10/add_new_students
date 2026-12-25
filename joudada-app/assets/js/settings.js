@@ -13,15 +13,41 @@
     return document.getElementById(id);
   }
 
+  function closeLangMenu() {
+    const drop = el("settings-lang-dropdown");
+    if (drop) drop.classList.remove("is-open");
+    const btn = el("settings-lang-btn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
   function fillLanguages() {
-    const select = el("settings-lang");
-    if (!select) return;
-    select.innerHTML = NS.config.locales
+    const menu = el("settings-lang-menu");
+    if (!menu) return;
+    const current = NS.i18n.locale();
+    const currentEl = el("settings-lang-current");
+    if (currentEl) currentEl.textContent = LANG_LABELS[current] || current.toUpperCase();
+    const drop = el("settings-lang-dropdown");
+    if (!drop) return;
+    drop.innerHTML = NS.config.locales
       .map(function (l) {
-        return '<option value="' + l + '">' + (LANG_LABELS[l] || l) + "</option>";
+        const active = l === current;
+        return (
+          '<button class="lang-item' + (active ? " is-active" : "") + '" type="button" role="menuitemradio" ' +
+          'aria-checked="' + (active ? "true" : "false") + '" data-settings-lang="' + l + '" lang="' + l + '">' +
+          "<span>" + (LANG_LABELS[l] || l.toUpperCase()) + "</span>" +
+          (active ? NS.icons.check : "") +
+          "</button>"
+        );
       })
       .join("");
-    select.value = NS.i18n.locale();
+    Array.prototype.forEach.call(drop.querySelectorAll("[data-settings-lang]"), function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const code = btn.getAttribute("data-settings-lang");
+        closeLangMenu();
+        NS.i18n.set(code);
+      });
+    });
   }
 
   function fillProfile() {
@@ -208,12 +234,24 @@
     const pwForm = el("password-form");
     if (pwForm) pwForm.addEventListener("submit", savePassword);
 
-    const langSelect = el("settings-lang");
-    if (langSelect) {
-      langSelect.addEventListener("change", function (event) {
-        NS.i18n.set(event.target.value);
+    const langBtn = el("settings-lang-btn");
+    if (langBtn) {
+      langBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const drop = el("settings-lang-dropdown");
+        if (!drop) return;
+        const open = !drop.classList.contains("is-open");
+        drop.classList.toggle("is-open", open);
+        langBtn.setAttribute("aria-expanded", open ? "true" : "false");
       });
     }
+    document.addEventListener("click", function (event) {
+      const menu = el("settings-lang-menu");
+      if (menu && !menu.contains(event.target)) closeLangMenu();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeLangMenu();
+    });
 
     const form = el("profile-form");
     if (form) form.addEventListener("submit", saveProfile);
