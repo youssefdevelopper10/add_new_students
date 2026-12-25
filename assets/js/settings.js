@@ -112,21 +112,43 @@
     }
   }
 
+  const NOTIF_DISABLED_KEY = "joudada.notifications_disabled";
+
+  function notificationsDisabled() {
+    try {
+      return localStorage.getItem(NOTIF_DISABLED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setNotificationsDisabled(value) {
+    try {
+      if (value) localStorage.setItem(NOTIF_DISABLED_KEY, "1");
+      else localStorage.removeItem(NOTIF_DISABLED_KEY);
+    } catch (e) {}
+  }
+
   function initNotifications() {
     const button = el("notify-permission-btn");
+    const disableButton = el("notify-disable-btn");
     const status = el("notify-status");
     const supported = typeof window !== "undefined" && "Notification" in window;
     if (!supported) {
       if (button) button.disabled = true;
+      if (disableButton) disableButton.classList.add("hidden");
       if (status) status.textContent = NS.i18n.t("settings.notificationsUnsupported");
       return;
     }
     const update = function () {
-      const granted = Notification.permission === "granted";
+      const permission = Notification.permission;
+      const disabled = notificationsDisabled();
+      const granted = permission === "granted" && !disabled;
       if (status) {
         status.classList.toggle("is-granted", granted);
         if (granted) status.textContent = NS.i18n.t("settings.notificationsGranted");
-        else if (Notification.permission === "denied") status.textContent = NS.i18n.t("settings.notificationsDenied");
+        else if (permission === "denied") status.textContent = NS.i18n.t("settings.notificationsDenied");
+        else if (permission === "granted" && disabled) status.textContent = NS.i18n.t("settings.notificationsDisabled");
         else status.textContent = NS.i18n.t("settings.notificationsOff");
       }
       if (button) {
@@ -135,17 +157,31 @@
           ? NS.i18n.t("settings.notificationsActiveBtn")
           : NS.i18n.t("settings.notificationsBtn");
       }
+      if (disableButton) disableButton.classList.toggle("hidden", !granted);
     };
     update();
     document.addEventListener("joudada:locale", update);
     if (button) {
       button.addEventListener("click", function () {
+        if (notificationsDisabled()) setNotificationsDisabled(false);
+        if (Notification.permission === "granted") {
+          update();
+          NS.toast(NS.i18n.t("toast.notificationsEnabled"), "success");
+          return;
+        }
         Notification.requestPermission().then(function () {
           update();
           if (Notification.permission === "granted") {
             NS.toast(NS.i18n.t("toast.notificationsEnabled"), "success");
           }
         }).catch(function () {});
+      });
+    }
+    if (disableButton) {
+      disableButton.addEventListener("click", function () {
+        setNotificationsDisabled(true);
+        update();
+        NS.toast(NS.i18n.t("toast.notificationsDisabled"), "success");
       });
     }
   }

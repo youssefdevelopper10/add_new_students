@@ -1251,9 +1251,11 @@
     };
     box.querySelector("button").addEventListener("click", close);
     document.body.appendChild(box);
-    /* Notification système si l'utilisateur l'a autorisée. */
+    /* Notification système si l'utilisateur l'a autorisée et ne l'a pas désactivée. */
     try {
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      let disabled = false;
+      try { disabled = localStorage.getItem("joudada.notifications_disabled") === "1"; } catch (e) {}
+      if (typeof Notification !== "undefined" && Notification.permission === "granted" && !disabled) {
         new Notification(item.title || "Fiches.ma", {
           body: item.body || "",
           icon: "assets/img/logo.svg"
@@ -1360,7 +1362,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=32", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=33", { updateViaCache: "none" }).catch(function () {});
       });
     }
 
