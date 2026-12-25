@@ -598,6 +598,13 @@ function fichePublic(row: any): any {
       usage = null;
     }
   }
+  if (content && typeof content === "object") {
+    const meta = content.meta || {};
+    if (meta.unit !== undefined && meta.unit !== null) {
+      const lang = String(meta.language || SUBJECT_LANGUAGES[meta.subject] || "fr");
+      content = { ...content, meta: { ...meta, unit: localizeUnit(meta.unit, lang) } };
+    }
+  }
   return {
     id: row.id,
     user_id: row.user_id,
@@ -874,6 +881,23 @@ function detectLanguage(payload: Record<string, any>): string {
   return "fr";
 }
 
+const UNIT_WORDS: Record<string, string> = { ar: "الوحدة", fr: "Unité", en: "Unit", es: "Unidad" };
+
+function localizeUnit(value: unknown, lang: string): string {
+  const raw = String(value == null ? "" : value).trim();
+  if (!raw) return "";
+  const target = UNIT_WORDS[lang] ? lang : "fr";
+  const label = UNIT_WORDS[target];
+  const lower = raw.toLowerCase();
+  const match = lower.match(/^(unite|unité|unit|unidad|الوحدة|الوحده|وحدة)(?=$|[\s0-9\u0660-\u0669:.\-–])/);
+  if (match) {
+    const tail = raw.slice(match[1].length).replace(/^[\s:\-–]+/, "").trim();
+    return label + (tail ? " " + tail : "");
+  }
+  if (/^[0-9\u0660-\u0669]+$/.test(raw)) return label + " " + raw;
+  return raw;
+}
+
 function validatePayload(payload: Record<string, any>): Record<string, any> {
   const title = clean(payload.title, 120);
   if (title.length < 3) throw { status: 400, code: "validation.title", message: "Le titre de la leçon est requis (3 caractères minimum)." };
@@ -885,14 +909,15 @@ function validatePayload(payload: Record<string, any>): Record<string, any> {
   }
   duration = Math.trunc(duration);
   if (duration < 15 || duration > 180) throw { status: 400, code: "validation.duration", message: "La durée doit être comprise entre 15 et 180 minutes." };
+  const language = detectLanguage(payload);
   return {
     level: LEVELS.includes(payload.level) ? payload.level : "ce2",
     subject: SUBJECTS.includes(payload.subject) ? payload.subject : "francais",
-    unit: clean(payload.unit, 80),
+    unit: localizeUnit(clean(payload.unit, 80), language),
     title,
     duration,
     material: clean(payload.material, 500),
-    language: detectLanguage(payload),
+    language,
     notes: clean(payload.notes, 500),
   };
 }
@@ -1003,7 +1028,7 @@ function normalizeContent(data: any, payload: Record<string, any>): any {
     meta: {
       level: payload.level,
       subject: payload.subject,
-      unit: payload.unit || "",
+      unit: localizeUnit(payload.unit || "", payload.language || "fr"),
       title: payload.title,
       duration_min: payload.duration,
       language: payload.language,

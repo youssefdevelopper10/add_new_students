@@ -85,7 +85,9 @@
     }
     document.title = NS.i18n.t("editor.title") + " — Fiches.ma";
     el("ed-title").value = m.title || "";
-    el("ed-unit").value = m.unit || "";
+    el("ed-unit").value = NS.localizeUnit
+    ? NS.localizeUnit(m.unit || "", m.language || NS.detectLanguage({ subject: m.subject, title: m.title, unit: m.unit }))
+    : m.unit || "";
     el("ed-materiel").value = listText(fiche.content.materiel || "");
     el("ed-lecon").value = fiche.content.lecon || "";
     el("ed-objectifs").value = Array.isArray(fiche.content.objectifs) ? fiche.content.objectifs.join("\n") : "";
@@ -137,7 +139,9 @@
     const content = JSON.parse(JSON.stringify(fiche.content || {}));
     content.meta = content.meta || {};
     content.meta.title = title;
-    content.meta.unit = (el("ed-unit").value || "").trim();
+    content.meta.unit = NS.localizeUnit
+    ? NS.localizeUnit((el("ed-unit").value || "").trim(), content.meta.language || "fr")
+    : (el("ed-unit").value || "").trim();
     content.lecon = (el("ed-lecon").value || "").trim();
     content.objectifs = (el("ed-objectifs").value || "")
       .split(/\r?\n/)
