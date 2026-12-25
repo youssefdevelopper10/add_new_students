@@ -302,6 +302,10 @@ window.JOUDADA_LOCALES.ar = {
   "auth.forgotSent": "إذا كان هناك حساب بهذا البريد، فقد تم إرسال رابط إعادة التعيين.",
   "auth.backToLogin": "العودة إلى تسجيل الدخول",
 
+  "auth.videoBadge": "فيديو تعريفي",
+  "auth.unmute": "تشغيل الصوت",
+  "auth.videoTitle": "مرحبا بك في Fiches.ma",
+  "auth.videoText": "اكتشف كيف تنشئ جذاذاتك التربوية في ثوانٍ.",
   "auth.loginTitle": "تسجيل الدخول",
   "auth.signupTitle": "إنشاء حساب",
   "auth.loginSubtitle": "ادخل إلى جذاذاتك.",

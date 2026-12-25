@@ -302,6 +302,10 @@ window.JOUDADA_LOCALES.en = {
   "auth.forgotSent": "If an account exists for this email, a reset link has just been sent.",
   "auth.backToLogin": "Back to login",
 
+  "auth.videoBadge": "Intro video",
+  "auth.unmute": "Turn sound on",
+  "auth.videoTitle": "Welcome to Fiches.ma",
+  "auth.videoText": "See how to create your pedagogical sheets in a few seconds.",
   "auth.loginTitle": "Log in",
   "auth.signupTitle": "Create account",
   "auth.loginSubtitle": "Access your plans.",

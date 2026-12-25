@@ -247,6 +247,7 @@
     if (!window.confirm(NS.i18n.t("settings.clearConfirm"))) return;
 
     function finish() {
+      try { localStorage.setItem("joudada.intro_seen", "1"); } catch (e) {}
       NS.authToken.clear();
       Object.keys(KEYS).forEach(function (key) {
         NS.store.remove(KEYS[key]);
