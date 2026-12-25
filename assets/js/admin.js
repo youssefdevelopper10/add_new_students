@@ -341,8 +341,12 @@
     const select = el("notif-target");
     if (!select) return;
     const current = select.value || "";
+    const me = NS.session.get();
+    const recipients = state.users.filter(function (u) {
+      return u.role !== "admin" && (!me || String(u.id) !== String(me.id));
+    });
     select.innerHTML = '<option value="">Tous les utilisateurs</option>' +
-      state.users.map(function (u) {
+      recipients.map(function (u) {
         return '<option value="' + esc(u.id) + '">' + esc((u.name || "Utilisateur") + " — " + (u.email || "")) + "</option>";
       }).join("");
     if (current) select.value = current;
