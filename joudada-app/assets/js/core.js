@@ -753,6 +753,7 @@
           NS.session.clear();
           NS._notifications = [];
           NS._notifUnread = 0;
+          NS._shownNotifIds = {};
           window.location.href = "index.html";
         }
         if (typeof fetch === "function" && window.location.protocol !== "file:") {
@@ -853,6 +854,7 @@
           NS.session.clear();
           NS._notifications = [];
           NS._notifUnread = 0;
+          NS._shownNotifIds = {};
           renderHeader();
           NS.updateMessageBadges(0);
         }
@@ -1191,7 +1193,11 @@
   NS.updateMessageBadges = function (count) {
     const n = Math.max(0, Number(count) || 0);
     NS._notifUnread = n;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-msg-badge],[data-notif-badge]"), function (badge) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-msg-badge]"), function (badge) {
+      badge.textContent = n > 0 ? i18n.t("messages.new") : "";
+      badge.classList.toggle("hidden", n <= 0);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-notif-badge]"), function (badge) {
       badge.textContent = n > 99 ? "99+" : n > 0 ? String(n) : "";
       badge.classList.toggle("hidden", n <= 0);
     });
@@ -1357,6 +1363,9 @@
           const count = typeof data.unread_count === "number" ? data.unread_count : unread.length;
           NS.updateMessageBadges(count);
           renderNotificationsPanel();
+          try {
+            document.dispatchEvent(new CustomEvent("joudada:notifications", { detail: data }));
+          } catch (e) {}
           return data;
         }
         return null;
@@ -1374,11 +1383,18 @@
     box.className = "site-notification";
     box.setAttribute("role", "alert");
     box.innerHTML =
+      '<div class="site-notification-label"></div>' +
       '<div class="site-notification-head"><strong></strong><button type="button" aria-label="Fermer">×</button></div>' +
       "<p></p>";
-    box.querySelector("strong").textContent = item.title || "Notification";
+    box.querySelector(".site-notification-label").textContent = i18n.t("messages.new");
+    box.querySelector("strong").textContent = item.title || i18n.t("messages.new");
     box.querySelector("p").textContent = item.body || "";
-    const close = function () {
+    box.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("button")) return;
+      window.location.href = "messages.html";
+    });
+    const close = function (event) {
+      if (event) event.stopPropagation();
       box.remove();
       if (NS.session.get() || NS.authToken.get()) {
         fetch(NS.apiUrl("/api/notifications/" + encodeURIComponent(item.id) + "/read"), {
@@ -1413,18 +1429,31 @@
     } catch (e) {}
   }
 
+  NS._shownNotifIds = NS._shownNotifIds || {};
+
   NS.loadNotifications = function () {
     return fetchNotifications().then(function (data) {
       if (!data || !Array.isArray(data.notifications)) return;
       const unread = data.notifications.filter(function (n) {
         return !n.read_at;
       });
-      if (unread.length) {
-        notifQueue = unread.slice();
+      const fresh = unread.filter(function (n) {
+        return !NS._shownNotifIds[n.id];
+      });
+      if (fresh.length) {
+        fresh.forEach(function (n) {
+          NS._shownNotifIds[n.id] = true;
+        });
+        notifQueue = fresh.slice();
         showNextNotification();
       }
     });
   };
+
+  function pollNotifications() {
+    if (document.visibilityState === "hidden") return;
+    if (NS.session.get() || NS.authToken.get()) NS.loadNotifications();
+  }
 
   NS.loadSiteSettings = function () {
     if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) {
@@ -1508,11 +1537,17 @@
     if (NS.loadSiteSettings) NS.loadSiteSettings();
     if (NS.loadNotifications) NS.loadNotifications();
     if (NS.loadFeedLatest) setTimeout(function () { NS.loadFeedLatest(); }, 1400);
+    /* Temps réel : vérifie les nouveaux messages sans recharger la page. */
+    setInterval(pollNotifications, 5000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) pollNotifications();
+    });
+    window.addEventListener("focus", pollNotifications);
 
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=46", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

@@ -113,7 +113,8 @@
     const tblPr =
       "<w:tblPr>" +
       (o.rtl ? "<w:bidiVisual/>" : "") +
-      '<w:tblW w:w="5000" w:type="pct"/>' +
+      '<w:tblW w:w="' + total + '" w:type="dxa"/>' +
+      '<w:tblInd w:w="0" w:type="dxa"/>' +
       '<w:tblBorders>' +
       ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
         .map(function (side) {
@@ -299,37 +300,32 @@
         { width: width, shading: lblFill }
       );
     }
-    const metaCols = [1800, 3200, 1800, 3200];
-    const metaRows =
-      "<w:tr>" +
-      metaCell("", { width: 0, cell: { width: 1800 } }) // placeholder replaced below
-      ;
-    // build meta rows cleanly
+    const metaCols = [1800, 3300, 1800, 3306];
     const metaRow1 =
       "<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-      lblCell(tr("joudada.domaine"), 1800) +
-      metaCell(subject, { width: 3200 }) +
-      lblCell(tr("filters.level"), 1800) +
-      metaCell(level, { width: 3200 }) +
+      lblCell(tr("joudada.domaine"), metaCols[0]) +
+      metaCell(subject, { width: metaCols[1] }) +
+      lblCell(tr("filters.level"), metaCols[2]) +
+      metaCell(level, { width: metaCols[3] }) +
       "</w:tr>";
     const metaRow2 =
       "<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-      lblCell(tr("generator.unit"), 1800) +
-      metaCell(unit, { width: 3200 }) +
-      lblCell(tr("joudada.duree"), 1800) +
-      metaCell(duration, { width: 3200 }) +
+      lblCell(tr("generator.unit"), metaCols[0]) +
+      metaCell(unit, { width: metaCols[1] }) +
+      lblCell(tr("joudada.duree"), metaCols[2]) +
+      metaCell(duration, { width: metaCols[3] }) +
       "</w:tr>";
     const metaRow3 =
       "<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-      lblCell(tr("joudada.lecon"), 1800) +
-      metaCell(lecon, { width: 3200 }) +
-      lblCell(tr("joudada.materiel"), 1800) +
-      metaCell(materiel, { width: 3200 }) +
+      lblCell(tr("joudada.lecon"), metaCols[0]) +
+      metaCell(lecon, { width: metaCols[1] }) +
+      lblCell(tr("joudada.materiel"), metaCols[2]) +
+      metaCell(materiel, { width: metaCols[3] }) +
       "</w:tr>";
     const metaRow4 =
       "<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-      lblCell(tr("joudada.objectifs"), 1800) +
-      cellXml(objLines.join(""), { width: 8200, gridSpan: 3 }) +
+      lblCell(tr("joudada.objectifs"), metaCols[0]) +
+      cellXml(objLines.join(""), { width: metaCols[1] + metaCols[2] + metaCols[3], gridSpan: 3 }) +
       "</w:tr>";
     bodyParts.push(tableXml(metaRow1 + metaRow2 + metaRow3 + metaRow4, metaCols, { rtl: isRtl, border: border }));
 
@@ -352,24 +348,25 @@
           Object.assign({ width: width }, opts || {})
         );
       }
+      const stepCols = [2100, 4053, 4053];
       const headerRow =
         "<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>" +
-        cellXml(pXml(runXml(tr("joudada.steps"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: 2000, shading: isMinimal ? "FFFFFF" : soft }) +
-        cellXml(pXml(runXml(tr("joudada.teacherActivities"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: 4000, shading: isMinimal ? "FFFFFF" : soft }) +
-        cellXml(pXml(runXml(tr("joudada.learnerActivities"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: 4000, shading: isMinimal ? "FFFFFF" : soft }) +
+        cellXml(pXml(runXml(tr("joudada.steps"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: stepCols[0], shading: isMinimal ? "FFFFFF" : soft }) +
+        cellXml(pXml(runXml(tr("joudada.teacherActivities"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: stepCols[1], shading: isMinimal ? "FFFFFF" : soft }) +
+        cellXml(pXml(runXml(tr("joudada.learnerActivities"), { size: 10, bold: true, color: strong, rtl: isRtl }), { rtl: isRtl }), { width: stepCols[2], shading: isMinimal ? "FFFFFF" : soft }) +
         "</w:tr>";
       const rows = etapes
         .map(function (step) {
           return (
             "<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-            cellXml(pXml(runXml(step.nom || "", { size: 10, bold: true, color: "1B1525", rtl: isRtl }), { rtl: isRtl }), { width: 2000 }) +
-            stepCell(step.prof || "", 4000, {}) +
-            stepCell(step.eleve || "", 4000, {}) +
+            cellXml(pXml(runXml(step.nom || "", { size: 10, bold: true, color: "1B1525", rtl: isRtl }), { rtl: isRtl }), { width: stepCols[0] }) +
+            stepCell(step.prof || "", stepCols[1], {}) +
+            stepCell(step.eleve || "", stepCols[2], {}) +
             "</w:tr>"
           );
         })
         .join("");
-      bodyParts.push(tableXml(headerRow + rows, [2000, 4000, 4000], { rtl: isRtl, border: border }));
+      bodyParts.push(tableXml(headerRow + rows, stepCols, { rtl: isRtl, border: border }));
     });
 
     if (c.notes && String(c.notes).trim()) {
@@ -398,8 +395,9 @@
       "<w:body>" +
       bodyParts.join("") +
       "<w:sectPr>" +
-      '<w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgSz w:w="11906" w:h="16838" w:orient="portrait"/>' +
       '<w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="708" w:footer="708" w:gutter="0"/>' +
+      '<w:cols w:num="1" w:space="708"/>' +
       (isRtl ? "<w:bidi/>" : "") +
       "</w:sectPr>" +
       "</w:body></w:document>";

@@ -341,6 +341,7 @@ window.JOUDADA_LOCALES.en = {
   "messages.replySend": "Send reply",
   "messages.replySent": "Reply sent to the administrator.",
   "messages.replyError": "Unable to send reply.",
+  "messages.new": "New message",
   "messages.unread": "Unread",
   "messages.read": "Read",
 
