@@ -2680,6 +2680,133 @@ body.has-gate { overflow: hidden; }
   line-height: 1.55;
 }
 
+/* ---------- Avis (page d'accueil) ---------- */
+.reviews-section { padding-bottom: 6px; }
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.review-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+}
+.review-card.is-own {
+  border-color: var(--brand-200);
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8ff 100%);
+}
+.review-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.review-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px -6px rgba(52, 26, 80, 0.32);
+}
+.review-author { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.review-author strong {
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.review-author span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.review-stars { display: flex; gap: 2px; }
+.review-star { display: inline-flex; }
+.review-star .icon { width: 15px; height: 15px; fill: none; stroke: #d9cfe8; stroke-width: 2; }
+.review-star.is-on .icon { fill: #f4b740; stroke: #f4b740; }
+.review-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.review-own-badge {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+.reviews-cta { display: flex; justify-content: center; margin-top: 16px; }
+
+/* Modale d'avis */
+.review-modal-card { position: relative; max-width: 480px; padding: 26px 24px 20px; }
+.review-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.review-modal-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.review-modal-icon .icon { width: 26px; height: 26px; fill: #f4b740; stroke: #f4b740; }
+.review-modal-card h2 { margin: 0 0 6px; font-size: 1.15rem; text-align: center; }
+.review-modal-sub { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+.review-stars-input { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+.review-star-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #d9cfe8;
+  cursor: pointer;
+}
+.review-star-btn .icon { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; }
+.review-star-btn.is-on { color: #f4b740; border-color: #f6d58a; background: #fffaf0; }
+.review-star-btn.is-on .icon { fill: #f4b740; }
+.review-form .field { margin-bottom: 12px; }
+.review-form .field > label { font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+.review-form .textarea { min-height: 100px; resize: vertical; }
+.review-form-error { margin: 0 0 8px; color: #b42318; font-size: 0.78rem; font-weight: 600; }
+.review-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+@media (max-width: 900px) {
+  .reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .reviews-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- Page Profil ---------- */
 .profile-hero {
   padding: 20px 22px;
