@@ -371,6 +371,13 @@ window.JOUDADA_LOCALES.fr = {
   "feed.refresh": "Actualiser",
   "feed.justNow": "à l'instant",
 
+  "file.readyTitle": "Votre fichier est prêt",
+  "file.readySubtitle": "Touchez Télécharger pour enregistrer le fichier sur votre téléphone.",
+  "file.download": "Télécharger",
+  "file.share": "Partager",
+  "file.open": "Ouvrir / Imprimer",
+  "file.close": "Fermer",
+
   "settings.title": "Réglages",
   "settings.subtitle": "Langue, profil et données.",
   "settings.language": "Langue",

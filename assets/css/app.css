@@ -2464,6 +2464,36 @@ body.has-gate { overflow: hidden; }
   .gate-screen, .gate-card { animation: none; }
 }
 
+/* ---------- Modale fichier prêt (téléchargement mobile) ---------- */
+.file-ready-card { position: relative; max-width: 430px; }
+.file-ready-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.file-ready-name {
+  margin: 0 0 14px;
+  padding: 9px 11px;
+  border: 1px dashed #d8cbea;
+  border-radius: 10px;
+  background: #fbf9fe;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.file-ready-actions { display: flex; flex-direction: column; gap: 8px; }
+.file-ready-actions .btn { width: 100%; }
+
 /* ---------- Modale "Compte requis" pour générer ---------- */
 .auth-gate {
   position: fixed;

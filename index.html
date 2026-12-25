@@ -2474,6 +2474,36 @@ body.has-gate { overflow: hidden; }
   .gate-screen, .gate-card { animation: none; }
 }
 
+/* ---------- Modale fichier prêt (téléchargement mobile) ---------- */
+.file-ready-card { position: relative; max-width: 430px; }
+.file-ready-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.file-ready-name {
+  margin: 0 0 14px;
+  padding: 9px 11px;
+  border: 1px dashed #d8cbea;
+  border-radius: 10px;
+  background: #fbf9fe;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.file-ready-actions { display: flex; flex-direction: column; gap: 8px; }
+.file-ready-actions .btn { width: 100%; }
+
 /* ---------- Modale "Compte requis" pour générer ---------- */
 .auth-gate {
   position: fixed;
@@ -3741,7 +3771,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=42" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=43" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -3913,15 +3943,15 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=42"></script>
-  <script defer src="locales/ar.js?v=42"></script>
-  <script defer src="locales/fr.js?v=42"></script>
-  <script defer src="locales/en.js?v=42"></script>
-  <script defer src="locales/es.js?v=42"></script>
-  <script defer src="assets/js/core.js?v=42"></script>
-  <script defer src="assets/js/data.js?v=42"></script>
-  <script defer src="assets/js/cloud.js?v=42"></script>
-  <script defer src="assets/js/library.js?v=42"></script>
-  <script defer src="assets/js/reviews.js?v=42"></script>
+  <script defer src="assets/js/config.js?v=43"></script>
+  <script defer src="locales/ar.js?v=43"></script>
+  <script defer src="locales/fr.js?v=43"></script>
+  <script defer src="locales/en.js?v=43"></script>
+  <script defer src="locales/es.js?v=43"></script>
+  <script defer src="assets/js/core.js?v=43"></script>
+  <script defer src="assets/js/data.js?v=43"></script>
+  <script defer src="assets/js/cloud.js?v=43"></script>
+  <script defer src="assets/js/library.js?v=43"></script>
+  <script defer src="assets/js/reviews.js?v=43"></script>
 </body>
 </html>

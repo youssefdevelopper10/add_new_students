@@ -141,10 +141,12 @@
           pagebreak: { mode: ["css", "legacy"], avoid: [".phase-block", ".step-table tr", ".fiche-meta-table tr"] }
         })
         .from(clone)
-        .save()
-        .then(function () {
+        .outputPdf("blob")
+        .then(function (blob) {
           removeStage(stage);
           busy = false;
+          if (blob && NS.deliverFile) NS.deliverFile(blob, filename, "application/pdf");
+          else fallbackPrint();
         })
         .catch(function () {
           removeStage(stage);
