@@ -9,8 +9,8 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/app.css?v=34">
-  <link rel="stylesheet" href="assets/css/print.css?v=34" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=35">
+  <link rel="stylesheet" href="assets/css/print.css?v=35" media="print">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
@@ -82,7 +82,10 @@
         <section class="card settings-card settings-card-notif">
           <h3 data-i18n="settings.notifications">Notifications</h3>
           <p class="small muted" data-i18n="settings.notificationsHint">Recevoir une notification du navigateur quand l'administrateur t'envoie un message (application ouverte).</p>
-          <button class="btn btn-secondary" id="notify-permission-btn" type="button" data-i18n="settings.notificationsBtn">Activer les notifications du navigateur</button>
+          <div class="notify-actions">
+            <button class="btn btn-secondary" id="notify-permission-btn" type="button" data-i18n="settings.notificationsBtn">Activer les notifications du navigateur</button>
+            <button class="btn btn-danger-solid hidden" id="notify-disable-btn" type="button" data-i18n="settings.notificationsDisableBtn">Désactiver les notifications</button>
+          </div>
           <p class="small muted" id="notify-status" style="margin-top:10px"></p>
         </section>
 
@@ -96,12 +99,12 @@
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=34"></script>
-  <script defer src="locales/ar.js?v=34"></script>
-  <script defer src="locales/fr.js?v=34"></script>
-  <script defer src="locales/en.js?v=34"></script>
-  <script defer src="locales/es.js?v=34"></script>
-  <script defer src="assets/js/core.js?v=34"></script>
-  <script defer src="assets/js/settings.js?v=34"></script>
+  <script defer src="assets/js/config.js?v=35"></script>
+  <script defer src="locales/ar.js?v=35"></script>
+  <script defer src="locales/fr.js?v=35"></script>
+  <script defer src="locales/en.js?v=35"></script>
+  <script defer src="locales/es.js?v=35"></script>
+  <script defer src="assets/js/core.js?v=35"></script>
+  <script defer src="assets/js/settings.js?v=35"></script>
 </body>
 </html>

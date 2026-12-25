@@ -366,6 +366,8 @@ window.JOUDADA_LOCALES.en = {
   "settings.notificationsHint": "Get a browser notification when the administrator sends you a message (app open).",
   "settings.notificationsBtn": "Enable browser notifications",
   "settings.notificationsActiveBtn": "Notifications enabled ✓",
+  "settings.notificationsDisableBtn": "Disable notifications",
+  "settings.notificationsDisabled": "Notifications disabled on this device.",
   "settings.notificationsGranted": "Notifications enabled on this device.",
   "settings.notificationsDenied": "Notifications blocked by the browser (allow them in browser settings).",
   "settings.notificationsOff": "Notifications not enabled.",
@@ -382,6 +384,7 @@ window.JOUDADA_LOCALES.en = {
   "toast.favoriteAdded": "Added to favorites.",
   "toast.favoriteRemoved": "Removed from favorites.",
   "toast.notificationsEnabled": "Notifications enabled.",
+  "toast.notificationsDisabled": "Notifications disabled.",
 
   "features.title": "Everything you need to prepare your joudadas",
   "features.subtitle": "One place to search, generate, review and download your lesson plans.",
