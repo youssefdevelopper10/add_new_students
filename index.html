@@ -2863,13 +2863,16 @@ body.has-gate { overflow: hidden; }
 }
 .feed-post-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .feed-post-avatar {
+  display: grid;
+  place-items: center;
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--line);
-  background: var(--brand-50);
+  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
 }
 .feed-post-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .feed-post-author {
@@ -2983,13 +2986,16 @@ body.has-gate { overflow: hidden; }
 .feed-no-comments { color: var(--muted); font-size: 0.78rem; }
 .feed-comment { display: flex; align-items: flex-start; gap: 9px; }
 .feed-comment-avatar {
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--line);
-  background: var(--brand-50);
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 .feed-comment-body { min-width: 0; padding: 8px 12px; border-radius: 12px; background: var(--brand-50); }
 .feed-comment-body strong { display: block; color: var(--brand-800); font-size: 0.76rem; font-weight: 800; }
@@ -3735,7 +3741,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=41" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=42" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -3907,15 +3913,15 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=41"></script>
-  <script defer src="locales/ar.js?v=41"></script>
-  <script defer src="locales/fr.js?v=41"></script>
-  <script defer src="locales/en.js?v=41"></script>
-  <script defer src="locales/es.js?v=41"></script>
-  <script defer src="assets/js/core.js?v=41"></script>
-  <script defer src="assets/js/data.js?v=41"></script>
-  <script defer src="assets/js/cloud.js?v=41"></script>
-  <script defer src="assets/js/library.js?v=41"></script>
-  <script defer src="assets/js/reviews.js?v=41"></script>
+  <script defer src="assets/js/config.js?v=42"></script>
+  <script defer src="locales/ar.js?v=42"></script>
+  <script defer src="locales/fr.js?v=42"></script>
+  <script defer src="locales/en.js?v=42"></script>
+  <script defer src="locales/es.js?v=42"></script>
+  <script defer src="assets/js/core.js?v=42"></script>
+  <script defer src="assets/js/data.js?v=42"></script>
+  <script defer src="assets/js/cloud.js?v=42"></script>
+  <script defer src="assets/js/library.js?v=42"></script>
+  <script defer src="assets/js/reviews.js?v=42"></script>
 </body>
 </html>

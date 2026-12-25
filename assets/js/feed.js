@@ -8,13 +8,12 @@
   "use strict";
 
   const NS = window.Joudada;
-  const DEFAULT_EMOJIS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F525}", "\u{1F44F}", "\u{1F389}"];
+  const LIKE_EMOJI = "\u2764\uFE0F";
   const HEART_SVG =
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
   const COMMENT_SVG =
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>';
   let posts = [];
-  let emojis = DEFAULT_EMOJIS.slice();
   const expandedPosts = {};
   const openedComments = {};
   let focusCommentPost = null;
@@ -40,11 +39,9 @@
     return loc === "ar" ? "ar-MA" : loc === "en" ? "en-GB" : "fr-FR";
   }
 
-  function avatarFor(name) {
-    const str = String(name || "Fiches.ma");
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 6;
-    return "assets/img/avatars/avatar-" + (hash + 1) + ".svg";
+  function avatarLetter(name) {
+    const text = String(name || "F").trim();
+    return (text.charAt(0) || "F").toUpperCase();
   }
 
   function relativeTime(iso) {
@@ -110,7 +107,7 @@
   function commentHtml(comment) {
     return (
       '<div class="feed-comment">' +
-      '<img class="feed-comment-avatar" src="' + esc(avatarFor(comment.author_name)) + '" alt="" width="32" height="32" loading="lazy">' +
+      '<span class="feed-comment-avatar" aria-hidden="true">' + esc(avatarLetter(comment.author_name)) + "</span>" +
       '<div class="feed-comment-body">' +
       '<strong dir="auto">' + esc(comment.author_name || "Utilisateur") + "</strong>" +
       '<p dir="auto">' + esc(comment.content || "") + "</p>" +
@@ -123,32 +120,16 @@
     const comments = Array.isArray(post.comments) ? post.comments : [];
     const reactions = Array.isArray(post.reactions) ? post.reactions : [];
     const mine = Array.isArray(post.my_reactions) ? post.my_reactions : [];
-    const liked = mine.indexOf("\u2764\uFE0F") >= 0;
-    const totalReactions = reactions.reduce(function (sum, item) {
-      return sum + (Number(item.count) || 0);
-    }, 0);
+    const liked = mine.indexOf(LIKE_EMOJI) >= 0;
+    const likeItem = reactions.find(function (r) {
+      return r.emoji === LIKE_EMOJI;
+    });
+    const likeCount = likeItem ? Number(likeItem.count) || 0 : 0;
     const fullText = String(post.content || "");
     const isLong = fullText.length > 260;
     const expanded = !!expandedPosts[post.id];
     const shownText = isLong && !expanded ? fullText.slice(0, 260).trim() + "..." : fullText;
     const commentsOpen = !!openedComments[post.id];
-
-    const reactionsHtml = emojis
-      .map(function (emoji) {
-        const item = reactions.find(function (r) {
-          return r.emoji === emoji;
-        });
-        const count = item ? Number(item.count) || 0 : 0;
-        const active = mine.indexOf(emoji) >= 0;
-        return (
-          '<button class="feed-reaction-btn' + (active ? " is-mine" : "") + '" type="button" ' +
-          'data-react="' + esc(emoji) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-          "<span>" + emoji + "</span>" +
-          (count > 0 ? '<span class="count">' + count + "</span>" : "") +
-          "</button>"
-        );
-      })
-      .join("");
 
     const commentsHtml = comments.length
       ? comments.map(commentHtml).join("")
@@ -157,7 +138,7 @@
     return (
       '<article class="feed-post" data-post-id="' + esc(post.id) + '">' +
       '<div class="feed-post-head">' +
-      '<img class="feed-post-avatar" src="' + esc(avatarFor(post.author_name)) + '" alt="" width="44" height="44" loading="lazy">' +
+      '<span class="feed-post-avatar" aria-hidden="true">' + esc(avatarLetter(post.author_name)) + "</span>" +
       '<div class="feed-post-meta">' +
       '<strong class="feed-post-author" dir="auto">' + esc(post.author_name || "Ousstadi") + "</strong>" +
       '<span class="feed-post-sub">' + esc(t("feed.team")) + " · " + esc(relativeTime(post.created_at)) + "</span>" +
@@ -168,13 +149,12 @@
         ? '<button class="feed-see-more" type="button" data-expand-post="' + esc(post.id) + '">' +
           esc(expanded ? t("feed.seeLess") : t("feed.seeMore")) + "</button>"
         : "") +
-      '<div class="feed-reactions" role="group" aria-label="' + esc(t("feed.react")) + '">' + reactionsHtml + "</div>" +
       '<div class="feed-post-stats">' +
-      "<span>" + totalReactions + " " + esc(t("feed.likesLabel")) + "</span>" +
+      "<span>" + likeCount + " " + esc(t("feed.likesLabel")) + "</span>" +
       "<span>" + comments.length + " " + esc(t("feed.commentsLabel")) + "</span>" +
       "</div>" +
       '<div class="feed-post-actions">' +
-      '<button class="feed-action-btn' + (liked ? " is-liked" : "") + '" type="button" data-react="' + esc("\u2764\uFE0F") + '" aria-pressed="' + (liked ? "true" : "false") + '">' +
+      '<button class="feed-action-btn' + (liked ? " is-liked" : "") + '" type="button" data-react="' + esc(LIKE_EMOJI) + '" aria-pressed="' + (liked ? "true" : "false") + '">' +
       HEART_SVG + "<span>" + esc(t("feed.like")) + "</span></button>" +
       '<button class="feed-action-btn' + (commentsOpen ? " is-open" : "") + '" type="button" data-toggle-comments="' + esc(post.id) + '" aria-expanded="' + (commentsOpen ? "true" : "false") + '">' +
       COMMENT_SVG + "<span>" + esc(t("feed.commentAction")) + "</span></button>" +
@@ -217,7 +197,6 @@
     try {
       const data = await api("/feed");
       posts = Array.isArray(data.posts) ? data.posts : [];
-      if (Array.isArray(data.emojis) && data.emojis.length) emojis = data.emojis;
       if (NS.markFeedSeen) {
         NS.markFeedSeen(posts[0] && posts[0].created_at ? posts[0].created_at : "");
       }
