@@ -363,7 +363,7 @@ window.JOUDADA_LOCALES.fr = {
   "settings.passwordPlaceholder": "6 caractères minimum",
   "settings.passwordSubmit": "Changer le mot de passe",
   "settings.notifications": "Notifications",
-  "settings.notificationsHint": "Reçois une notification du navigateur quand l'administrateur t'envoie un message (application ouverte).",
+  "settings.notificationsHint": "Recevoir une notification du navigateur quand l'administrateur t'envoie un message (application ouverte).",
   "settings.notificationsBtn": "Activer les notifications du navigateur",
   "settings.dataHint": "Efface les fiches et le compte enregistrés sur cet appareil.",
 
