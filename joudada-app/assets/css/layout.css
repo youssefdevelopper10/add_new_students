@@ -115,6 +115,16 @@
 .nav-link:hover { background: var(--brand-50); color: var(--brand-700); text-decoration: none; }
 .nav-link.is-active { background: var(--brand-100); color: var(--brand-800); font-weight: 700; }
 .nav-link.is-active .icon { color: var(--brand-600); opacity: 1; }
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: #e5484d;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.16);
+}
+.nav-dot.hidden { display: none !important; }
 
 .lang-select {
   appearance: none;

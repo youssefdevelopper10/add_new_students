@@ -1881,6 +1881,15 @@ async function handleFeedList(req: Request): Promise<Response> {
   });
 }
 
+async function handleFeedLatest(): Promise<Response> {
+  const { status, payload } = await sbFetch(
+    "GET",
+    "/rest/v1/feed_posts?select=id,created_at&order=created_at.desc&limit=1",
+  );
+  const row = status === 200 && Array.isArray(payload) ? payload[0] : null;
+  return json({ latest: row ? { id: row.id, created_at: row.created_at } : null });
+}
+
 async function handleFeedCreate(req: Request): Promise<Response> {
   const admin = await requireAdmin(req);
   if (admin instanceof Response) return admin;
@@ -2042,6 +2051,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // Feed public (lecture) + publication admin + réactions/commentaires connectés
+    if (req.method === "GET" && path === "/feed/latest") return await handleFeedLatest();
     if (req.method === "GET" && path === "/feed") return await handleFeedList(req);
     if (req.method === "POST" && path === "/feed") return await handleFeedCreate(req);
     const feedReactMatch = path.match(/^\/feed\/([^/]+)\/react$/);

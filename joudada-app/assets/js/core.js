@@ -367,6 +367,7 @@
           l.icon +
           '<span data-i18n="' + l.key + '"></span>' +
           (l.id === "messages" ? '<span class="nav-badge hidden" data-msg-badge></span>' : "") +
+          (l.id === "feed" ? '<span class="nav-dot hidden" data-feed-dot aria-hidden="true"></span>' : "") +
           "</a>"
         );
       })
@@ -679,7 +680,44 @@
 
     renderNotificationsPanel();
     NS.updateMessageBadges(NS._notifUnread || 0);
+    if (NS.updateFeedDot) NS.updateFeedDot();
   }
+
+  /* ---------- Point rouge Feed (nouvelle actualité non vue) ---------- */
+  NS._feedUnread = false;
+  NS.updateFeedDot = function (unread) {
+    if (typeof unread === "boolean") NS._feedUnread = unread;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feed-dot]"), function (dot) {
+      dot.classList.toggle("hidden", !NS._feedUnread);
+    });
+  };
+  NS.markFeedSeen = function (iso) {
+    try {
+      if (iso) localStorage.setItem("joudada.feed_seen_at", String(iso));
+    } catch (e) {}
+    NS._feedUnread = false;
+    NS.updateFeedDot(false);
+  };
+  NS.loadFeedLatest = function () {
+    if (typeof fetch !== "function" || (typeof window !== "undefined" && window.location.protocol === "file:")) return;
+    fetch(NS.apiUrl("/api/feed/latest"), { credentials: "same-origin" })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        const latest = data && data.latest;
+        if (!latest || !latest.created_at) {
+          NS.updateFeedDot(false);
+          return;
+        }
+        let seen = "";
+        try {
+          seen = localStorage.getItem("joudada.feed_seen_at") || "";
+        } catch (e) {}
+        NS.updateFeedDot(String(latest.created_at) > String(seen));
+      })
+      .catch(function () {});
+  };
 
   /* Synchronise le compte connecté avec le serveur (cookie de session). */
   NS.syncSession = function () {
@@ -1378,11 +1416,12 @@
     if (NS.cloud && NS.session.get()) NS.cloud.sync();
     if (NS.loadSiteSettings) NS.loadSiteSettings();
     if (NS.loadNotifications) NS.loadNotifications();
+    if (NS.loadFeedLatest) setTimeout(function () { NS.loadFeedLatest(); }, 1400);
 
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=37", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=38", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

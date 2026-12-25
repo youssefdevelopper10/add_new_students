@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fiches.ma — Feed</title>
-  <meta name="description" content="News, mises à jour et annonces de Fiches.ma.">
+  <title>Fiches.ma — Actualités</title>
+  <meta name="description" content="Actualités, mises à jour et annonces de Fiches.ma.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/app.css?v=39">
-  <link rel="stylesheet" href="assets/css/print.css?v=39" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=40">
+  <link rel="stylesheet" href="assets/css/print.css?v=40" media="print">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
 </head>
@@ -20,30 +20,23 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="index.html" data-i18n="nav.home">Accueil</a>
       <span class="crumb-sep" aria-hidden="true">›</span>
-      <span data-i18n="nav.feed">Feed</span>
+      <span data-i18n="nav.feed">Actualités</span>
     </nav>
 
-    <div class="doc-title-row">
-      <h1 data-i18n="feed.title">Feed</h1>
-      <span class="count-pill hidden" id="feed-pill"><strong id="feed-count">0</strong></span>
+    <div class="feed-head-row">
+      <div class="doc-title-row">
+        <h1 data-i18n="feed.title">Actualités</h1>
+        <span class="count-pill hidden" id="feed-pill"><strong id="feed-count">0</strong></span>
+      </div>
+      <button class="btn btn-secondary btn-sm feed-refresh-btn" id="feed-refresh-btn" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span data-i18n="feed.refresh">Actualiser</span>
+      </button>
     </div>
     <hr class="doc-rule">
     <p class="doc-lead" data-i18n="feed.subtitle">Les nouvelles, mises à jour et annonces de Fiches.ma.</p>
 
     <div class="feed-layout">
-      <section class="feed-composer hidden" id="feed-composer">
-        <h2>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>
-          <span data-i18n="feed.publish">Publier une news</span>
-        </h2>
-        <form id="feed-form">
-          <textarea class="textarea" id="feed-content" maxlength="3000" required data-i18n-placeholder="feed.placeholder" placeholder="Écris une news, une nouveauté ou une annonce..."></textarea>
-          <div class="feed-composer-actions">
-            <button class="btn btn-primary btn-sm" type="submit" data-i18n="feed.post">Publier</button>
-          </div>
-        </form>
-      </section>
-
       <div class="feed-list" id="feed-list">
         <div class="feed-empty" data-i18n="feed.loading">Chargement...</div>
       </div>
@@ -52,12 +45,12 @@
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=39"></script>
-  <script defer src="locales/ar.js?v=39"></script>
-  <script defer src="locales/fr.js?v=39"></script>
-  <script defer src="locales/en.js?v=39"></script>
-  <script defer src="locales/es.js?v=39"></script>
-  <script defer src="assets/js/core.js?v=39"></script>
-  <script defer src="assets/js/feed.js?v=39"></script>
+  <script defer src="assets/js/config.js?v=40"></script>
+  <script defer src="locales/ar.js?v=40"></script>
+  <script defer src="locales/fr.js?v=40"></script>
+  <script defer src="locales/en.js?v=40"></script>
+  <script defer src="locales/es.js?v=40"></script>
+  <script defer src="assets/js/core.js?v=40"></script>
+  <script defer src="assets/js/feed.js?v=40"></script>
 </body>
 </html>

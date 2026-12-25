@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#6A3D9A">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=39">
-  <link rel="stylesheet" href="assets/css/print.css?v=39" media="print">
-  <link rel="stylesheet" href="assets/css/admin.css?v=39">
+  <link rel="stylesheet" href="assets/css/app.css?v=40">
+  <link rel="stylesheet" href="assets/css/print.css?v=40" media="print">
+  <link rel="stylesheet" href="assets/css/admin.css?v=40">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -41,6 +41,7 @@
         <button class="admin-tab" type="button" data-tab="fiches" role="tab" aria-selected="false">Fiches</button>
         <button class="admin-tab" type="button" data-tab="library" role="tab" aria-selected="false">Bibliothèque</button>
         <button class="admin-tab" type="button" data-tab="messages" role="tab" aria-selected="false">Messages</button>
+        <button class="admin-tab" type="button" data-tab="feed" role="tab" aria-selected="false">Actualités</button>
         <button class="admin-tab" type="button" data-tab="settings" role="tab" aria-selected="false">Réglages</button>
       </div>
 
@@ -307,6 +308,28 @@
         </div>
       </section>
 
+      <!-- ================= Actualités (Feed) ================= -->
+      <section class="admin-panel hidden" id="panel-feed" role="tabpanel">
+        <div class="admin-panel-head">
+          <h2>Publier une actualité</h2>
+        </div>
+        <form class="admin-settings-card" id="admin-feed-form" novalidate style="margin-bottom:18px">
+          <div class="field field-full">
+            <label for="admin-feed-content">Message</label>
+            <textarea class="textarea" id="admin-feed-content" maxlength="3000" rows="4" placeholder="Écris une actualité, une nouveauté ou une annonce..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="admin-feed-publish" type="submit">Publier l'actualité</button>
+          </div>
+        </form>
+
+        <div class="admin-panel-head">
+          <h2>Actualités publiées</h2>
+          <button class="btn btn-secondary btn-sm" id="admin-feed-refresh" type="button">Actualiser</button>
+        </div>
+        <div class="admin-feed-list" id="admin-feed-list"></div>
+      </section>
+
       <!-- ================= Réglages ================= -->
       <section class="admin-panel hidden" id="panel-settings" role="tabpanel">
         <div class="admin-panel-head">
@@ -549,15 +572,15 @@
     <div class="modal-body" id="admin-detail-body"></div>
   </div>
 
-  <script defer src="assets/js/config.js?v=39"></script>
-  <script defer src="locales/ar.js?v=39"></script>
-  <script defer src="locales/fr.js?v=39"></script>
-  <script defer src="locales/en.js?v=39"></script>
-  <script defer src="locales/es.js?v=39"></script>
-  <script defer src="assets/js/core.js?v=39"></script>
-  <script defer src="assets/js/affiche.js?v=39"></script>
-  <script defer src="assets/js/export-word.js?v=39"></script>
-  <script defer src="assets/js/export-pdf.js?v=39"></script>
-  <script defer src="assets/js/admin.js?v=39"></script>
+  <script defer src="assets/js/config.js?v=40"></script>
+  <script defer src="locales/ar.js?v=40"></script>
+  <script defer src="locales/fr.js?v=40"></script>
+  <script defer src="locales/en.js?v=40"></script>
+  <script defer src="locales/es.js?v=40"></script>
+  <script defer src="assets/js/core.js?v=40"></script>
+  <script defer src="assets/js/affiche.js?v=40"></script>
+  <script defer src="assets/js/export-word.js?v=40"></script>
+  <script defer src="assets/js/export-pdf.js?v=40"></script>
+  <script defer src="assets/js/admin.js?v=40"></script>
 </body>
 </html>

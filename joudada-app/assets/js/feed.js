@@ -1,6 +1,7 @@
 /* ============================================================
-   feed.js — Feed : news publiées par l'admin, réactions emoji,
-   commentaires des utilisateurs connectés.
+   feed.js — Actualités : lecture publique, réactions emoji,
+   commentaires connectés, bouton Actualiser, point rouge non vu.
+   La publication est réservée à l'administration (admin.html).
    ============================================================ */
 
 (function () {
@@ -8,8 +9,15 @@
 
   const NS = window.Joudada;
   const DEFAULT_EMOJIS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F525}", "\u{1F44F}", "\u{1F389}"];
+  const HEART_SVG =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+  const COMMENT_SVG =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>';
   let posts = [];
   let emojis = DEFAULT_EMOJIS.slice();
+  const expandedPosts = {};
+  const openedComments = {};
+  let focusCommentPost = null;
 
   function el(id) {
     return document.getElementById(id);
@@ -27,28 +35,49 @@
     return NS.session && NS.session.get ? NS.session.get() : null;
   }
 
-  function isAdmin() {
-    const user = currentUser();
-    return !!(user && user.role === "admin");
+  function localeCode() {
+    const loc = NS.i18n.locale();
+    return loc === "ar" ? "ar-MA" : loc === "en" ? "en-GB" : "fr-FR";
   }
 
-  function formatDate(iso) {
+  function avatarFor(name) {
+    const str = String(name || "Fiches.ma");
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 6;
+    return "assets/img/avatars/avatar-" + (hash + 1) + ".svg";
+  }
+
+  function relativeTime(iso) {
     if (!iso) return "";
     const d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    const diff = d.getTime() - Date.now();
+    const sec = Math.round(diff / 1000);
+    let rtf = null;
     try {
-      const loc = NS.i18n.locale() === "ar" ? "ar-MA" : NS.i18n.locale() === "en" ? "en-GB" : "fr-FR";
-      return d.toLocaleDateString(loc, { day: "2-digit", month: "short", year: "numeric" }) +
-        " · " +
-        d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+      rtf = new Intl.RelativeTimeFormat(localeCode(), { numeric: "auto" });
     } catch (e) {
-      return String(iso).slice(0, 10);
+      rtf = null;
     }
-  }
-
-  function avatarLetter(name) {
-    const text = String(name || "?").trim();
-    return esc((text.charAt(0) || "?").toUpperCase());
+    if (!rtf) {
+      try {
+        return d.toLocaleDateString(localeCode(), { day: "2-digit", month: "short", year: "numeric" });
+      } catch (e) {
+        return String(iso).slice(0, 10);
+      }
+    }
+    if (Math.abs(sec) < 60) return t("feed.justNow");
+    const minutes = Math.round(sec / 60);
+    if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
+    const hours = Math.round(minutes / 60);
+    if (Math.abs(hours) < 24) return rtf.format(hours, "hour");
+    const days = Math.round(hours / 24);
+    if (Math.abs(days) < 7) return rtf.format(days, "day");
+    const weeks = Math.round(days / 7);
+    if (Math.abs(weeks) < 5) return rtf.format(weeks, "week");
+    const months = Math.round(days / 30);
+    if (Math.abs(months) < 12) return rtf.format(months, "month");
+    return rtf.format(Math.round(days / 365), "year");
   }
 
   async function api(path, options) {
@@ -81,10 +110,10 @@
   function commentHtml(comment) {
     return (
       '<div class="feed-comment">' +
-      '<span class="feed-comment-avatar">' + avatarLetter(comment.author_name) + "</span>" +
+      '<img class="feed-comment-avatar" src="' + esc(avatarFor(comment.author_name)) + '" alt="" width="32" height="32" loading="lazy">' +
       '<div class="feed-comment-body">' +
-      "<strong dir=\"auto\">" + esc(comment.author_name || "Utilisateur") + "</strong>" +
-      "<p dir=\"auto\">" + esc(comment.content || "") + "</p>" +
+      '<strong dir="auto">' + esc(comment.author_name || "Utilisateur") + "</strong>" +
+      '<p dir="auto">' + esc(comment.content || "") + "</p>" +
       "</div>" +
       "</div>"
     );
@@ -94,6 +123,16 @@
     const comments = Array.isArray(post.comments) ? post.comments : [];
     const reactions = Array.isArray(post.reactions) ? post.reactions : [];
     const mine = Array.isArray(post.my_reactions) ? post.my_reactions : [];
+    const liked = mine.indexOf("\u2764\uFE0F") >= 0;
+    const totalReactions = reactions.reduce(function (sum, item) {
+      return sum + (Number(item.count) || 0);
+    }, 0);
+    const fullText = String(post.content || "");
+    const isLong = fullText.length > 260;
+    const expanded = !!expandedPosts[post.id];
+    const shownText = isLong && !expanded ? fullText.slice(0, 260).trim() + "..." : fullText;
+    const commentsOpen = !!openedComments[post.id];
+
     const reactionsHtml = emojis
       .map(function (emoji) {
         const item = reactions.find(function (r) {
@@ -110,24 +149,37 @@
         );
       })
       .join("");
+
     const commentsHtml = comments.length
       ? comments.map(commentHtml).join("")
       : '<span class="feed-no-comments">' + esc(t("feed.noComments")) + "</span>";
+
     return (
       '<article class="feed-post" data-post-id="' + esc(post.id) + '">' +
       '<div class="feed-post-head">' +
-      '<span class="feed-post-avatar">' + avatarLetter(post.author_name) + "</span>" +
+      '<img class="feed-post-avatar" src="' + esc(avatarFor(post.author_name)) + '" alt="" width="44" height="44" loading="lazy">' +
       '<div class="feed-post-meta">' +
       '<strong class="feed-post-author" dir="auto">' + esc(post.author_name || "Ousstadi") + "</strong>" +
-      '<span class="feed-post-date">' + esc(formatDate(post.created_at)) + "</span>" +
+      '<span class="feed-post-sub">' + esc(t("feed.team")) + " · " + esc(relativeTime(post.created_at)) + "</span>" +
       "</div>" +
-      (isAdmin()
-        ? '<button class="feed-post-delete" type="button" data-delete-post="' + esc(post.id) + '">' + esc(t("feed.delete")) + "</button>"
+      "</div>" +
+      '<p class="feed-post-content" dir="auto">' + esc(shownText) + "</p>" +
+      (isLong
+        ? '<button class="feed-see-more" type="button" data-expand-post="' + esc(post.id) + '">' +
+          esc(expanded ? t("feed.seeLess") : t("feed.seeMore")) + "</button>"
         : "") +
-      "</div>" +
-      '<p class="feed-post-content" dir="auto">' + esc(post.content || "") + "</p>" +
       '<div class="feed-reactions" role="group" aria-label="' + esc(t("feed.react")) + '">' + reactionsHtml + "</div>" +
-      '<div class="feed-comments">' +
+      '<div class="feed-post-stats">' +
+      "<span>" + totalReactions + " " + esc(t("feed.likesLabel")) + "</span>" +
+      "<span>" + comments.length + " " + esc(t("feed.commentsLabel")) + "</span>" +
+      "</div>" +
+      '<div class="feed-post-actions">' +
+      '<button class="feed-action-btn' + (liked ? " is-liked" : "") + '" type="button" data-react="' + esc("\u2764\uFE0F") + '" aria-pressed="' + (liked ? "true" : "false") + '">' +
+      HEART_SVG + "<span>" + esc(t("feed.like")) + "</span></button>" +
+      '<button class="feed-action-btn' + (commentsOpen ? " is-open" : "") + '" type="button" data-toggle-comments="' + esc(post.id) + '" aria-expanded="' + (commentsOpen ? "true" : "false") + '">' +
+      COMMENT_SVG + "<span>" + esc(t("feed.commentAction")) + "</span></button>" +
+      "</div>" +
+      '<div class="feed-comments' + (commentsOpen ? " is-open" : "") + '">' +
       '<h3 class="feed-comments-title">' + esc(t("feed.comments")) + " (" + comments.length + ")</h3>" +
       commentsHtml +
       '<form class="feed-comment-form" data-comment-form="' + esc(post.id) + '">' +
@@ -151,18 +203,30 @@
       return;
     }
     list.innerHTML = posts.map(postHtml).join("");
+    if (focusCommentPost) {
+      const input = list.querySelector('[data-comment-form="' + focusCommentPost + '"] input');
+      focusCommentPost = null;
+      if (input) input.focus();
+    }
   }
 
   async function loadFeed() {
     const list = el("feed-list");
-    if (list) list.innerHTML = '<div class="feed-empty">' + esc(t("feed.loading")) + "</div>";
+    const refreshBtn = el("feed-refresh-btn");
+    if (refreshBtn) refreshBtn.disabled = true;
     try {
       const data = await api("/feed");
       posts = Array.isArray(data.posts) ? data.posts : [];
       if (Array.isArray(data.emojis) && data.emojis.length) emojis = data.emojis;
+      if (NS.markFeedSeen) {
+        NS.markFeedSeen(posts[0] && posts[0].created_at ? posts[0].created_at : "");
+      }
       render();
     } catch (err) {
-      if (list) list.innerHTML = '<div class="feed-empty">' + esc(t("feed.error")) + "</div>";
+      if (list && !posts.length) list.innerHTML = '<div class="feed-empty">' + esc(t("feed.error")) + "</div>";
+      else NS.toast((err && err.message) || t("feed.error"), "error");
+    } finally {
+      if (refreshBtn) refreshBtn.disabled = false;
     }
   }
 
@@ -211,6 +275,7 @@
         return p.id === postId;
       });
       if (post && data && data.comment) post.comments = (post.comments || []).concat([data.comment]);
+      openedComments[postId] = true;
       render();
     } catch (err) {
       if (err && err.status === 401) {
@@ -224,20 +289,6 @@
     }
   }
 
-  async function onDelete(postId) {
-    if (!isAdmin()) return;
-    if (!window.confirm(t("feed.deleteConfirm"))) return;
-    try {
-      await api("/feed/" + encodeURIComponent(postId), { method: "DELETE" });
-      posts = posts.filter(function (p) {
-        return p.id !== postId;
-      });
-      render();
-    } catch (err) {
-      NS.toast((err && err.message) || t("feed.error"), "error");
-    }
-  }
-
   function bindEvents() {
     const list = el("feed-list");
     if (list) {
@@ -245,11 +296,23 @@
         const reactBtn = event.target.closest("[data-react]");
         if (reactBtn) {
           const article = reactBtn.closest("[data-post-id]");
-          if (article) onReact(article.getAttribute("data-post-id"), reactBtn.getAttribute("data-react"), reactBtn);
+          if (article) onReact(article.getAttribute("data-post-id"), reactBtn.getAttribute("data-react"));
           return;
         }
-        const deleteBtn = event.target.closest("[data-delete-post]");
-        if (deleteBtn) onDelete(deleteBtn.getAttribute("data-delete-post"));
+        const commentsBtn = event.target.closest("[data-toggle-comments]");
+        if (commentsBtn) {
+          const id = commentsBtn.getAttribute("data-toggle-comments");
+          openedComments[id] = !openedComments[id];
+          if (openedComments[id]) focusCommentPost = id;
+          render();
+          return;
+        }
+        const expandBtn = event.target.closest("[data-expand-post]");
+        if (expandBtn) {
+          const id = expandBtn.getAttribute("data-expand-post");
+          expandedPosts[id] = !expandedPosts[id];
+          render();
+        }
       });
       list.addEventListener("submit", function (event) {
         const form = event.target.closest("[data-comment-form]");
@@ -270,44 +333,18 @@
       });
     }
 
-    const form = el("feed-form");
-    if (form) {
-      form.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        if (!isAdmin()) return;
-        const textarea = el("feed-content");
-        const content = (textarea ? textarea.value : "").trim();
-        if (!content) return;
-        const button = form.querySelector('button[type="submit"]');
-        if (button) button.disabled = true;
-        try {
-          const data = await api("/feed", { method: "POST", body: { content: content } });
-          if (data && data.post) posts.unshift(data.post);
-          if (textarea) textarea.value = "";
-          render();
-          NS.toast(t("feed.published"), "success");
-        } catch (err) {
-          NS.toast((err && err.message) || t("feed.error"), "error");
-        } finally {
-          if (button) button.disabled = false;
-        }
+    const refreshBtn = el("feed-refresh-btn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        loadFeed();
       });
     }
   }
 
   function init() {
-    const composer = el("feed-composer");
-    if (composer && isAdmin()) composer.classList.remove("hidden");
     bindEvents();
     loadFeed();
-    document.addEventListener("joudada:locale", function () {
-      render();
-      if (composer) composer.classList.toggle("hidden", !isAdmin());
-    });
-    document.addEventListener("joudada:fiches-synced", function () {
-      const c = el("feed-composer");
-      if (c && isAdmin()) c.classList.remove("hidden");
-    });
+    document.addEventListener("joudada:locale", render);
   }
 
   NS.ready(init);
