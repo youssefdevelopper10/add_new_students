@@ -12,25 +12,81 @@
     return document.getElementById(id);
   }
 
+  function esc(value) {
+    return NS.escapeHtml(value);
+  }
+
+  function checkIcon() {
+    return NS.icons.check || "";
+  }
+
+  function optionHtml(value, label, active) {
+    return (
+      '<button class="lib-filter-item' + (active ? " is-active" : "") + '" type="button" role="option" ' +
+      'aria-selected="' + (active ? "true" : "false") + '" data-lib-value="' + esc(value) + '">' +
+      "<span>" + esc(label) + "</span>" + (active ? checkIcon() : "") +
+      "</button>"
+    );
+  }
+
+  function closeDropdowns(except) {
+    Array.prototype.forEach.call(document.querySelectorAll(".lib-filter"), function (box) {
+      if (box === except) return;
+      box.classList.remove("is-open");
+      const btn = box.querySelector(".lib-filter-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function setCurrentLabel(menuId, label) {
+    const box = el(menuId);
+    if (!box) return;
+    const current = box.querySelector(".lib-filter-current");
+    if (current) current.textContent = label;
+  }
+
+  function renderLevelMenu() {
+    const levelSel = el("level-filter");
+    const drop = el("level-filter-dropdown");
+    if (!levelSel || !drop) return;
+    const current = levelSel.value || "all";
+    const groups = NS.config.levelGroups || [{ key: "", levels: NS.config.levels || [] }];
+    let html = optionHtml("all", NS.i18n.t("filters.allLevels"), current === "all");
+    groups.forEach(function (group) {
+      if (group.key) {
+        html += '<div class="lib-filter-group">' + esc(NS.i18n.t("cycles." + group.key)) + "</div>";
+      }
+      group.levels.forEach(function (level) {
+        html += optionHtml(level, NS.i18n.t("levels." + level), current === level);
+      });
+    });
+    drop.innerHTML = html;
+    setCurrentLabel("level-filter-menu", current === "all" ? NS.i18n.t("filters.allLevels") : NS.i18n.t("levels." + current));
+  }
+
   /* Le filtre Matière ne propose que les matières du cycle du niveau choisi. */
   function fillSubjectFilter() {
     const levelSel = el("level-filter");
     const subjectSel = el("subject-filter");
+    const drop = el("subject-filter-dropdown");
     if (!levelSel || !subjectSel) return;
 
-    const currentSubject = subjectSel.value || "all";
     const level = levelSel.value || "all";
     const subjects = level !== "all" ? NS.subjectsForLevel(level) : NS.config.subjects || [];
-
-    subjectSel.innerHTML =
-      '<option value="all">' + NS.escapeHtml(NS.i18n.t("filters.allSubjects")) + "</option>" +
-      subjects
-        .map(function (s) {
-          return '<option value="' + s + '">' + NS.escapeHtml(NS.i18n.t("subjects." + s)) + "</option>";
-        })
-        .join("");
-
-    subjectSel.value = currentSubject !== "all" && subjects.indexOf(currentSubject) >= 0 ? currentSubject : "all";
+    if (subjectSel.value !== "all" && subjects.indexOf(subjectSel.value) < 0) {
+      subjectSel.value = "all";
+    }
+    const current = subjectSel.value || "all";
+    if (drop) {
+      drop.innerHTML =
+        optionHtml("all", NS.i18n.t("filters.allSubjects"), current === "all") +
+        subjects
+          .map(function (s) {
+            return optionHtml(s, NS.i18n.t("subjects." + s), current === s);
+          })
+          .join("");
+    }
+    setCurrentLabel("subject-filter-menu", current === "all" ? NS.i18n.t("filters.allSubjects") : NS.i18n.t("subjects." + current));
   }
 
   function fillSelects() {
@@ -39,9 +95,40 @@
     if (!levelSel || !subjectSel) return;
 
     const currentLevel = levelSel.value || "all";
-    levelSel.innerHTML = NS.levelOptionsHtml(true);
-    levelSel.value = currentLevel === "all" || NS.config.levels.indexOf(currentLevel) >= 0 ? currentLevel : "all";
+    if (currentLevel !== "all" && NS.config.levels.indexOf(currentLevel) < 0) {
+      levelSel.value = "all";
+    }
+    renderLevelMenu();
     fillSubjectFilter();
+  }
+
+  function initFilterMenu(menuId, btnId, onSelect) {
+    const box = el(menuId);
+    const btn = el(btnId);
+    const drop = box ? box.querySelector(".lib-filter-dropdown") : null;
+    if (!box || !btn || !drop) return;
+
+    btn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      const willOpen = !box.classList.contains("is-open");
+      closeDropdowns(box);
+      box.classList.toggle("is-open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) {
+        const active = drop.querySelector(".lib-filter-item.is-active");
+        if (active && active.scrollIntoView) {
+          try { active.scrollIntoView({ block: "nearest" }); } catch (e) {}
+        }
+      }
+    });
+
+    drop.addEventListener("click", function (event) {
+      const item = event.target.closest("[data-lib-value]");
+      if (!item) return;
+      event.stopPropagation();
+      closeDropdowns();
+      onSelect(item.getAttribute("data-lib-value") || "all");
+    });
   }
 
   function card(fiche) {
@@ -190,17 +277,30 @@
     loadOfficialLibrary();
 
     const searchInput = el("search-input");
-    const levelSel = el("level-filter");
-    const subjectSel = el("subject-filter");
 
     if (searchInput) searchInput.addEventListener("input", render);
-    if (levelSel) {
-      levelSel.addEventListener("change", function () {
-        fillSubjectFilter();
-        render();
-      });
-    }
-    if (subjectSel) subjectSel.addEventListener("change", render);
+
+    initFilterMenu("level-filter-menu", "level-filter-btn", function (value) {
+      const levelSel = el("level-filter");
+      if (!levelSel) return;
+      levelSel.value = value;
+      renderLevelMenu();
+      fillSubjectFilter();
+      render();
+    });
+    initFilterMenu("subject-filter-menu", "subject-filter-btn", function (value) {
+      const subjectSel = el("subject-filter");
+      if (!subjectSel) return;
+      subjectSel.value = value;
+      fillSubjectFilter();
+      render();
+    });
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest || !event.target.closest(".lib-filter")) closeDropdowns();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeDropdowns();
+    });
 
     const grid = el("fiches-grid");
     if (grid) grid.addEventListener("click", onGridClick);

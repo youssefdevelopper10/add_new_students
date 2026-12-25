@@ -7,8 +7,8 @@
   <meta name="description" content="Bibliothèque de joudadas (fiches pédagogiques) pour le primaire, le collège et le lycée au Maroc : filtrez par niveau et matière, recherchez par objectif et ouvrez la fiche.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=51">
-  <link rel="stylesheet" href="assets/css/print.css?v=51" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=52">
+  <link rel="stylesheet" href="assets/css/print.css?v=52" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -42,12 +42,28 @@
 
         <div class="filters doc-filters">
           <div class="field">
-            <label for="level-filter" data-i18n="filters.level">Niveau</label>
-            <select class="select" id="level-filter"></select>
+            <span class="field-label" id="level-filter-label" data-i18n="filters.level">Niveau</span>
+            <div class="lib-filter" id="level-filter-menu">
+              <input type="hidden" id="level-filter" value="all">
+              <button class="lib-filter-btn" id="level-filter-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="level-filter-label level-filter-current">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg>
+                <span class="lib-filter-current" id="level-filter-current">Tous les niveaux</span>
+                <svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="lib-filter-dropdown" id="level-filter-dropdown" role="listbox" aria-labelledby="level-filter-label"></div>
+            </div>
           </div>
           <div class="field">
-            <label for="subject-filter" data-i18n="filters.subject">Matière</label>
-            <select class="select" id="subject-filter"></select>
+            <span class="field-label" id="subject-filter-label" data-i18n="filters.subject">Matière</span>
+            <div class="lib-filter" id="subject-filter-menu">
+              <input type="hidden" id="subject-filter" value="all">
+              <button class="lib-filter-btn" id="subject-filter-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="subject-filter-label subject-filter-current">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 4.8 7.5 4 4.5 4H3v14h2c2.6 0 4.8.7 7 2.2 2.2-1.5 4.4-2.2 7-2.2h2V4h-1.5c-3 0-5.5.8-7.5 2.5Z"/><path d="M12 6.5V20"/></svg>
+                <span class="lib-filter-current" id="subject-filter-current">Toutes les matières</span>
+                <svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="lib-filter-dropdown" id="subject-filter-dropdown" role="listbox" aria-labelledby="subject-filter-label"></div>
+            </div>
           </div>
         </div>
 
@@ -79,19 +95,19 @@
     <div class="modal-body" id="modal-body"></div>
   </div>
 
-  <script defer src="assets/js/config.js?v=51"></script>
-  <script defer src="locales/ar.js?v=51"></script>
-  <script defer src="locales/fr.js?v=51"></script>
-  <script defer src="locales/en.js?v=51"></script>
-  <script defer src="locales/es.js?v=51"></script>
-  <script defer src="assets/js/core.js?v=51"></script>
-  <script defer src="assets/js/data.js?v=51"></script>
-  <script defer src="assets/js/cloud.js?v=51"></script>
-  <script defer src="assets/js/affiche.js?v=51"></script>
-  <script defer src="assets/js/api.js?v=51"></script>
-  <script defer src="assets/js/export-word.js?v=51"></script>
-  <script defer src="assets/js/export-pdf.js?v=51"></script>
-  <script defer src="assets/js/modal.js?v=51"></script>
-  <script defer src="assets/js/library.js?v=51"></script>
+  <script defer src="assets/js/config.js?v=52"></script>
+  <script defer src="locales/ar.js?v=52"></script>
+  <script defer src="locales/fr.js?v=52"></script>
+  <script defer src="locales/en.js?v=52"></script>
+  <script defer src="locales/es.js?v=52"></script>
+  <script defer src="assets/js/core.js?v=52"></script>
+  <script defer src="assets/js/data.js?v=52"></script>
+  <script defer src="assets/js/cloud.js?v=52"></script>
+  <script defer src="assets/js/affiche.js?v=52"></script>
+  <script defer src="assets/js/api.js?v=52"></script>
+  <script defer src="assets/js/export-word.js?v=52"></script>
+  <script defer src="assets/js/export-pdf.js?v=52"></script>
+  <script defer src="assets/js/modal.js?v=52"></script>
+  <script defer src="assets/js/library.js?v=52"></script>
 </body>
 </html>
