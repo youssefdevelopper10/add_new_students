@@ -341,6 +341,7 @@ window.JOUDADA_LOCALES.fr = {
   "messages.replySend": "Envoyer la réponse",
   "messages.replySent": "Réponse envoyée à l'administrateur.",
   "messages.replyError": "Impossible d'envoyer la réponse.",
+  "messages.new": "Nouveau message",
   "messages.unread": "Non lu",
   "messages.read": "Lu",
 

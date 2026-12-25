@@ -79,6 +79,7 @@
   function render() {
     const container = el("messages-list");
     if (!container) return;
+    if (window.Joudada._notifUnread <= 0) NS.updateMessageBadges(0);
     const count = el("messages-count");
     const pill = el("messages-pill");
     if (count) count.textContent = messages.length;
@@ -168,10 +169,37 @@
     }
   }
 
+  function onNotificationsEvent(event) {
+    const data = event && event.detail ? event.detail : null;
+    if (!data || !Array.isArray(data.notifications)) return;
+    const next = data.notifications;
+    const oldIds = messages.map(function (m) { return m.id; }).join("|");
+    const newIds = next.map(function (m) { return m.id; }).join("|");
+    if (oldIds === newIds) return;
+    messages = next;
+    render();
+    /* Messages affichés à l'écran = vus : on enlève le badge rouge. */
+    const unread = messages.filter(function (m) { return !m.read_at; });
+    if (unread.length) {
+      const now = new Date().toISOString();
+      Promise.all(
+        unread.map(function (m) {
+          return api("/notifications/" + encodeURIComponent(m.id) + "/read", { method: "POST", body: {} }).catch(function () {
+            return null;
+          });
+        })
+      ).then(function () {
+        unread.forEach(function (m) { m.read_at = now; });
+        NS.updateMessageBadges(0);
+      });
+    }
+  }
+
   function init() {
     const container = el("messages-list");
     if (container) container.addEventListener("submit", onSubmit);
     document.addEventListener("joudada:locale", render);
+    document.addEventListener("joudada:notifications", onNotificationsEvent);
     load();
   }
 

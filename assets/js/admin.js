@@ -1028,6 +1028,11 @@ async function init() {
       });
     }
 
+    setInterval(function () {
+      if (document.hidden) return;
+      if (state.tab === "messages") refreshNotifications().catch(function () {});
+    }, 6000);
+
     const expUsers = el("admin-export-users");
     if (expUsers) expUsers.addEventListener("click", function () { downloadCsv("users"); });
     const expFiches = el("admin-export-fiches");

@@ -341,6 +341,7 @@ window.JOUDADA_LOCALES.ar = {
   "messages.replySend": "إرسال الرد",
   "messages.replySent": "تم إرسال الرد إلى المشرف.",
   "messages.replyError": "تعذر إرسال الرد.",
+  "messages.new": "رسالة جديدة",
   "messages.unread": "غير مقروءة",
   "messages.read": "مقروءة",
 
