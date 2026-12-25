@@ -51,7 +51,7 @@
     if (!iso) return "";
     const d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-    const diff = d.getTime() - Date.now();
+    const diff = Math.min(0, d.getTime() - Date.now());
     const sec = Math.round(diff / 1000);
     let rtf = null;
     try {
