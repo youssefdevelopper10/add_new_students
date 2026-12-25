@@ -1858,20 +1858,23 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   pointer-events: none;
 }
 .auth-unmute {
-  position: absolute;
-  inset-block-end: 54px;
-  inset-inline-end: 12px;
-  padding: 7px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--brand-600);
-  color: #fff;
+  background: #fff;
+  color: var(--brand-700);
+  font-family: inherit;
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 10px 24px -10px rgba(20, 10, 34, 0.75);
+  box-shadow: 0 10px 24px -12px rgba(10, 5, 20, 0.7);
+  transition: background 0.15s ease, transform 0.15s ease;
 }
-.auth-unmute:hover { background: var(--brand-700); }
+.auth-unmute:hover { background: var(--brand-50); transform: translateY(-1px); }
 .auth-unmute.hidden { display: none; }
 .auth-intro-copy { padding: 18px clamp(18px, 2.4vw, 26px) 20px; }
 .auth-intro-copy h2 {
