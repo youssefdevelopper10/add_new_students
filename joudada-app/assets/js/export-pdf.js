@@ -39,11 +39,18 @@
     const style = document.createElement("style");
     style.setAttribute("data-pdf-pagination", "1");
     style.textContent =
+      ".pdf-export-clone{padding:16px !important;}" +
+      ".pdf-export-clone .affiche-title{margin-bottom:14px !important;padding-bottom:10px !important;}" +
       ".pdf-export-clone .phase-block,.pdf-export-clone .step-table{" +
       "break-inside:auto !important;page-break-inside:auto !important;}" +
       ".pdf-export-clone .phase-title,.pdf-export-clone .step-table tr," +
       ".pdf-export-clone .fiche-meta-table tr{" +
-      "break-inside:avoid !important;page-break-inside:avoid !important;}";
+      "break-inside:avoid !important;page-break-inside:avoid !important;}" +
+      ".pdf-export-clone .fiche-meta-table td{padding:8px 10px !important;font-size:12.5px !important;}" +
+      ".pdf-export-clone .phase-title{margin:14px 0 8px !important;padding:8px 12px !important;font-size:0.9rem !important;}" +
+      ".pdf-export-clone .step-table th,.pdf-export-clone .step-table td{padding:8px 10px !important;font-size:12.5px !important;}" +
+      ".pdf-export-clone .affiche-notes{margin-top:14px !important;padding:10px 12px !important;font-size:12px !important;}" +
+      ".pdf-export-clone .affiche-footer{margin-top:14px !important;padding-top:10px !important;}";
     document.head.appendChild(style);
   }
 
@@ -144,6 +151,16 @@
       stage = built.stage;
       const clone = built.clone;
       addPaginationStyle();
+      /* Évite une dernière page contenant seulement le pied de page. */
+      try {
+        const pageH = 733 * (279 / 194);
+        const h = clone.getBoundingClientRect().height;
+        if (h > pageH * 1.02) {
+          const rem = h % pageH;
+          const footer = clone.querySelector(".affiche-footer");
+          if (footer && rem > 0 && rem < 90) footer.style.display = "none";
+        }
+      } catch (e) {}
 
       window
         .html2pdf()
