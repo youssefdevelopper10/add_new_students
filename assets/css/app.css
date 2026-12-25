@@ -1740,9 +1740,9 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   border-radius: 14px;
 }
 @media (max-width: 900px) {
-  .settings-grid { display: flex; flex-direction: column; gap: 16px; }
+  .settings-grid { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
   .settings-col { display: contents; }
-  .settings-card { padding: 20px; }
+  .settings-card { width: 100%; padding: 20px; }
   /* Même ordre que sur mobile : Langue, Profil, Mot de passe, Notifications, Données */
   .settings-card-langue { order: 1; }
   .settings-card-profil { order: 2; }
@@ -1880,6 +1880,20 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   border-color: #fde3e3;
 }
 .btn-danger:hover { background: #fee2e2; }
+
+.btn.is-granted {
+  background: #2fb37a;
+  border-color: #2fb37a;
+  color: #fff;
+  box-shadow: 0 14px 26px -12px rgba(47, 179, 122, 0.75);
+}
+.btn.is-granted:hover {
+  background: #259a68;
+  border-color: #259a68;
+  color: #fff;
+  transform: translateY(-1px);
+}
+#notify-status.is-granted { color: #1f8f5f; font-weight: 700; }
 
 .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 999px; }
 .btn-lg { padding: 13px 24px; font-size: 15px; border-radius: 999px; }

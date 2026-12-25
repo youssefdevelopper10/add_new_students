@@ -365,6 +365,11 @@ window.JOUDADA_LOCALES.fr = {
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "Recevoir une notification du navigateur quand l'administrateur t'envoie un message (application ouverte).",
   "settings.notificationsBtn": "Activer les notifications du navigateur",
+  "settings.notificationsActiveBtn": "Notifications activées ✓",
+  "settings.notificationsGranted": "Notifications activées sur cet appareil.",
+  "settings.notificationsDenied": "Notifications bloquées par le navigateur (autorise-les dans les réglages du navigateur).",
+  "settings.notificationsOff": "Notifications non activées.",
+  "settings.notificationsUnsupported": "Les notifications du navigateur ne sont pas prises en charge sur cet appareil.",
   "settings.dataHint": "Efface les fiches et le compte enregistrés sur cet appareil.",
 
   "toast.saved": "Enregistré.",
@@ -376,6 +381,7 @@ window.JOUDADA_LOCALES.fr = {
   "toast.error": "Une erreur est survenue. Réessayez.",
   "toast.favoriteAdded": "Ajouté aux favoris.",
   "toast.favoriteRemoved": "Retiré des favoris.",
+  "toast.notificationsEnabled": "Notifications activées.",
 
   "features.title": "Tout ce qu'il faut pour préparer vos joudadas",
   "features.subtitle": "Une plateforme unique pour chercher, générer, relire et télécharger vos fiches pédagogiques.",
