@@ -39,18 +39,21 @@
     const style = document.createElement("style");
     style.setAttribute("data-pdf-pagination", "1");
     style.textContent =
-      ".pdf-export-clone{padding:16px !important;}" +
-      ".pdf-export-clone .affiche-title{margin-bottom:14px !important;padding-bottom:10px !important;}" +
-      ".pdf-export-clone .phase-block,.pdf-export-clone .step-table{" +
-      "break-inside:auto !important;page-break-inside:auto !important;}" +
-      ".pdf-export-clone .phase-title,.pdf-export-clone .step-table tr," +
-      ".pdf-export-clone .fiche-meta-table tr{" +
-      "break-inside:avoid !important;page-break-inside:avoid !important;}" +
+      ".pdf-export-clone{padding:0 !important;}" +
+      ".pdf-page{width:733px;height:1055px;box-sizing:border-box;padding:16px 16px 18px 16px;" +
+      "overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:#fff;}" +
+      ".pdf-page > *{margin-top:0 !important;margin-bottom:0 !important;flex-shrink:0;}" +
+      ".pdf-export-clone .affiche-title{margin:0 !important;padding-bottom:10px !important;}" +
+      ".pdf-page .phase-title{margin:0 0 6px !important;}" +
+      ".pdf-page .step-table{margin-bottom:0 !important;}" +
+      ".pdf-page .fiche-meta-table{margin:0 !important;}" +
+      ".pdf-page .affiche-notes{margin:0 !important;}" +
+      ".pdf-page .affiche-footer{margin:0 !important;}" +
       ".pdf-export-clone .fiche-meta-table td{padding:8px 10px !important;font-size:12.5px !important;}" +
-      ".pdf-export-clone .phase-title{margin:14px 0 8px !important;padding:8px 12px !important;font-size:0.9rem !important;}" +
+      ".pdf-page .phase-title{padding:8px 12px !important;font-size:0.9rem !important;}" +
       ".pdf-export-clone .step-table th,.pdf-export-clone .step-table td{padding:8px 10px !important;font-size:12.5px !important;}" +
       ".pdf-export-clone .affiche-notes{margin-top:14px !important;padding:10px 12px !important;font-size:12px !important;}" +
-      ".pdf-export-clone .affiche-footer{margin-top:14px !important;padding-top:10px !important;}";
+      ".pdf-export-clone .affiche-footer{padding-top:10px !important;}";
     document.head.appendChild(style);
   }
 
@@ -136,6 +139,83 @@
     return { stage: stage, clone: clone };
   }
 
+  /* Découpe le clone en pages A4 : chaque tableau/phase reste entier sur une page,
+     et les tableaux sont légèrement agrandis (padding des lignes) pour remplir
+     l'espace disponible sans jamais couper un tableau. */
+  function paginateClone(clone) {
+    const PAGE_H = 1055;
+    const PAD_TOP = 16;
+    const PAD_BOTTOM = 18;
+    const CONTENT_H = PAGE_H - PAD_TOP - PAD_BOTTOM - 2;
+    const GAP = 10;
+    const children = Array.prototype.slice.call(clone.children).filter(function (el) {
+      return el.nodeType === 1 && el.tagName !== "STYLE";
+    });
+    if (!children.length) return false;
+
+    clone.style.setProperty("padding", PAD_TOP + "px 16px " + PAD_BOTTOM + "px", "important");
+    const blocks = children.map(function (el) {
+      return { el: el, h: Math.max(1, el.getBoundingClientRect().height) };
+    });
+    clone.style.setProperty("padding", "0", "important");
+
+    for (let i = 0; i < blocks.length; i++) {
+      if (blocks[i].h > CONTENT_H) return false;
+    }
+
+    const pages = [];
+    let cur = [];
+    let used = 0;
+    blocks.forEach(function (block) {
+      const isFooter = block.el.classList.contains("affiche-footer");
+      const add = cur.length ? GAP + block.h : block.h;
+      if (used + add <= CONTENT_H) {
+        cur.push(block);
+        used += add;
+        return;
+      }
+      if (isFooter) return; // pas de page avec seulement le pied de page
+      if (cur.length) {
+        pages.push({ blocks: cur, used: used });
+        cur = [];
+        used = 0;
+      }
+      cur.push(block);
+      used = block.h;
+    });
+    if (cur.length) pages.push({ blocks: cur, used: used });
+    if (!pages.length) return false;
+
+    const frag = document.createDocumentFragment();
+    pages.forEach(function (pageData) {
+      const page = document.createElement("div");
+      page.className = "pdf-page";
+      page.style.gap = GAP + "px";
+      pageData.blocks.forEach(function (b) {
+        page.appendChild(b.el);
+      });
+      const leftover = CONTENT_H - pageData.used;
+      const rows = page.querySelectorAll(".fiche-meta-table tr, .step-table tr");
+      if (rows.length && leftover > 4) {
+        const extra = Math.max(0, Math.min(9, Math.floor((leftover - 4) / (rows.length * 2))));
+        if (extra > 0) {
+          Array.prototype.forEach.call(rows, function (tr) {
+            Array.prototype.forEach.call(tr.children, function (cell) {
+              const cs = window.getComputedStyle(cell);
+              const pt = parseFloat(cs.paddingTop) || 0;
+              const pb = parseFloat(cs.paddingBottom) || 0;
+              cell.style.setProperty("padding-top", (pt + extra) + "px", "important");
+              cell.style.setProperty("padding-bottom", (pb + extra) + "px", "important");
+            });
+          });
+        }
+      }
+      frag.appendChild(page);
+    });
+    clone.appendChild(frag);
+    return true;
+  }
+
   function runHtml2pdf(article, filename) {
     if (!window.html2pdf) {
       fallbackPrint();
@@ -151,16 +231,10 @@
       stage = built.stage;
       const clone = built.clone;
       addPaginationStyle();
-      /* Évite une dernière page contenant seulement le pied de page. */
-      try {
-        const pageH = 733 * (279 / 194);
-        const h = clone.getBoundingClientRect().height;
-        if (h > pageH * 1.02) {
-          const rem = h % pageH;
-          const footer = clone.querySelector(".affiche-footer");
-          if (footer && rem > 0 && rem < 90) footer.style.display = "none";
-        }
-      } catch (e) {}
+      const paginated = paginateClone(clone);
+      if (!paginated) {
+        clone.style.setProperty("padding", "16px", "important");
+      }
 
       window
         .html2pdf()

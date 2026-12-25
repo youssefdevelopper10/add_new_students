@@ -1698,6 +1698,25 @@ async function handleNotificationReply(req: Request, id: string): Promise<Respon
   if (status !== 204 && status !== 200) {
     return json({ error: "Envoi de la réponse impossible.", code: "server_error" }, 503);
   }
+  /* La réponse du client apparaît aussi dans les messages de l'administrateur. */
+  if (!row.reply || row.reply !== message) {
+    const adminRes = await sbFetch("GET", "/rest/v1/profiles?select=id&role=eq.admin&limit=1");
+    const adminRow = adminRes.status === 200 && Array.isArray(adminRes.payload) ? adminRes.payload[0] : null;
+    const adminId = adminRow && adminRow.id ? String(adminRow.id) : "";
+    if (adminId && adminId !== uid) {
+      const authorName = (await feedAuthorName(uid)) || "Utilisateur";
+      await sbFetch(
+        "POST",
+        "/rest/v1/notifications",
+        {
+          user_id: adminId,
+          title: "Réponse de " + authorName,
+          body: message,
+        },
+        { Prefer: "return=minimal" },
+      );
+    }
+  }
   return json({ ok: true, reply: message, replied_at: now, unread_count: await unreadNotificationsCount(uid) });
 }
 
