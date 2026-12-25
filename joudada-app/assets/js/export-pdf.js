@@ -27,6 +27,24 @@
 
   function removeStage(stage) {
     if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+    const style = document.querySelector('style[data-pdf-pagination="1"]');
+    if (style) style.remove();
+  }
+
+  /* Pagination PDF : les phases et tableaux peuvent continuer sur la page
+     suivante (remplit les pages) sans couper une ligne ni un titre de phase. */
+  function addPaginationStyle() {
+    const existing = document.querySelector('style[data-pdf-pagination="1"]');
+    if (existing) existing.remove();
+    const style = document.createElement("style");
+    style.setAttribute("data-pdf-pagination", "1");
+    style.textContent =
+      ".pdf-export-clone .phase-block,.pdf-export-clone .step-table{" +
+      "break-inside:auto !important;page-break-inside:auto !important;}" +
+      ".pdf-export-clone .phase-title,.pdf-export-clone .step-table tr," +
+      ".pdf-export-clone .fiche-meta-table tr{" +
+      "break-inside:avoid !important;page-break-inside:avoid !important;}";
+    document.head.appendChild(style);
   }
 
   /* Arabe : html2canvas casse les liaisons des lettres quand un texte contient
@@ -125,6 +143,7 @@
       const built = buildStage(article);
       stage = built.stage;
       const clone = built.clone;
+      addPaginationStyle();
 
       window
         .html2pdf()
@@ -138,7 +157,7 @@
             backgroundColor: "#ffffff"
           },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"], avoid: [".phase-block", ".step-table tr", ".fiche-meta-table tr"] }
+          pagebreak: { mode: ["css", "legacy"], avoid: [".phase-title", ".step-table tr", ".fiche-meta-table tr"] }
         })
         .from(clone)
         .outputPdf("blob")
