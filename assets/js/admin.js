@@ -15,6 +15,7 @@
     fiches: [],
     library: [],
     notifications: [],
+    feed: [],
     settings: null,
     audit: [],
     period: "30",
@@ -538,7 +539,8 @@
         api("/admin/settings"),
         api("/admin/library"),
         api("/admin/notifications"),
-        api("/admin/audit")
+        api("/admin/audit"),
+        api("/feed")
       ]);
       state.stats = results[0];
       state.users = results[1].users || [];
@@ -547,6 +549,7 @@
       state.library = results[4].fiches || [];
       state.notifications = results[5].notifications || [];
       state.audit = results[6].logs || [];
+      state.feed = results[7].posts || [];
       showContent();
       renderStats();
       renderOverview();
@@ -554,6 +557,7 @@
       renderFiches();
       renderLibrary();
       renderNotifications();
+      renderFeedAdmin();
       fillSettings();
     } catch (err) {
       if (err && (err.status === 401 || err.status === 403)) showDenied();
@@ -854,7 +858,42 @@
     }
   }
 
-  async function init() {
+  // ---------- Actualités (Feed) ----------
+function renderFeedAdmin() {
+  const body = el("admin-feed-list");
+  if (!body) return;
+  const list = state.feed || [];
+  if (!list.length) {
+    body.innerHTML = '<div class="cell-empty">Aucune actualité publiée.</div>';
+    return;
+  }
+  body.innerHTML = list
+    .map(function (post) {
+      const reactions = (post.reactions || []).reduce(function (sum, r) {
+        return sum + (Number(r.count) || 0);
+      }, 0);
+      const comments = (post.comments || []).length;
+      return (
+        '<article class="admin-feed-item" data-feed-id="' + esc(post.id) + '">' +
+        '<div class="admin-feed-item-head">' +
+        "<span><strong>" + esc(post.author_name || "Ousstadi") + "</strong> · " + esc(formatDate(post.created_at, true)) + "</span>" +
+        '<button class="btn btn-danger btn-sm" type="button" data-feed-delete="' + esc(post.id) + '">Supprimer</button>' +
+        "</div>" +
+        '<p class="admin-feed-item-content" dir="auto">' + esc(post.content || "") + "</p>" +
+        '<div class="admin-feed-item-foot"><span>' + reactions + " réaction(s) · " + comments + " commentaire(s)</span></div>" +
+        "</article>"
+      );
+    })
+    .join("");
+}
+
+async function refreshFeedAdmin() {
+  const data = await api("/feed");
+  state.feed = data.posts || [];
+  renderFeedAdmin();
+}
+
+async function init() {
     /* Accès strictement réservé à l'administrateur : tout autre compte est renvoyé. */
     let user = NS.session.get();
     if (!user || user.role !== "admin") {
@@ -903,6 +942,49 @@
     if (refreshLibBtn) refreshLibBtn.addEventListener("click", function () { refreshLibrary().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
     const refreshNotifBtn = el("admin-notifications-refresh");
     if (refreshNotifBtn) refreshNotifBtn.addEventListener("click", function () { refreshNotifications().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
+    const refreshFeedBtn = el("admin-feed-refresh");
+    if (refreshFeedBtn) refreshFeedBtn.addEventListener("click", function () { refreshFeedAdmin().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
+    const feedForm = el("admin-feed-form");
+    if (feedForm) {
+      feedForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const textarea = el("admin-feed-content");
+        const content = (textarea ? textarea.value : "").trim();
+        if (!content) {
+          toast("Écris le message de l'actualité.", "error");
+          return;
+        }
+        const btn = el("admin-feed-publish");
+        if (btn) btn.disabled = true;
+        try {
+          await api("/feed", { method: "POST", body: { content: content } });
+          if (textarea) textarea.value = "";
+          await refreshFeedAdmin();
+          toast("Actualité publiée.", "success");
+        } catch (err) {
+          toast((err && err.message) || "Publication impossible.", "error");
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+    const feedList = el("admin-feed-list");
+    if (feedList) {
+      feedList.addEventListener("click", async function (event) {
+        const btn = event.target.closest("[data-feed-delete]");
+        if (!btn) return;
+        if (!window.confirm("Supprimer cette actualité ?")) return;
+        btn.disabled = true;
+        try {
+          await api("/feed/" + encodeURIComponent(btn.getAttribute("data-feed-delete")), { method: "DELETE" });
+          await refreshFeedAdmin();
+          toast("Actualité supprimée.", "success");
+        } catch (err) {
+          toast((err && err.message) || "Suppression impossible.", "error");
+          btn.disabled = false;
+        }
+      });
+    }
 
     const expUsers = el("admin-export-users");
     if (expUsers) expUsers.addEventListener("click", function () { downloadCsv("users"); });

@@ -306,3 +306,29 @@
   .admin-toolbar .input,
   .admin-toolbar .select { max-width: none; width: 100%; }
 }
+
+.admin-feed-list { display: flex; flex-direction: column; gap: 12px; }
+.admin-feed-item {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+}
+.admin-feed-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.admin-feed-item-content {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-feed-item-foot { color: var(--muted); font-size: 0.76rem; }
