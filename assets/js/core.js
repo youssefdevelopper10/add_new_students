@@ -315,6 +315,24 @@
     gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>'
   };
 
+  /* Traduit le libellé d'unité selon la langue de la fiche :
+     « unite 3 » -> « الوحدة 3 » (ar), « Unité 3 » (fr), « Unit 3 » (en), « Unidad 3 » (es). */
+  const UNIT_WORDS = { ar: "الوحدة", fr: "Unité", en: "Unit", es: "Unidad" };
+  NS.localizeUnit = function (value, lang) {
+    const raw = String(value == null ? "" : value).trim();
+    if (!raw) return "";
+    const target = UNIT_WORDS[lang] ? lang : "fr";
+    const label = UNIT_WORDS[target];
+    const lower = raw.toLowerCase();
+    const match = lower.match(/^(unite|unité|unit|unidad|الوحدة|الوحده|وحدة)(?=$|[\s0-9\u0660-\u0669:.\-–])/);
+    if (match) {
+      const tail = raw.slice(match[1].length).replace(/^[\s:\-–]+/, "").trim();
+      return label + (tail ? " " + tail : "");
+    }
+    if (/^[0-9\u0660-\u0669]+$/.test(raw)) return label + " " + raw;
+    return raw;
+  };
+
   /* Abréviation du nom (ex. « HAMID » -> « HA », « ELMANDILI Aymane » -> « EA »). */
   NS.shortDisplayName = function (name) {
     const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1364,7 +1382,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=36", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=37", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

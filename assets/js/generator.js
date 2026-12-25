@@ -271,7 +271,10 @@
 
     if (el("gen-level")) el("gen-level").value = m.level;
     if (el("gen-subject")) el("gen-subject").value = m.subject;
-    if (el("gen-unit")) el("gen-unit").value = m.unit || "";
+    if (el("gen-unit")) {
+      const unitLang = m.language || (NS.detectLanguage ? NS.detectLanguage({ subject: m.subject, title: m.title, unit: m.unit }) : "fr");
+      el("gen-unit").value = NS.localizeUnit ? NS.localizeUnit(m.unit || "", unitLang) : m.unit || "";
+    }
     if (el("gen-title")) el("gen-title").value = m.title || "";
     if (el("gen-duration")) el("gen-duration").value = m.duration_min || 45;
     if (el("gen-material")) {
@@ -423,6 +426,7 @@
       notes: (el("gen-notes").value || "").trim()
     };
     payload.language = NS.detectLanguage(payload);
+    payload.unit = NS.localizeUnit ? NS.localizeUnit(payload.unit, payload.language) : payload.unit;
 
     const button = el("gen-submit");
     setLoading(button, true);

@@ -17,7 +17,8 @@
     const esc = NS.escapeHtml;
     const isPublic = fiche.visibility === "public";
     const subjectLabel = NS.i18n.t("subjects." + m.subject);
-    const desc = String(c.lecon || m.unit || "").trim() || subjectLabel;
+    const unitText = NS.localizeUnit ? NS.localizeUnit(m.unit || "", m.language || "") : (m.unit || "");
+    const desc = String(c.lecon || unitText || "").trim() || subjectLabel;
 
     return (
       '<article class="doc-card" data-subject="' + esc(m.subject) + '" data-id="' + esc(fiche.id) + '">' +
@@ -36,7 +37,7 @@
       esc(NS.i18n.t(isPublic ? "myfiches.public" : "myfiches.private")) +
       "</span>" +
       '<span class="doc-meta">' + esc(m.duration_min) + " " + esc(NS.i18n.t("common.minutes")) + "</span>" +
-      (m.unit ? '<span class="doc-meta" dir="auto">' + esc(m.unit) + "</span>" : "") +
+      (unitText ? '<span class="doc-meta" dir="auto">' + esc(unitText) + "</span>" : "") +
       '<span class="lang-tag">' + esc(String(m.language || "").toUpperCase()) + "</span>" +
       "</div>" +
       '<div class="myfiche-actions">' +
@@ -61,7 +62,8 @@
     const m = c.meta || {};
     const esc = NS.escapeHtml;
     const subjectLabel = NS.i18n.t("subjects." + m.subject);
-    const desc = String(c.lecon || m.unit || "").trim() || subjectLabel;
+    const unitText = NS.localizeUnit ? NS.localizeUnit(m.unit || "", m.language || "") : (m.unit || "");
+    const desc = String(c.lecon || unitText || "").trim() || subjectLabel;
     const isSeed = NS.data.isSeed(fiche.id);
 
     return (

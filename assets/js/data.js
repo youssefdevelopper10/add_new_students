@@ -244,7 +244,7 @@
       title: (payload.title || "").trim() || "…",
       subjectLabel: NS.i18n.t("subjects." + (payload.subject || "francais"), null, lang),
       levelLabel: NS.i18n.t("levels." + (payload.level || "ce2"), null, lang),
-      unit: (payload.unit || "").trim(),
+      unit: NS.localizeUnit ? NS.localizeUnit((payload.unit || "").trim(), lang) : (payload.unit || "").trim(),
       material: String(payload.material || "").trim().slice(0, 500)
     };
 

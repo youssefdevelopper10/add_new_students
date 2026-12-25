@@ -56,7 +56,7 @@
     const subject = tr("subjects." + m.subject);
     const level = tr("levels." + m.level);
     const duration = m.duration_min + " " + tr("common.minutes");
-    const unit = m.unit || "—";
+    const unit = NS.localizeUnit ? NS.localizeUnit(m.unit || "—", lang) || "—" : m.unit || "—";
     const lecon = c.lecon || m.title;
     const materiel = listText(c.materiel) || "—";
 

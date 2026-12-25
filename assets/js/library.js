@@ -49,7 +49,8 @@
     const m = c.meta || {};
     const esc = NS.escapeHtml;
     const subjectLabel = NS.i18n.t("subjects." + m.subject);
-    const desc = String(c.lecon || c.unit || "").trim() || subjectLabel;
+    const unitText = NS.localizeUnit ? NS.localizeUnit(m.unit || "", m.language || "") : (m.unit || "");
+    const desc = String(c.lecon || unitText || "").trim() || subjectLabel;
 
     return (
       '<article class="doc-card" data-subject="' + esc(m.subject) + '">' +
@@ -66,7 +67,7 @@
       '<span class="badge">' + esc(NS.i18n.t("levels." + m.level)) + "</span>" +
       '<span class="badge badge-soft">' + esc(subjectLabel) + "</span>" +
       '<span class="doc-meta">' + esc(m.duration_min) + " " + esc(NS.i18n.t("common.minutes")) + "</span>" +
-      (m.unit ? '<span class="doc-meta" dir="auto">' + esc(m.unit) + "</span>" : "") +
+      (unitText ? '<span class="doc-meta" dir="auto">' + esc(unitText) + "</span>" : "") +
       '<span class="lang-tag">' + esc(String(m.language || "").toUpperCase()) + "</span>" +
       "</div>" +
       '<a class="btn btn-primary btn-sm doc-card-btn" href="joudada.html?id=' + encodeURIComponent(fiche.id) +
