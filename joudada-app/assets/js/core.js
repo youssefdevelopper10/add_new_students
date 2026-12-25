@@ -1349,6 +1349,7 @@
     if (typeof window !== "undefined" && window.location.protocol === "file:") return Promise.resolve(null);
     return fetch(NS.apiUrl("/api/notifications"), {
       credentials: "same-origin",
+      cache: "no-store",
       headers: NS.authHeaders()
     })
       .then(function (r) {
@@ -1377,18 +1378,14 @@
 
   function showNextNotification() {
     if (document.getElementById("site-notification") || !notifQueue.length) return;
-    const item = notifQueue.shift();
+    notifQueue = [];
     const box = document.createElement("div");
     box.id = "site-notification";
     box.className = "site-notification";
     box.setAttribute("role", "alert");
     box.innerHTML =
-      '<div class="site-notification-label"></div>' +
-      '<div class="site-notification-head"><strong></strong><button type="button" aria-label="Fermer">×</button></div>' +
-      "<p></p>";
-    box.querySelector(".site-notification-label").textContent = i18n.t("messages.new");
-    box.querySelector("strong").textContent = item.title || i18n.t("messages.new");
-    box.querySelector("p").textContent = item.body || "";
+      '<div class="site-notification-head"><strong>' + escapeHtml(i18n.t("messages.new")) +
+      '</strong><button type="button" aria-label="' + escapeHtml(i18n.t("file.close")) + '">×</button></div>';
     box.addEventListener("click", function (event) {
       if (event.target.closest && event.target.closest("button")) return;
       window.location.href = "messages.html";
@@ -1396,35 +1393,15 @@
     const close = function (event) {
       if (event) event.stopPropagation();
       box.remove();
-      if (NS.session.get() || NS.authToken.get()) {
-        fetch(NS.apiUrl("/api/notifications/" + encodeURIComponent(item.id) + "/read"), {
-          method: "POST",
-          credentials: "same-origin",
-          headers: NS.authHeaders()
-        })
-          .then(function (r) {
-            return r.ok ? r.json() : null;
-          })
-          .then(function (data) {
-            if (data && typeof data.unread_count === "number") {
-              NS.updateMessageBadges(data.unread_count);
-            }
-          })
-          .catch(function () {});
-      }
-      showNextNotification();
     };
     box.querySelector("button").addEventListener("click", close);
     document.body.appendChild(box);
-    /* Notification système si l'utilisateur l'a autorisée et ne l'a pas désactivée. */
+    /* Notification système : juste « Nouveau message », sans afficher le contenu. */
     try {
       let disabled = false;
       try { disabled = localStorage.getItem("joudada.notifications_disabled") === "1"; } catch (e) {}
       if (typeof Notification !== "undefined" && Notification.permission === "granted" && !disabled) {
-        new Notification(item.title || "Fiches.ma", {
-          body: item.body || "",
-          icon: "assets/img/logo.svg"
-        });
+        new Notification(i18n.t("messages.new"), { icon: "assets/img/logo.svg" });
       }
     } catch (e) {}
   }
@@ -1547,7 +1524,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=48", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

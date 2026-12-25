@@ -1698,11 +1698,30 @@ async function handleNotificationReply(req: Request, id: string): Promise<Respon
   if (status !== 204 && status !== 200) {
     return json({ error: "Envoi de la réponse impossible.", code: "server_error" }, 503);
   }
-  /* La réponse du client apparaît aussi dans les messages de l'administrateur. */
+  const adminRes = await sbFetch("GET", "/rest/v1/profiles?select=id&role=eq.admin&limit=1");
+  const adminRow = adminRes.status === 200 && Array.isArray(adminRes.payload) ? adminRes.payload[0] : null;
+  const adminId = adminRow && adminRow.id ? String(adminRow.id) : "";
+
+  /* L'admin répond à une réponse d'un client depuis sa page Messages :
+     le message part uniquement au client concerné (created_by = uid du client). */
+  if (adminId && uid === adminId && row.user_id === adminId && row.created_by && String(row.created_by) !== adminId) {
+    const targetUid = String(row.created_by);
+    await sbFetch(
+      "POST",
+      "/rest/v1/notifications",
+      {
+        user_id: targetUid,
+        title: "Réponse de l'administrateur",
+        body: message,
+        created_by: adminId,
+      },
+      { Prefer: "return:minimal" },
+    );
+    return json({ ok: true, reply: message, replied_at: now, unread_count: await unreadNotificationsCount(uid) });
+  }
+
+  /* La réponse du client apparaît uniquement dans les messages de l'administrateur. */
   if (!row.reply || row.reply !== message) {
-    const adminRes = await sbFetch("GET", "/rest/v1/profiles?select=id&role=eq.admin&limit=1");
-    const adminRow = adminRes.status === 200 && Array.isArray(adminRes.payload) ? adminRes.payload[0] : null;
-    const adminId = adminRow && adminRow.id ? String(adminRow.id) : "";
     if (adminId && adminId !== uid) {
       const authorName = (await feedAuthorName(uid)) || "Utilisateur";
       await sbFetch(
@@ -1712,8 +1731,9 @@ async function handleNotificationReply(req: Request, id: string): Promise<Respon
           user_id: adminId,
           title: "Réponse de " + authorName,
           body: message,
+          created_by: uid,
         },
-        { Prefer: "return=minimal" },
+        { Prefer: "return:minimal" },
       );
     }
   }
@@ -1750,10 +1770,17 @@ async function handleAdminNotificationsSend(data: Record<string, any>, adminUid:
   if (!title || !body) return json({ error: "Titre et message requis.", code: "validation.message" }, 400);
   let userIds: string[] = [];
   if (target) {
+    if (target === adminUid) {
+      return json({ error: "Choisis un destinataire autre que l'administrateur.", code: "validation.target" }, 400);
+    }
     userIds = [target];
   } else {
-    const { status, payload } = await sbFetch("GET", "/rest/v1/profiles?select=id");
-    if (status === 200 && Array.isArray(payload)) userIds = payload.map((p: any) => p.id);
+    const { status, payload } = await sbFetch("GET", "/rest/v1/profiles?select=id,role");
+    if (status === 200 && Array.isArray(payload)) {
+      userIds = payload
+        .filter((p: any) => String(p.id) !== String(adminUid) && p.role !== "admin")
+        .map((p: any) => p.id);
+    }
   }
   if (!userIds.length) return json({ error: "Aucun destinataire.", code: "no_recipient" }, 400);
   const rows = userIds.map((uid) => ({
