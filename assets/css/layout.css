@@ -754,8 +754,22 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
 /* Page de connexion / réinitialisation : pas de sidebar */
 body[data-page="auth"] .docs-side { display: none !important; }
 @media (min-width: 701px) {
-  body[data-page="auth"] { display: flex; }
+  body[data-page="auth"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  body[data-page="auth"] > .site-header { display: block; width: 100%; }
   body[data-page="auth"] .topbar { width: 100%; }
+  body[data-page="auth"] > main {
+    flex: 1 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body[data-page="auth"] .auth-wrap { width: 100%; min-height: 0; }
+  body[data-page="auth"] > .site-footer { width: 100%; margin-top: auto; }
 }
 
 main {

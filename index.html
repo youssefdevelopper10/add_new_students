@@ -942,8 +942,22 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
 /* Page de connexion / réinitialisation : pas de sidebar */
 body[data-page="auth"] .docs-side { display: none !important; }
 @media (min-width: 701px) {
-  body[data-page="auth"] { display: flex; }
+  body[data-page="auth"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  body[data-page="auth"] > .site-header { display: block; width: 100%; }
   body[data-page="auth"] .topbar { width: 100%; }
+  body[data-page="auth"] > main {
+    flex: 1 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body[data-page="auth"] .auth-wrap { width: 100%; min-height: 0; }
+  body[data-page="auth"] > .site-footer { width: 100%; margin-top: auto; }
 }
 
 main {
@@ -3533,7 +3547,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=36" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=37" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -3705,15 +3719,15 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=36"></script>
-  <script defer src="locales/ar.js?v=36"></script>
-  <script defer src="locales/fr.js?v=36"></script>
-  <script defer src="locales/en.js?v=36"></script>
-  <script defer src="locales/es.js?v=36"></script>
-  <script defer src="assets/js/core.js?v=36"></script>
-  <script defer src="assets/js/data.js?v=36"></script>
-  <script defer src="assets/js/cloud.js?v=36"></script>
-  <script defer src="assets/js/library.js?v=36"></script>
-  <script defer src="assets/js/reviews.js?v=36"></script>
+  <script defer src="assets/js/config.js?v=37"></script>
+  <script defer src="locales/ar.js?v=37"></script>
+  <script defer src="locales/fr.js?v=37"></script>
+  <script defer src="locales/en.js?v=37"></script>
+  <script defer src="locales/es.js?v=37"></script>
+  <script defer src="assets/js/core.js?v=37"></script>
+  <script defer src="assets/js/data.js?v=37"></script>
+  <script defer src="assets/js/cloud.js?v=37"></script>
+  <script defer src="assets/js/library.js?v=37"></script>
+  <script defer src="assets/js/reviews.js?v=37"></script>
 </body>
 </html>
