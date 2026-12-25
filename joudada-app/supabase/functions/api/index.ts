@@ -1802,6 +1802,155 @@ function randomPassword(): string {
   return Array.from(bytes).map((b) => chars[b % chars.length]).join("");
 }
 
+// ---------- Feed : news admin + réactions + commentaires ----------
+const FEED_EMOJIS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F525}", "\u{1F44F}", "\u{1F389}"];
+
+async function feedAuthorName(uid: string): Promise<string> {
+  const prof = await getProfile(uid);
+  if (prof && prof.full_name) return String(prof.full_name).slice(0, 80);
+  const u = await adminGetUser(uid);
+  const email = (u && u.email) || "";
+  return (email ? email.split("@")[0] : "Utilisateur").slice(0, 80);
+}
+
+function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | null): any {
+  const counts = new Map<string, number>();
+  const mine: string[] = [];
+  for (const r of reactions) {
+    if (r.post_id !== p.id) continue;
+    counts.set(r.emoji, (counts.get(r.emoji) || 0) + 1);
+    if (uid && r.user_id === uid) mine.push(r.emoji);
+  }
+  return {
+    id: p.id,
+    content: p.content || "",
+    author_name: p.author_name || "Ousstadi",
+    created_at: p.created_at || "",
+    reactions: Array.from(counts.entries()).map(([emoji, count]) => ({ emoji, count })),
+    my_reactions: mine,
+    comments: comments
+      .filter((c) => c.post_id === p.id)
+      .map((c) => ({
+        id: c.id,
+        author_name: c.author_name || "Utilisateur",
+        content: c.content || "",
+        created_at: c.created_at || "",
+        mine: !!(uid && c.user_id === uid),
+      })),
+  };
+}
+
+async function handleFeedList(req: Request): Promise<Response> {
+  const uid = await currentUid(req);
+  const [postsRes, reactionsRes, commentsRes] = await Promise.all([
+    sbFetch("GET", "/rest/v1/feed_posts?select=*&order=created_at.desc&limit=50"),
+    sbFetch("GET", "/rest/v1/feed_reactions?select=post_id,user_id,emoji&order=created_at.asc&limit=5000"),
+    sbFetch("GET", "/rest/v1/feed_comments?select=*&order=created_at.asc&limit=5000"),
+  ]);
+  const posts = postsRes.status === 200 && Array.isArray(postsRes.payload) ? postsRes.payload : [];
+  const reactions = reactionsRes.status === 200 && Array.isArray(reactionsRes.payload) ? reactionsRes.payload : [];
+  const comments = commentsRes.status === 200 && Array.isArray(commentsRes.payload) ? commentsRes.payload : [];
+  return json({
+    posts: posts.map((p: any) => feedPostRow(p, reactions, comments, uid)),
+    emojis: FEED_EMOJIS,
+  });
+}
+
+async function handleFeedCreate(req: Request): Promise<Response> {
+  const admin = await requireAdmin(req);
+  if (admin instanceof Response) return admin;
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const content = String(data.content || "").trim().slice(0, 3000);
+  if (!content) return json({ error: "Le message est vide.", code: "validation.feed" }, 400);
+  const authorName = (await feedAuthorName(admin.uid)) || "Ousstadi";
+  const { status, payload } = await sbFetch(
+    "POST",
+    "/rest/v1/feed_posts",
+    { admin_id: admin.uid, author_name: authorName, content },
+    { Prefer: "return=representation" },
+  );
+  const row = status === 201 || status === 200 ? (Array.isArray(payload) ? payload[0] : payload) : null;
+  if (!row || !row.id) return json({ error: "Publication impossible.", code: "server_error" }, 503);
+  return json({ post: feedPostRow(row, [], [], admin.uid) });
+}
+
+async function handleFeedDelete(req: Request, id: string): Promise<Response> {
+  const admin = await requireAdmin(req);
+  if (admin instanceof Response) return admin;
+  const { status } = await sbFetch("DELETE", "/rest/v1/feed_posts?id=eq." + encodeURIComponent(id));
+  if (status !== 204 && status !== 200) return json({ error: "Suppression impossible.", code: "server_error" }, 503);
+  return json({ ok: true });
+}
+
+async function handleFeedReact(req: Request, id: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const emoji = String(data.emoji || "");
+  if (FEED_EMOJIS.indexOf(emoji) < 0) return json({ error: "Réaction invalide.", code: "validation.emoji" }, 400);
+  const postRes = await sbFetch("GET", "/rest/v1/feed_posts?select=id&id=eq." + encodeURIComponent(id) + "&limit=1");
+  const post = postRes.status === 200 && Array.isArray(postRes.payload) ? postRes.payload[0] : null;
+  if (!post) return json({ error: "Publication introuvable.", code: "not_found" }, 404);
+  const existing = await sbFetch(
+    "GET",
+    "/rest/v1/feed_reactions?select=id&post_id=eq." + encodeURIComponent(id) +
+      "&user_id=eq." + encodeURIComponent(uid) + "&emoji=eq." + encodeURIComponent(emoji) + "&limit=1",
+  );
+  const row = existing.status === 200 && Array.isArray(existing.payload) ? existing.payload[0] : null;
+  if (row) {
+    await sbFetch("DELETE", "/rest/v1/feed_reactions?id=eq." + encodeURIComponent(row.id));
+  } else {
+    await sbFetch(
+      "POST",
+      "/rest/v1/feed_reactions",
+      { post_id: id, user_id: uid, emoji },
+      { Prefer: "return=minimal" },
+    );
+  }
+  const rx = await sbFetch("GET", "/rest/v1/feed_reactions?select=user_id,emoji&post_id=eq." + encodeURIComponent(id));
+  const rows = rx.status === 200 && Array.isArray(rx.payload) ? rx.payload : [];
+  const counts = new Map<string, number>();
+  const mine: string[] = [];
+  for (const r of rows) {
+    counts.set(r.emoji, (counts.get(r.emoji) || 0) + 1);
+    if (r.user_id === uid) mine.push(r.emoji);
+  }
+  return json({
+    ok: true,
+    reactions: Array.from(counts.entries()).map(([emoji, count]) => ({ emoji, count })),
+    my_reactions: mine,
+  });
+}
+
+async function handleFeedComment(req: Request, id: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const data = (await req.json().catch(() => ({}))) as Record<string, any>;
+  const content = String(data.content || "").trim().slice(0, 1000);
+  if (!content) return json({ error: "Le commentaire est vide.", code: "validation.comment" }, 400);
+  const postRes = await sbFetch("GET", "/rest/v1/feed_posts?select=id&id=eq." + encodeURIComponent(id) + "&limit=1");
+  const post = postRes.status === 200 && Array.isArray(postRes.payload) ? postRes.payload[0] : null;
+  if (!post) return json({ error: "Publication introuvable.", code: "not_found" }, 404);
+  const authorName = (await feedAuthorName(uid)) || "Utilisateur";
+  const { status, payload } = await sbFetch(
+    "POST",
+    "/rest/v1/feed_comments",
+    { post_id: id, user_id: uid, author_name: authorName, content },
+    { Prefer: "return=representation" },
+  );
+  const row = status === 201 || status === 200 ? (Array.isArray(payload) ? payload[0] : payload) : null;
+  if (!row || !row.id) return json({ error: "Commentaire impossible.", code: "server_error" }, 503);
+  return json({
+    comment: {
+      id: row.id,
+      author_name: row.author_name || authorName,
+      content: row.content || content,
+      created_at: row.created_at || "",
+      mine: true,
+    },
+  });
+}
+
 // ---------- Routeur ----------
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -1865,6 +2014,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const notifReplyMatch = path.match(/^\/notifications\/([^/]+)\/reply$/);
     if (req.method === "POST" && notifReplyMatch) {
       return await handleNotificationReply(req, decodeURIComponent(notifReplyMatch[1]));
+    }
+
+    // Feed public (lecture) + publication admin + réactions/commentaires connectés
+    if (req.method === "GET" && path === "/feed") return await handleFeedList(req);
+    if (req.method === "POST" && path === "/feed") return await handleFeedCreate(req);
+    const feedReactMatch = path.match(/^\/feed\/([^/]+)\/react$/);
+    if (req.method === "POST" && feedReactMatch) {
+      return await handleFeedReact(req, decodeURIComponent(feedReactMatch[1]));
+    }
+    const feedCommentMatch = path.match(/^\/feed\/([^/]+)\/comment$/);
+    if (req.method === "POST" && feedCommentMatch) {
+      return await handleFeedComment(req, decodeURIComponent(feedCommentMatch[1]));
+    }
+    const feedDeleteMatch = path.match(/^\/feed\/([^/]+)$/);
+    if (req.method === "DELETE" && feedDeleteMatch) {
+      return await handleFeedDelete(req, decodeURIComponent(feedDeleteMatch[1]));
     }
 
     // ---------- Routes admin ----------

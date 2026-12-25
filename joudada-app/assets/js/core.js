@@ -308,6 +308,7 @@
     user: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     mail: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
     bell: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+    feed: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>',
     chevronDown: '<svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
     logout: '<svg class="icon icon-directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
     shield: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -334,6 +335,7 @@
       { href: "generator.html", key: "nav.generator", id: "generator", icon: NS.icons.sparkles },
       { href: "bibliotheque.html", key: "nav.library", id: "library", icon: NS.icons.library },
       { href: "mes-fiches.html", key: "nav.myfiches", id: "myfiches", icon: NS.icons.file },
+      { href: "feed.html", key: "nav.feed", id: "feed", icon: NS.icons.feed },
       { href: "messages.html", key: "nav.messages", id: "messages", icon: NS.icons.mail }
     ];
 
@@ -1362,7 +1364,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=35", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=36", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

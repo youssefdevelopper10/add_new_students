@@ -994,6 +994,157 @@ body.has-gate { overflow: hidden; }
   .reviews-grid { grid-template-columns: 1fr; }
 }
 
+/* ---------- Page Feed ---------- */
+.feed-layout {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.feed-composer {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+}
+.feed-composer h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.feed-composer h2 .icon { width: 19px; height: 19px; color: var(--brand-600); }
+.feed-composer .textarea { min-height: 92px; resize: vertical; }
+.feed-composer-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.feed-list { display: flex; flex-direction: column; gap: 14px; }
+.feed-post {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+}
+.feed-post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.feed-post-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.feed-post-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.feed-post-author { color: var(--ink); font-size: 0.86rem; font-weight: 800; overflow-wrap: anywhere; }
+.feed-post-date { color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+.feed-post-delete {
+  border: 0;
+  background: transparent;
+  color: #b42318;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 5px 7px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.feed-post-delete:hover { background: #fef2f2; }
+.feed-post-content {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feed-reactions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.feed-reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.feed-reaction-btn:hover { background: var(--brand-50); border-color: var(--brand-200); }
+.feed-reaction-btn.is-mine {
+  background: var(--brand-50);
+  border-color: var(--brand-300);
+  color: var(--brand-700);
+  font-weight: 700;
+}
+.feed-reaction-btn .count { font-size: 0.74rem; font-weight: 700; }
+.feed-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.feed-comments-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.feed-no-comments { color: var(--muted); font-size: 0.78rem; }
+.feed-comment { display: flex; align-items: flex-start; gap: 8px; }
+.feed-comment-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.feed-comment-body { min-width: 0; padding: 7px 11px; border-radius: 12px; background: var(--brand-50); }
+.feed-comment-body strong { display: block; color: var(--brand-800); font-size: 0.74rem; font-weight: 800; }
+.feed-comment-body p {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feed-comment-form { display: flex; gap: 8px; margin-top: 2px; }
+.feed-comment-form .input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 0.84rem; }
+.feed-comment-form .btn { flex-shrink: 0; padding: 9px 14px; font-size: 0.8rem; }
+.feed-empty {
+  padding: 24px;
+  border: 1px dashed #d9cdeb;
+  border-radius: 16px;
+  background: #fbf9fe;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .feed-comment-form { flex-direction: column; }
+  .feed-comment-form .btn { width: 100%; }
+}
+
 /* ---------- Page Profil ---------- */
 .profile-hero {
   padding: 20px 22px;
