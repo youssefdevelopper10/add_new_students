@@ -148,7 +148,8 @@
     }
 
     const styles =
-      "body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:11pt;color:#222;line-height:1.5;}" +
+      "@page{size:A4 portrait;margin:1.5cm;}" +
+      "body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:11pt;color:#222;line-height:1.5;margin:0;}" +
       "h1{font-size:20pt;margin:0 0 14pt;color:#222;}" +
       ".brand{font-size:9pt;color:" + accent + ";font-weight:bold;letter-spacing:1px;}" +
       ".brand small{color:#7a6f88;font-weight:normal;letter-spacing:0;}" +
@@ -166,7 +167,7 @@
       designCss;
 
     const bodyHtml =
-      '<div class="brand">fiche.ma <small>— ' + esc(tr("brand.parent")) + "</small></div>" +
+      '<div class="brand">Fiches.ma <small>— ' + esc(tr("brand.parent")) + "</small></div>" +
       "<h1>" + esc(tr("joudada.ficheTitle")) + " : " + esc(m.title) + "</h1>" +
       '<table class="meta"><tbody>' +
       "<tr>" +
@@ -206,15 +207,20 @@
       "</body></html>";
 
     const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = safeName(m.title) + ".doc";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () {
-      URL.revokeObjectURL(url);
-    }, 1500);
+    const filename = safeName(m.title) + ".doc";
+    if (NS.deliverFile) {
+      NS.deliverFile(blob, filename, "application/msword");
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 30000);
+    }
   };
 })();

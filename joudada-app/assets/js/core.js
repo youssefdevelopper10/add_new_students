@@ -333,6 +333,97 @@
     return raw;
   };
 
+  /* Téléchargement fiable PC + mobile (PDF / Word).
+     Sur téléphone : fenêtre avec bouton Télécharger (vrai geste utilisateur),
+     Partager (Web Share API) et Ouvrir. Sur PC : téléchargement direct. */
+  function triggerAnchorDownload(url, filename) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.rel = "noopener";
+    link.style.position = "fixed";
+    link.style.left = "-9999px";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () {
+      link.remove();
+    }, 1200);
+  }
+
+  NS.deliverFile = function (blob, filename, mime) {
+    if (!blob) return;
+    const type = mime || blob.type || "application/octet-stream";
+    let file = null;
+    try {
+      if (typeof File !== "undefined") file = new File([blob], filename, { type: type });
+    } catch (e) {
+      file = null;
+    }
+    const ua = (navigator && navigator.userAgent) || "";
+    const mobile =
+      /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua) ||
+      (navigator && navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+    const url = URL.createObjectURL(blob);
+
+    if (!mobile) {
+      triggerAnchorDownload(url, filename);
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 60000);
+      return;
+    }
+
+    const existing = document.getElementById("file-ready-modal");
+    if (existing) existing.remove();
+    const canShare = !!(file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] })));
+    const overlay = document.createElement("div");
+    overlay.id = "file-ready-modal";
+    overlay.className = "auth-gate file-ready-gate";
+    overlay.innerHTML =
+      '<div class="auth-gate-card file-ready-card" role="dialog" aria-modal="true" aria-label="' + escapeHtml(i18n.t("file.readyTitle")) + '">' +
+      '<button class="file-ready-close" type="button" data-file-close aria-label="' + escapeHtml(i18n.t("file.close")) + '">✕</button>' +
+      '<div class="auth-gate-icon" aria-hidden="true">' + NS.icons.download + "</div>" +
+      "<h2>" + escapeHtml(i18n.t("file.readyTitle")) + "</h2>" +
+      "<p>" + escapeHtml(i18n.t("file.readySubtitle")) + "</p>" +
+      '<div class="file-ready-name" dir="auto">' + escapeHtml(filename) + "</div>" +
+      '<div class="file-ready-actions">' +
+      '<a class="btn btn-primary btn-block" id="file-ready-download" href="' + url + '" download="' + escapeHtml(filename) + '">' +
+      escapeHtml(i18n.t("file.download")) + "</a>" +
+      (canShare
+        ? '<button class="btn btn-secondary btn-block" id="file-ready-share" type="button">' + escapeHtml(i18n.t("file.share")) + "</button>"
+        : "") +
+      '<a class="btn btn-secondary btn-block" id="file-ready-open" href="' + url + '" target="_blank" rel="noopener">' +
+      escapeHtml(i18n.t("file.open")) + "</a>" +
+      '<button class="btn btn-ghost btn-sm" type="button" data-file-close>' + escapeHtml(i18n.t("file.close")) + "</button>" +
+      "</div>" +
+      "</div>";
+    document.body.appendChild(overlay);
+    document.body.classList.add("modal-open");
+    const close = function () {
+      overlay.remove();
+      document.body.classList.remove("modal-open");
+    };
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay || (event.target.closest && event.target.closest("[data-file-close]"))) close();
+    });
+    const downloadLink = overlay.querySelector("#file-ready-download");
+    if (downloadLink) {
+      downloadLink.addEventListener("click", function () {
+        setTimeout(close, 700);
+      });
+    }
+    const shareBtn = overlay.querySelector("#file-ready-share");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        if (!file) return;
+        navigator.share({ files: [file], title: filename }).then(close).catch(function () {});
+      });
+    }
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 120000);
+  };
+
   /* Abréviation du nom (ex. « HAMID » -> « HA », « ELMANDILI Aymane » -> « EA »). */
   NS.shortDisplayName = function (name) {
     const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1421,7 +1512,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=40", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=41", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

@@ -371,6 +371,13 @@ window.JOUDADA_LOCALES.ar = {
   "feed.refresh": "تحديث",
   "feed.justNow": "الآن",
 
+  "file.readyTitle": "ملفك جاهز",
+  "file.readySubtitle": "اضغط على تنزيل لحفظ الملف على هاتفك.",
+  "file.download": "تنزيل",
+  "file.share": "مشاركة",
+  "file.open": "فتح / طباعة",
+  "file.close": "إغلاق",
+
   "settings.title": "الإعدادات",
   "settings.subtitle": "اللغة والملف الشخصي والبيانات.",
   "settings.language": "اللغة",

@@ -371,6 +371,13 @@ window.JOUDADA_LOCALES.en = {
   "feed.refresh": "Refresh",
   "feed.justNow": "just now",
 
+  "file.readyTitle": "Your file is ready",
+  "file.readySubtitle": "Tap Download to save the file on your phone.",
+  "file.download": "Download",
+  "file.share": "Share",
+  "file.open": "Open / Print",
+  "file.close": "Close",
+
   "settings.title": "Settings",
   "settings.subtitle": "Language, profile and data.",
   "settings.language": "Language",
