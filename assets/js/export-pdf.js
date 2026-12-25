@@ -205,11 +205,9 @@
         if (extra > 0) {
           Array.prototype.forEach.call(rows, function (tr) {
             Array.prototype.forEach.call(tr.children, function (cell) {
-              const cs = window.getComputedStyle(cell);
-              const pt = parseFloat(cs.paddingTop) || 0;
-              const pb = parseFloat(cs.paddingBottom) || 0;
-              cell.style.setProperty("padding-top", (pt + extra) + "px", "important");
-              cell.style.setProperty("padding-bottom", (pb + extra) + "px", "important");
+              /* Padding de base des cellules PDF = 8px (haut/bas). */
+              cell.style.setProperty("padding-top", (8 + extra) + "px", "important");
+              cell.style.setProperty("padding-bottom", (8 + extra) + "px", "important");
             });
           });
         }
