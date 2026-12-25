@@ -365,6 +365,11 @@ window.JOUDADA_LOCALES.ar = {
   "settings.notifications": "الإشعارات",
   "settings.notificationsHint": "احصل على إشعار من المتصفح عندما يرسل لك المشرف رسالة (التطبيق مفتوح).",
   "settings.notificationsBtn": "تفعيل إشعارات المتصفح",
+  "settings.notificationsActiveBtn": "الإشعارات مفعّلة ✓",
+  "settings.notificationsGranted": "الإشعارات مفعّلة على هذا الجهاز.",
+  "settings.notificationsDenied": "الإشعارات محظورة من المتصفح (اسمح بها في إعدادات المتصفح).",
+  "settings.notificationsOff": "الإشعارات غير مفعّلة.",
+  "settings.notificationsUnsupported": "إشعارات المتصفح غير مدعومة على هذا الجهاز.",
   "settings.dataHint": "يحذف الجذاذات والحساب المحفوظين على هذا الجهاز.",
 
   "toast.saved": "تم الحفظ.",
@@ -376,6 +381,7 @@ window.JOUDADA_LOCALES.ar = {
   "toast.error": "حدث خطأ. حاول مرة أخرى.",
   "toast.favoriteAdded": "أضيفت للمفضلة.",
   "toast.favoriteRemoved": "أزيلت من المفضلة.",
+  "toast.notificationsEnabled": "تم تفعيل الإشعارات.",
 
   "features.title": "كل ما تحتاجه لإعداد جذاذاتك",
   "features.subtitle": "منصة واحدة للبحث عن الجذاذات وإنشائها ومراجعتها وتنزيلها.",

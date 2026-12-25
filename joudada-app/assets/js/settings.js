@@ -118,27 +118,32 @@
     const supported = typeof window !== "undefined" && "Notification" in window;
     if (!supported) {
       if (button) button.disabled = true;
-      if (status) status.textContent = "Les notifications du navigateur ne sont pas prises en charge sur cet appareil.";
+      if (status) status.textContent = NS.i18n.t("settings.notificationsUnsupported");
       return;
     }
     const update = function () {
-      if (!status) return;
-      if (Notification.permission === "granted") {
-        status.textContent = "Notifications activées sur cet appareil.";
-        if (button) button.textContent = "Notifications activées ✓";
-      } else if (Notification.permission === "denied") {
-        status.textContent = "Notifications bloquées par le navigateur (autorise-les dans les réglages du navigateur).";
-      } else {
-        status.textContent = "Notifications non activées.";
+      const granted = Notification.permission === "granted";
+      if (status) {
+        status.classList.toggle("is-granted", granted);
+        if (granted) status.textContent = NS.i18n.t("settings.notificationsGranted");
+        else if (Notification.permission === "denied") status.textContent = NS.i18n.t("settings.notificationsDenied");
+        else status.textContent = NS.i18n.t("settings.notificationsOff");
+      }
+      if (button) {
+        button.classList.toggle("is-granted", granted);
+        button.textContent = granted
+          ? NS.i18n.t("settings.notificationsActiveBtn")
+          : NS.i18n.t("settings.notificationsBtn");
       }
     };
     update();
+    document.addEventListener("joudada:locale", update);
     if (button) {
       button.addEventListener("click", function () {
         Notification.requestPermission().then(function () {
           update();
           if (Notification.permission === "granted") {
-            NS.toast("Notifications activées.", "success");
+            NS.toast(NS.i18n.t("toast.notificationsEnabled"), "success");
           }
         }).catch(function () {});
       });

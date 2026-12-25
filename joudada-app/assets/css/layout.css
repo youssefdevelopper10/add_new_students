@@ -1562,9 +1562,9 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   border-radius: 14px;
 }
 @media (max-width: 900px) {
-  .settings-grid { display: flex; flex-direction: column; gap: 16px; }
+  .settings-grid { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
   .settings-col { display: contents; }
-  .settings-card { padding: 20px; }
+  .settings-card { width: 100%; padding: 20px; }
   /* Même ordre que sur mobile : Langue, Profil, Mot de passe, Notifications, Données */
   .settings-card-langue { order: 1; }
   .settings-card-profil { order: 2; }
