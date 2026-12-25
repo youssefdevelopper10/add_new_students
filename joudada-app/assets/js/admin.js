@@ -441,31 +441,73 @@
     const s = data.stats || {};
     const tokens = s.tokens || {};
     const fiches = data.fiches || [];
+    const isAdmin = u.role === "admin";
+    const paid = u.paid || isAdmin;
+    const initials = String(u.name || u.email || "?").trim().charAt(0).toUpperCase() || "?";
+    const roleLabel = isAdmin ? "Administrateur" : "Professeur";
+    const infoRows = [
+      ["Nom", esc(u.name || "—")],
+      ["E-mail", esc(u.email || "—")],
+      ["École", esc(u.school || "—")],
+      ["Rôle", '<span class="admin-detail-badge is-role">' + esc(roleLabel) + "</span>"],
+      ["Statut", '<span class="admin-detail-badge ' + (u.suspended ? "is-danger" : "is-ok") + '">' + (u.suspended ? "Suspendu" : "Actif") + "</span>"],
+      ["Payé / activé", '<span class="admin-detail-badge ' + (paid ? "is-ok" : "is-muted") + '">' + (paid ? "Oui" : "Non") + "</span>"],
+      ["Inscription", esc(formatDate(u.created_at))],
+      ["Dernière connexion", u.last_sign_in_at ? esc(formatDate(u.last_sign_in_at, true)) : "—"]
+    ];
+    if (u.suspended && u.blocked_message) infoRows.push(["Message de blocage", esc(u.blocked_message)]);
+    const fichesHtml = fiches.length
+      ? '<div class="admin-detail-table-wrap"><table class="admin-detail-table admin-detail-fiches">' +
+        "<thead><tr><th>Titre</th><th>Date</th><th>Visibilité</th><th></th></tr></thead><tbody>" +
+        fiches.map(function (f) {
+          const m = ficheMeta(f);
+          return (
+            "<tr>" +
+            "<td><strong>" + esc(m.title || "Sans titre") + "</strong></td>" +
+            "<td>" + esc(formatDate(f.updated_at || f.created_at)) + "</td>" +
+            '<td><span class="admin-detail-badge ' + (f.visibility === "public" ? "is-ok" : "is-muted") + '">' +
+            (f.visibility === "public" ? "Publique" : "Privée") + "</span></td>" +
+            '<td class="admin-detail-action"><button class="btn btn-secondary btn-sm" type="button" data-detail-view="' + esc(f.id) + '">Voir</button></td>' +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody></table></div>"
+      : '<p class="hint">Aucune fiche.</p>';
     body.innerHTML =
-      '<div class="admin-detail-grid">' +
-      '<div class="admin-detail-box"><span>Nom</span><strong>' + esc(u.name || "—") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>E-mail</span><strong>' + esc(u.email || "—") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>École</span><strong>' + esc(u.school || "—") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>Rôle</span><strong>' + (u.role === "admin" ? "Admin" : "Professeur") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>Statut</span><strong>' + (u.suspended ? "Suspendu" : "Actif") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>Payé / activé</span><strong>' + (u.paid || u.role === "admin" ? "Oui" : "Non") + "</strong></div>" +
-      '<div class="admin-detail-box"><span>Inscription</span><strong>' + esc(formatDate(u.created_at)) + "</strong></div>" +
+      '<div class="admin-detail-card">' +
+      '<div class="admin-detail-hero">' +
+      '<span class="admin-detail-avatar" aria-hidden="true">' + esc(initials) + "</span>" +
+      '<div class="admin-detail-hero-text">' +
+      "<strong>" + esc(u.name || "—") + "</strong>" +
+      "<span>" + esc(u.email || "") + "</span>" +
       "</div>" +
-      '<div class="admin-detail-grid">' +
-      '<div class="admin-detail-box"><span>Générations</span><strong>' + fmt(s.generations) + "</strong></div>" +
-      '<div class="admin-detail-box"><span>Tokens</span><strong>' + fmt(tokens.total) + '</strong><span style="text-transform:none;letter-spacing:0;font-weight:600">Entrée ' + fmt(tokens.prompt) + " · Sortie " + fmt(tokens.completion) + "</span></div>" +
-      '<div class="admin-detail-box"><span>Coût estimé</span><strong>$' + Number(s.costUsd || 0).toFixed(4) + '</strong><span style="text-transform:none;letter-spacing:0;font-weight:600">≈ ' + (Number(s.costUsd || 0) * 10).toFixed(2) + " MAD</span></div>" +
+      '<div class="admin-detail-hero-badges">' +
+      '<span class="admin-detail-badge is-role">' + esc(roleLabel) + "</span>" +
+      '<span class="admin-detail-badge ' + (u.suspended ? "is-danger" : "is-ok") + '">' + (u.suspended ? "Suspendu" : "Actif") + "</span>" +
+      '<span class="admin-detail-badge ' + (paid ? "is-ok" : "is-muted") + '">' + (paid ? "Payé / activé" : "Non payé") + "</span>" +
       "</div>" +
-      (u.last_sign_in_at ? '<p class="hint">Dernière connexion : ' + esc(formatDate(u.last_sign_in_at, true)) + "</p>" : "") +
-      (u.suspended && u.blocked_message ? '<p class="hint">Message de blocage : ' + esc(u.blocked_message) + "</p>" : "") +
+      "</div>" +
+      '<div class="admin-detail-block">' +
+      '<h3 class="admin-detail-section">Informations du compte</h3>' +
+      '<div class="admin-detail-table-wrap"><table class="admin-detail-table"><tbody>' +
+      infoRows.map(function (row) {
+        return "<tr><th>" + row[0] + "</th><td>" + row[1] + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>" +
+      "</div>" +
+      '<div class="admin-detail-block">' +
+      '<h3 class="admin-detail-section">Activité &amp; statistiques</h3>' +
+      '<div class="admin-detail-table-wrap"><table class="admin-detail-table"><tbody>' +
+      "<tr><th>Générations</th><td><strong>" + fmt(s.generations) + "</strong></td></tr>" +
+      "<tr><th>Tokens</th><td><strong>" + fmt(tokens.total) + '</strong><span class="admin-detail-note">Entrée ' + fmt(tokens.prompt) + " · Sortie " + fmt(tokens.completion) + "</span></td></tr>" +
+      "<tr><th>Coût estimé</th><td><strong>$" + Number(s.costUsd || 0).toFixed(4) + '</strong><span class="admin-detail-note">≈ ' + (Number(s.costUsd || 0) * 10).toFixed(2) + " MAD</span></td></tr>" +
+      "</tbody></table></div>" +
+      "</div>" +
+      '<div class="admin-detail-block">' +
       '<h3 class="admin-detail-section">Fiches (' + fiches.length + ")</h3>" +
-      (fiches.length
-        ? '<div class="admin-detail-list">' + fiches.map(function (f) {
-            const m = ficheMeta(f);
-            const open = '<button class="btn btn-secondary btn-sm" type="button" data-detail-view="' + esc(f.id) + '">Voir</button>';
-            return '<div class="admin-detail-item"><span><strong>' + esc(m.title || "Sans titre") + "</strong> · " + esc(formatDate(f.updated_at || f.created_at)) + " · " + (f.visibility === "public" ? "Publique" : "Privée") + "</span>" + open + "</div>";
-          }).join("") + "</div>"
-        : '<p class="hint">Aucune fiche.</p>');
+      fichesHtml +
+      "</div>" +
+      "</div>";
     body._fiches = fiches;
     modal.hidden = false;
     document.body.classList.add("modal-open");
