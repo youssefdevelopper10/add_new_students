@@ -749,6 +749,7 @@
     if (logout) {
       logout.addEventListener("click", function () {
         function finish() {
+          try { localStorage.setItem("joudada.intro_seen", "1"); } catch (e) {}
           NS.authToken.clear();
           NS.session.clear();
           NS._notifications = [];
@@ -850,6 +851,7 @@
             if (NS.cloud) NS.cloud.sync();
           }
         } else if (cached || NS.authToken.get()) {
+          try { localStorage.setItem("joudada.intro_seen", "1"); } catch (e) {}
           NS.authToken.clear();
           NS.session.clear();
           NS._notifications = [];
@@ -1524,7 +1526,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=48", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=49", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

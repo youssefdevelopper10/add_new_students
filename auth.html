@@ -7,8 +7,8 @@
   <meta name="description" content="Connexion et création de compte Fiches.ma.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=50">
-  <link rel="stylesheet" href="assets/css/print.css?v=50" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=51">
+  <link rel="stylesheet" href="assets/css/print.css?v=51" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -18,7 +18,20 @@
 
   <main id="main" class="container">
     <div class="auth-wrap">
-      <div class="auth-card">
+      <div class="auth-layout" id="auth-layout">
+        <section class="auth-intro hidden" id="auth-intro" aria-label="Fiches.ma">
+          <div class="auth-intro-media">
+            <video id="auth-video" controls muted loop playsinline preload="none" poster="assets/video/promo-poster.jpg" width="1280" height="720"></video>
+            <span class="auth-intro-badge" data-i18n="auth.videoBadge">Vidéo de présentation</span>
+            <button class="auth-unmute" id="auth-unmute" type="button" data-i18n="auth.unmute">Activer le son</button>
+          </div>
+          <div class="auth-intro-copy">
+            <h2 data-i18n="auth.videoTitle">Bienvenue sur Fiches.ma</h2>
+            <p data-i18n="auth.videoText">Découvrez comment créer vos fiches pédagogiques en quelques secondes.</p>
+          </div>
+        </section>
+
+        <div class="auth-card">
         <div class="pill-row" style="margin-bottom:16px">
           <button class="btn btn-sm btn-secondary" id="tab-login" type="button" data-i18n="auth.loginTitle">Connexion</button>
           <button class="btn btn-sm btn-ghost" id="tab-signup" type="button" data-i18n="auth.signupTitle">Créer un compte</button>
@@ -70,18 +83,19 @@
           <button class="link-btn" id="back-to-login" type="button" data-i18n="auth.backToLogin">Retour à la connexion</button>
         </form>
 
-        <p id="auth-error" class="notice hidden" style="background:var(--danger-soft);border-color:#fecaca;color:#991b1b;margin-top:16px"></p>
+          <p id="auth-error" class="notice hidden" style="background:var(--danger-soft);border-color:#fecaca;color:#991b1b;margin-top:16px"></p>
+        </div>
       </div>
     </div>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=50"></script>
-  <script defer src="locales/ar.js?v=50"></script>
-  <script defer src="locales/fr.js?v=50"></script>
-  <script defer src="locales/en.js?v=50"></script>
-  <script defer src="assets/js/core.js?v=50"></script>
-  <script defer src="assets/js/auth.js?v=50"></script>
+  <script defer src="assets/js/config.js?v=51"></script>
+  <script defer src="locales/ar.js?v=51"></script>
+  <script defer src="locales/fr.js?v=51"></script>
+  <script defer src="locales/en.js?v=51"></script>
+  <script defer src="assets/js/core.js?v=51"></script>
+  <script defer src="assets/js/auth.js?v=51"></script>
 </body>
 </html>

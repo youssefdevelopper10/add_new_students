@@ -302,6 +302,10 @@ window.JOUDADA_LOCALES.fr = {
   "auth.forgotSent": "Si un compte existe avec cet e-mail, un lien de réinitialisation vient d'être envoyé.",
   "auth.backToLogin": "Retour à la connexion",
 
+  "auth.videoBadge": "Vidéo de présentation",
+  "auth.unmute": "Activer le son",
+  "auth.videoTitle": "Bienvenue sur Fiches.ma",
+  "auth.videoText": "Découvrez comment créer vos fiches pédagogiques en quelques secondes.",
   "auth.loginTitle": "Connexion",
   "auth.signupTitle": "Créer un compte",
   "auth.loginSubtitle": "Accédez à vos fiches.",

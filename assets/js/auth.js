@@ -9,6 +9,65 @@
 
   let mode = "login";
   let signupsClosed = false;
+  const INTRO_SEEN_KEY = "joudada.intro_seen";
+
+  function markIntroSeen() {
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch (e) {}
+  }
+
+  function isNewVisitor() {
+    try {
+      if (NS.session.get() || NS.authToken.get()) return false;
+      return localStorage.getItem(INTRO_SEEN_KEY) !== "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function initIntroVideo() {
+    const layout = el("auth-layout");
+    const intro = el("auth-intro");
+    const video = el("auth-video");
+    if (!layout || !intro || !video) return;
+    if (!isNewVisitor()) return;
+    /* Vidéo affichée uniquement au tout premier passage d'un nouveau visiteur. */
+    markIntroSeen();
+    intro.classList.remove("hidden");
+    layout.classList.add("has-video");
+
+    const source = document.createElement("source");
+    source.src = "assets/video/promo.mp4";
+    source.type = "video/mp4";
+    video.appendChild(source);
+    video.muted = true;
+    video.loop = true;
+    video.load();
+    const playAttempt = video.play();
+    if (playAttempt && typeof playAttempt.catch === "function") {
+      playAttempt.catch(function () {});
+    }
+
+    const unmute = el("auth-unmute");
+    function enableSound() {
+      video.muted = false;
+      video.volume = 1;
+      if (unmute) unmute.classList.add("hidden");
+      const retry = video.play();
+      if (retry && typeof retry.catch === "function") retry.catch(function () {});
+    }
+    if (unmute) {
+      unmute.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        enableSound();
+      });
+    }
+    video.addEventListener("volumechange", function () {
+      if (!video.muted && unmute) unmute.classList.add("hidden");
+    });
+  }
 
   const MESSAGES = {
     ar: {
@@ -117,6 +176,7 @@
   }
 
   function loginSuccess(data) {
+    markIntroSeen();
     if (data && data.token) NS.authToken.set(data.token);
     if (data && data.user) NS.session.set(data.user);
     window.location.href = "mes-fiches.html";
@@ -288,6 +348,7 @@
 
     const wantedTab = NS.getParam("tab") || NS.getParam("mode");
     setMode(wantedTab === "signup" ? "signup" : "login");
+    initIntroVideo();
 
     document.addEventListener("joudada:locale", function () {
       setMode(mode);
@@ -326,10 +387,12 @@
         .then(function (res) {
           const data = res && res.data;
           if (data && data.blocked) {
+            markIntroSeen();
             NS.showBlockedScreen(data.message);
             return;
           }
           if (data && data.user) {
+            markIntroSeen();
             NS.session.set(data.user);
             window.location.href = "mes-fiches.html";
           } else {
