@@ -3626,6 +3626,43 @@ body.has-gate { overflow: hidden; }
   line-height: 1.65;
 }
 .pricing-note strong { color: var(--ink-2); }
+
+/* ---------- Accueil : cartes infos / aide / tarifs ---------- */
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 22px 20px;
+  background: #fff;
+  border: 1px solid #e9e3f3;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.resource-card:hover {
+  transform: translateY(-3px);
+  border-color: #d6c5ee;
+  box-shadow: 0 18px 38px -24px rgba(52, 26, 80, 0.28);
+  text-decoration: none;
+}
+.resource-card .feature-icon { margin-bottom: 6px; }
+.resource-card h3 { margin: 0; font-size: 1rem; color: var(--ink); }
+.resource-card p { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.55; }
+.resource-link {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--brand-700);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
 .profile-hero-main { min-width: 0; flex: 1 1 220px; }
 .profile-hero-main h2 { margin: 0 0 3px; font-size: 1.2rem; color: var(--ink); overflow-wrap: anywhere; }
 .profile-hero-main p { margin: 0; color: var(--muted); font-size: 0.86rem; overflow-wrap: anywhere; }
@@ -4314,7 +4351,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=60" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=61" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -4467,6 +4504,50 @@ html[dir="rtl"] .lang-select {
         </div>
       </section>
 
+      <!-- ================= Infos, aide et tarifs ================= -->
+      <section class="doc-section resources-section" id="resources">
+        <div class="section-head section-head-center">
+          <div>
+            <h2 data-i18n="resources.title">Infos, aide et tarifs</h2>
+            <p data-i18n="resources.subtitle">Tout savoir sur Fiches.ma : prix, questions fréquentes, à propos et contact.</p>
+          </div>
+        </div>
+        <div class="resources-grid">
+          <a class="resource-card" href="tarifs.html">
+            <span class="feature-icon tile-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
+            </span>
+            <h3 data-i18n="footer.pricing">Tarifs</h3>
+            <p data-i18n="resources.pricing.desc">299 DH / an, sans essai gratuit — tout ce qui est inclus dans l'accès enseignant.</p>
+            <span class="resource-link" data-i18n="resources.discover">Découvrir</span>
+          </a>
+          <a class="resource-card" href="faq.html">
+            <span class="feature-icon tile-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.2-1.5 2.3"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>
+            </span>
+            <h3 data-i18n="footer.faq">FAQ</h3>
+            <p data-i18n="resources.faq.desc">Réponses aux questions sur la génération, Word/PDF, le compte et l'abonnement.</p>
+            <span class="resource-link" data-i18n="resources.discover">Découvrir</span>
+          </a>
+          <a class="resource-card" href="a-propos.html">
+            <span class="feature-icon tile-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8.5 12 14l9.5-5.5L12 3Z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+            </span>
+            <h3 data-i18n="footer.about">À propos</h3>
+            <p data-i18n="resources.about.desc">Qui sommes-nous et pourquoi Fiches.ma by Ousstadi.com a été créé.</p>
+            <span class="resource-link" data-i18n="resources.discover">Découvrir</span>
+          </a>
+          <a class="resource-card" href="contact.html">
+            <span class="feature-icon tile-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+            </span>
+            <h3 data-i18n="footer.contact">Contact</h3>
+            <p data-i18n="resources.contact.desc">Une question, un bug ou une demande d'activation ? Écris-nous.</p>
+            <span class="resource-link" data-i18n="resources.discover">Découvrir</span>
+          </a>
+        </div>
+      </section>
+
       <!-- ================= Avis des utilisateurs ================= -->
       <section class="doc-section reviews-section" id="reviews-section">
         <div class="section-head section-head-center">
@@ -4486,15 +4567,15 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=60"></script>
-  <script defer src="locales/ar.js?v=60"></script>
-  <script defer src="locales/fr.js?v=60"></script>
-  <script defer src="locales/en.js?v=60"></script>
-  <script defer src="locales/es.js?v=60"></script>
-  <script defer src="assets/js/core.js?v=60"></script>
-  <script defer src="assets/js/data.js?v=60"></script>
-  <script defer src="assets/js/cloud.js?v=60"></script>
-  <script defer src="assets/js/library.js?v=60"></script>
-  <script defer src="assets/js/reviews.js?v=60"></script>
+  <script defer src="assets/js/config.js?v=61"></script>
+  <script defer src="locales/ar.js?v=61"></script>
+  <script defer src="locales/fr.js?v=61"></script>
+  <script defer src="locales/en.js?v=61"></script>
+  <script defer src="locales/es.js?v=61"></script>
+  <script defer src="assets/js/core.js?v=61"></script>
+  <script defer src="assets/js/data.js?v=61"></script>
+  <script defer src="assets/js/cloud.js?v=61"></script>
+  <script defer src="assets/js/library.js?v=61"></script>
+  <script defer src="assets/js/reviews.js?v=61"></script>
 </body>
 </html>

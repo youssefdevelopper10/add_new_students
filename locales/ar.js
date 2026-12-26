@@ -23,6 +23,15 @@ window.JOUDADA_LOCALES.ar = {
   "account.guestHint": "حساب افتراضي",
 
   "nav.profile": "الملف الشخصي",
+  "nav.pricing": "الأسعار",
+  "nav.faq": "الأسئلة الشائعة",
+  "resources.title": "معلومات ومساعدة والأسعار",
+  "resources.subtitle": "كل ما تحتاج معرفته عن Fiches.ma: الأسعار، الأسئلة الشائعة، من نحن والاتصال.",
+  "resources.pricing.desc": "299 درهمًا في السنة، بدون تجربة مجانية — كل ما يشمله حساب الأستاذ.",
+  "resources.faq.desc": "أجوبة عن التوليد، Word/PDF، الحساب والاشتراك.",
+  "resources.about.desc": "من نحن ولماذا تم إنشاء Fiches.ma by Ousstadi.com.",
+  "resources.contact.desc": "سؤال أو مشكل أو طلب تفعيل؟ راسلنا.",
+  "resources.discover": "اكتشف",
 
   "lang.menuLabel": "لغة الموقع",
 
