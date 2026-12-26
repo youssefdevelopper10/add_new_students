@@ -432,6 +432,13 @@
     return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
   };
 
+  NS.safeAvatarUrl = function (value) {
+    const s = String(value || "");
+    if (/^assets\/img\/avatars\/avatar-[1-6]\.svg$/.test(s)) return s;
+    if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 350000) return s;
+    return "";
+  };
+
   /* ---------- Barre supérieure + sidebar de navigation (façon docs) ---------- */
   function renderHeader() {
     const host = document.getElementById("site-header");
@@ -477,6 +484,12 @@
     const avatarLetter = user
       ? (escapeHtml((user.name || "?").trim().charAt(0).toUpperCase()) || "?")
       : "O";
+    const avatarUrl = user ? NS.safeAvatarUrl(user.avatar) : "";
+    const avatarInner = avatarUrl
+      ? '<img src="' + escapeHtml(avatarUrl) + '" alt="">'
+      : avatarLetter;
+    const accountChevron =
+      '<svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     const headSub = user
       ? escapeHtml(user.email || "")
       : '<span data-i18n="account.guestHint"></span>';
@@ -503,7 +516,7 @@
     const accountDropdown = user
       ? '<div class="account-dropdown" id="account-dropdown" role="menu">' +
         '<div class="account-dropdown-head">' +
-        '<span class="account-head-avatar">' + avatarLetter + "</span>" +
+        '<span class="account-head-avatar' + (avatarUrl ? " has-img" : "") + '">' + avatarInner + "</span>" +
         '<div class="account-head-text">' +
         '<strong class="account-head-name">' + escapeHtml(shortName || "?") + "</strong>" +
         '<span class="account-head-sub">' + headSub + "</span>" +
@@ -552,7 +565,8 @@
       '<span class="account-name">' +
       (user ? escapeHtml(shortName || "?") : '<span data-i18n="account.defaultName"></span>') +
       "</span>" +
-      '<span class="account-avatar">' + avatarLetter + "</span>" +
+      '<span class="account-avatar' + (avatarUrl ? " has-img" : "") + '">' + avatarInner + "</span>" +
+      accountChevron +
       "</button>" +
       accountDropdown +
       "</div>";
@@ -863,6 +877,8 @@
       })
       .catch(function () {});
   };
+
+  NS.refreshHeader = renderHeader;
 
   /* ---------- Pied de page ---------- */
   function renderFooter() {
@@ -1526,7 +1542,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=54", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=55", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

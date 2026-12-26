@@ -189,6 +189,17 @@ async function requireAdmin(req: Request): Promise<{ uid: string } | Response> {
   return { uid };
 }
 
+const AVATAR_PRESET_RE = /^assets\/img\/avatars\/avatar-[1-6]\.svg$/;
+const AVATAR_DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+function cleanAvatar(value: unknown): string | null {
+  const s = String(value || "").trim();
+  if (!s) return "";
+  if (AVATAR_PRESET_RE.test(s)) return s;
+  if (AVATAR_DATA_RE.test(s) && s.length <= 350000) return s;
+  return null;
+}
+
 function publicUser(u: any, profile?: any): any {
   const meta = (u && u.user_metadata) || {};
   const email = String((u && u.email) || "");
@@ -196,6 +207,7 @@ function publicUser(u: any, profile?: any): any {
     (profile && profile.full_name) || meta.full_name || meta.name || email.split("@")[0] || "",
   );
   const role = (profile && profile.role) || "teacher";
+  const avatar = profile ? String(profile.avatar || "") : "";
   return {
     id: u.id,
     name,
@@ -203,6 +215,7 @@ function publicUser(u: any, profile?: any): any {
     school: String((profile && profile.school) || meta.school || ""),
     role,
     paid: role === "admin" ? true : !!(profile && profile.paid === true),
+    avatar: AVATAR_PRESET_RE.test(avatar) || (AVATAR_DATA_RE.test(avatar) && avatar.length <= 350000) ? avatar : "",
     created_at: String((u && u.created_at) || ""),
   };
 }
@@ -561,6 +574,14 @@ async function handleProfile(req: Request): Promise<Response> {
   const name = String(data.name || "").trim().slice(0, 80);
   const school = String(data.school || "").trim().slice(0, 100);
   if (name.length < 2) return json({ error: "Le nom est requis (2 caractères minimum).", code: "validation.name" }, 400);
+  const patch: Record<string, any> = { full_name: name, school };
+  if ("avatar" in data) {
+    const avatar = cleanAvatar(data.avatar);
+    if (avatar === null) {
+      return json({ error: "Image de profil invalide (formats acceptés : JPG, PNG, WebP).", code: "validation.avatar" }, 400);
+    }
+    patch.avatar = avatar;
+  }
   const { status, payload } = await sbFetch(
     "PUT",
     "/auth/v1/admin/users/" + encodeURIComponent(uid),
@@ -572,7 +593,7 @@ async function handleProfile(req: Request): Promise<Response> {
   await sbFetch(
     "PATCH",
     "/rest/v1/profiles?id=eq." + encodeURIComponent(uid),
-    { full_name: name, school },
+    patch,
     { Prefer: "return=minimal" },
   );
   const profile = await getProfile(uid);
