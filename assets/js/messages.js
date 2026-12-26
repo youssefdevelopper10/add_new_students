@@ -60,7 +60,12 @@
       (unread ? '<span class="message-dot" aria-label="' + esc(t("messages.unread")) + '"></span>' : "") +
       esc(m.title || "Message") +
       "</h2>" +
+      '<div class="message-head-actions">' +
       '<span class="message-date">' + esc(formatDate(m.created_at)) + "</span>" +
+      '<button class="msg-delete-btn" type="button" data-delete-msg="' + esc(m.id) + '" aria-label="' + esc(t("messages.delete")) + '">' +
+      NS.icons.trash + "<span>" + esc(t("messages.delete")) + "</span>" +
+      "</button>" +
+      "</div>" +
       "</div>" +
       '<p class="message-body">' + esc(m.body || "") + "</p>" +
       (m.reply
@@ -169,6 +174,36 @@
     }
   }
 
+  async function onDeleteClick(event) {
+    const btn = event.target.closest("[data-delete-msg]");
+    if (!btn) return;
+    const article = btn.closest("[data-id]");
+    const id = btn.getAttribute("data-delete-msg");
+    if (!id) return;
+    if (!window.confirm(t("messages.deleteConfirm"))) return;
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    try {
+      const data = await api("/notifications/" + encodeURIComponent(id), { method: "DELETE" });
+      if (article) {
+        article.classList.add("is-removing");
+        await new Promise(function (resolve) {
+          setTimeout(resolve, 220);
+        });
+      }
+      messages = messages.filter(function (m) {
+        return m.id !== id;
+      });
+      if (data && typeof data.unread_count === "number") NS.updateMessageBadges(data.unread_count);
+      NS.toast(t("messages.deleted"), "success");
+      render();
+    } catch (err) {
+      NS.toast((err && err.message) || t("messages.deleteError"), "error");
+      btn.disabled = false;
+      btn.classList.remove("is-loading");
+    }
+  }
+
   function onNotificationsEvent(event) {
     const data = event && event.detail ? event.detail : null;
     if (!data || !Array.isArray(data.notifications)) return;
@@ -197,7 +232,10 @@
 
   function init() {
     const container = el("messages-list");
-    if (container) container.addEventListener("submit", onSubmit);
+    if (container) {
+      container.addEventListener("submit", onSubmit);
+      container.addEventListener("click", onDeleteClick);
+    }
     document.addEventListener("joudada:locale", render);
     document.addEventListener("joudada:notifications", onNotificationsEvent);
     load();

@@ -346,6 +346,10 @@ window.JOUDADA_LOCALES.en = {
   "messages.replySent": "Reply sent to the administrator.",
   "messages.replyError": "Unable to send reply.",
   "messages.new": "New message",
+  "messages.delete": "Delete",
+  "messages.deleteConfirm": "Delete this message?",
+  "messages.deleted": "Message deleted.",
+  "messages.deleteError": "Unable to delete the message.",
   "messages.unread": "Unread",
   "messages.read": "Read",
 
