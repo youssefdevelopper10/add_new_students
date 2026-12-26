@@ -1,2 +1,12 @@
-__pycache__
+# Other project (Fiches.ma) — not part of Oustadi
+joudada-app/
+joudada.app/
+
+# Local Python / secrets
+__pycache__/
+*.py[cod]
+.venv/
 .env
+instance/
+*.sqlite
+*.sqlite3

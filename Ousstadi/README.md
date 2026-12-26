@@ -33,7 +33,7 @@ share *joudada* (lesson-plan) sheets in minutes, then export them to **PDF** (br
 ## Quick start
 
 ```powershell
-cd C:\Users\LENOVO\Documents\python\oustadi
+cd C:\Users\LENOVO\Documents\python\Ousstadi
 
 # optional but recommended
 python -m venv .venv
@@ -92,28 +92,42 @@ parity, `.docx` package validity and Arabic RTL output.
 ## Project layout
 
 ```
-oustadi/
+Ousstadi/
 ├─ run.py                 # local entry point
 ├─ config.py              # tiny .env loader
+├─ requirements.txt       # Flask + gunicorn
+├─ .env.example           # variables to configure (copy to .env)
 ├─ app/
 │  ├─ __init__.py         # app factory, blueprints, error handlers, CSRF hook
 │  ├─ db.py               # Supabase REST client (service_role, server-side)
 │  ├─ models.py           # users / sheets / library queries via Supabase
-
 │  ├─ seed.py             # demo user + sample public joudadas
 │  ├─ i18n.py             # translation loader, locale helpers
 │  ├─ i18n/               # ar.json, fr.json, en.json
 │  ├─ generate/           # schema, templates, engine, AI adapter, routes
 │  ├─ export/             # print view + stdlib .docx writer
 │  ├─ static/             # css/app.css, js/app.js, js/editor.js
+│  ├─ auth/               # signup / login / logout routes
+│  ├─ sheets/             # my sheets, view, edit, publish, duplicate
+│  ├─ main/               # home, public library, language switch
 │  └─ templates/          # Jinja2 pages and partials
 ├─ supabase/schema.sql    # tables oustadi_* (Supabase Postgres, RLS)
-└─ tests/test_smoke.py
+└─ tests/test_smoke.py    # smoke tests (need Supabase env vars)
 ```
+
+## Deploy on Render.com
+
+- **Root Directory**: `Ousstadi`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `gunicorn "app:create_app()" --bind 0.0.0.0:$PORT`
+- **Environment variables**: `SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FLASK_DEBUG=0`
+  (optional: `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`)
+
+No persistent disk is needed: all data lives in Supabase PostgreSQL.
 
 ## Notes
 
 - Passwords are hashed with `werkzeug.security`; sessions are signed cookies.
 - Every state-changing form posts a CSRF token (see `app/security.py`).
 - Exports use the `Oustadi` brand footer and keep Arabic RTL formatting in Word.
-- The old `joudada-app` folder is an unrelated reference project and is untouched.
+- `joudada-app/` (Fiches.ma) is a separate project and is not part of this folder.
