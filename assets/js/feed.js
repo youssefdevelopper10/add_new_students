@@ -104,10 +104,18 @@
     return false;
   }
 
+  function avatarHtml(avatar, name, className) {
+    const src = NS.safeAvatarUrl ? NS.safeAvatarUrl(avatar) : "";
+    if (src) {
+      return '<span class="' + className + ' has-img" aria-hidden="true"><img src="' + esc(src) + '" alt=""></span>';
+    }
+    return '<span class="' + className + '" aria-hidden="true">' + esc(avatarLetter(name)) + "</span>";
+  }
+
   function commentHtml(comment) {
     return (
       '<div class="feed-comment">' +
-      '<span class="feed-comment-avatar" aria-hidden="true">' + esc(avatarLetter(comment.author_name)) + "</span>" +
+      avatarHtml(comment.author_avatar, comment.author_name, "feed-comment-avatar") +
       '<div class="feed-comment-body">' +
       '<strong dir="auto">' + esc(comment.author_name || "Utilisateur") + "</strong>" +
       '<p dir="auto">' + esc(comment.content || "") + "</p>" +
@@ -138,7 +146,7 @@
     return (
       '<article class="feed-post" data-post-id="' + esc(post.id) + '">' +
       '<div class="feed-post-head">' +
-      '<span class="feed-post-avatar" aria-hidden="true">' + esc(avatarLetter(post.author_name)) + "</span>" +
+      avatarHtml(post.author_avatar, post.author_name, "feed-post-avatar") +
       '<div class="feed-post-meta">' +
       '<strong class="feed-post-author" dir="auto">' + esc(post.author_name || "Ousstadi") + "</strong>" +
       '<span class="feed-post-sub">' + esc(t("feed.team")) + " · " + esc(relativeTime(post.created_at)) + "</span>" +

@@ -49,6 +49,15 @@
     return document.getElementById(id);
   }
 
+  function adminAvatarHtml(avatar, name, className) {
+    const src = NS.safeAvatarUrl ? NS.safeAvatarUrl(avatar) : "";
+    if (src) {
+      return '<span class="' + className + ' has-img" aria-hidden="true"><img src="' + esc(src) + '" alt=""></span>';
+    }
+    const initial = String(name || "?").trim().charAt(0).toUpperCase() || "?";
+    return '<span class="' + className + '" aria-hidden="true">' + esc(initial) + "</span>";
+  }
+
   function fmt(value) {
     return Number(value || 0).toLocaleString("fr-FR");
   }
@@ -241,7 +250,8 @@
           '<button class="btn btn-danger" type="button" data-action="delete">Supprimer</button>' +
           "</div>";
       return '<tr data-id="' + esc(u.id) + '">' +
-        '<td><div class="cell-main">' + esc(u.name || "—") + '</div><div class="cell-sub">' + esc(u.email || "") + "</div></td>" +
+        '<td><div class="admin-user-cell">' + adminAvatarHtml(u.avatar, u.name || u.email, "admin-user-avatar") +
+        '<div><div class="cell-main">' + esc(u.name || "—") + '</div><div class="cell-sub">' + esc(u.email || "") + "</div></div></div></td>" +
         "<td>" + esc(u.school || "—") + "</td>" +
         '<td><span class="admin-chip ' + (isAdmin ? "admin-chip-admin" : "admin-chip-teacher") + '">' + (isAdmin ? "Admin" : "Professeur") + "</span></td>" +
         '<td><span class="admin-chip ' + (u.suspended ? "admin-chip-off" : "admin-chip-ok") + '">' + (u.suspended ? "Suspendu" : "Actif") + "</span></td>" +
@@ -482,7 +492,7 @@
     body.innerHTML =
       '<div class="admin-detail-card">' +
       '<div class="admin-detail-hero">' +
-      '<span class="admin-detail-avatar" aria-hidden="true">' + esc(initials) + "</span>" +
+      adminAvatarHtml(u.avatar, u.name || u.email, "admin-detail-avatar") +
       '<div class="admin-detail-hero-text">' +
       "<strong>" + esc(u.name || "—") + "</strong>" +
       "<span>" + esc(u.email || "") + "</span>" +

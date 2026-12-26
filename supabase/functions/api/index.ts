@@ -1482,6 +1482,7 @@ async function handleAdminUsers(): Promise<Response> {
         email: u.email || "",
         name: p.full_name || meta.full_name || "",
         school: p.school || meta.school || "",
+        avatar: p.avatar || "",
         role: p.role || "teacher",
         paid: (p.role || "teacher") === "admin" ? true : p.paid === true,
         suspended: p.suspended === true,
@@ -1959,7 +1960,7 @@ async function feedAuthorName(uid: string): Promise<string> {
   return (email ? email.split("@")[0] : "Utilisateur").slice(0, 80);
 }
 
-function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | null): any {
+function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | null, avatars: Record<string, string> = {}): any {
   const counts = new Map<string, number>();
   const mine: string[] = [];
   for (const r of reactions) {
@@ -1971,6 +1972,7 @@ function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | nu
     id: p.id,
     content: p.content || "",
     author_name: p.author_name || "Ousstadi",
+    author_avatar: avatars[p.admin_id] || "",
     created_at: p.created_at || "",
     reactions: Array.from(counts.entries()).map(([emoji, count]) => ({ emoji, count })),
     my_reactions: mine,
@@ -1979,6 +1981,7 @@ function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | nu
       .map((c) => ({
         id: c.id,
         author_name: c.author_name || "Utilisateur",
+        author_avatar: avatars[c.user_id] || "",
         content: c.content || "",
         created_at: c.created_at || "",
         mine: !!(uid && c.user_id === uid),
@@ -1988,16 +1991,21 @@ function feedPostRow(p: any, reactions: any[], comments: any[], uid: string | nu
 
 async function handleFeedList(req: Request): Promise<Response> {
   const uid = await currentUid(req);
-  const [postsRes, reactionsRes, commentsRes] = await Promise.all([
+  const [postsRes, reactionsRes, commentsRes, profilesRes] = await Promise.all([
     sbFetch("GET", "/rest/v1/feed_posts?select=*&order=created_at.desc&limit=50"),
     sbFetch("GET", "/rest/v1/feed_reactions?select=post_id,user_id,emoji&order=created_at.asc&limit=5000"),
     sbFetch("GET", "/rest/v1/feed_comments?select=*&order=created_at.asc&limit=5000"),
+    sbFetch("GET", "/rest/v1/profiles?select=id,avatar"),
   ]);
   const posts = postsRes.status === 200 && Array.isArray(postsRes.payload) ? postsRes.payload : [];
   const reactions = reactionsRes.status === 200 && Array.isArray(reactionsRes.payload) ? reactionsRes.payload : [];
   const comments = commentsRes.status === 200 && Array.isArray(commentsRes.payload) ? commentsRes.payload : [];
+  const avatars: Record<string, string> = {};
+  if (profilesRes.status === 200 && Array.isArray(profilesRes.payload)) {
+    for (const profile of profilesRes.payload) avatars[profile.id] = String(profile.avatar || "");
+  }
   return json({
-    posts: posts.map((p: any) => feedPostRow(p, reactions, comments, uid)),
+    posts: posts.map((p: any) => feedPostRow(p, reactions, comments, uid, avatars)),
     emojis: FEED_EMOJIS,
   });
 }
@@ -2018,6 +2026,7 @@ async function handleFeedCreate(req: Request): Promise<Response> {
   const content = String(data.content || "").trim().slice(0, 3000);
   if (!content) return json({ error: "Le message est vide.", code: "validation.feed" }, 400);
   const authorName = (await feedAuthorName(admin.uid)) || "Ousstadi";
+  const adminProfile = await getProfile(admin.uid);
   const { status, payload } = await sbFetch(
     "POST",
     "/rest/v1/feed_posts",
@@ -2026,7 +2035,8 @@ async function handleFeedCreate(req: Request): Promise<Response> {
   );
   const row = status === 201 || status === 200 ? (Array.isArray(payload) ? payload[0] : payload) : null;
   if (!row || !row.id) return json({ error: "Publication impossible.", code: "server_error" }, 503);
-  return json({ post: feedPostRow(row, [], [], admin.uid) });
+  const avatars: Record<string, string> = { [admin.uid]: adminProfile ? String(adminProfile.avatar || "") : "" };
+  return json({ post: feedPostRow(row, [], [], admin.uid, avatars) });
 }
 
 async function handleFeedDelete(req: Request, id: string): Promise<Response> {
@@ -2087,6 +2097,8 @@ async function handleFeedComment(req: Request, id: string): Promise<Response> {
   const post = postRes.status === 200 && Array.isArray(postRes.payload) ? postRes.payload[0] : null;
   if (!post) return json({ error: "Publication introuvable.", code: "not_found" }, 404);
   const authorName = (await feedAuthorName(uid)) || "Utilisateur";
+  const commenterProfile = await getProfile(uid);
+  const authorAvatar = commenterProfile ? String(commenterProfile.avatar || "") : "";
   const { status, payload } = await sbFetch(
     "POST",
     "/rest/v1/feed_comments",
@@ -2099,6 +2111,7 @@ async function handleFeedComment(req: Request, id: string): Promise<Response> {
     comment: {
       id: row.id,
       author_name: row.author_name || authorName,
+      author_avatar: authorAvatar,
       content: row.content || content,
       created_at: row.created_at || "",
       mine: true,

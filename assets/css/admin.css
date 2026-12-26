@@ -365,6 +365,23 @@
   font-weight: 800;
   flex-shrink: 0;
 }
+.admin-user-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.admin-user-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.admin-user-avatar.has-img,
+.admin-detail-avatar.has-img { overflow: hidden; background: var(--brand-100); }
+.admin-user-avatar img,
+.admin-detail-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .admin-detail-hero-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; }
 .admin-detail-hero-text strong { color: var(--ink); font-size: 1rem; overflow-wrap: anywhere; }
 .admin-detail-hero-text span { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }

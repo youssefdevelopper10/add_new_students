@@ -3180,6 +3180,19 @@ body.has-gate { overflow: hidden; }
   font-size: 0.95rem;
   font-weight: 800;
 }
+.feed-post-avatar.has-img,
+.feed-comment-avatar.has-img {
+  overflow: hidden;
+  background: var(--brand-100);
+}
+.feed-post-avatar img,
+.feed-comment-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
 .feed-post-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .feed-post-author {
   color: var(--ink);
