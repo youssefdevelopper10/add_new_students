@@ -1285,6 +1285,161 @@ body.has-gate { overflow: hidden; }
   font-size: 1.35rem;
   font-weight: 800;
   flex-shrink: 0;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.profile-avatar.has-img { overflow: hidden; background: var(--brand-100); }
+.profile-avatar.has-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.profile-avatar-btn {
+  position: relative;
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.profile-avatar-btn:hover .profile-avatar {
+  box-shadow: 0 0 0 4px var(--brand-100);
+  transform: translateY(-1px);
+}
+.profile-avatar-edit {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand-600);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 10px -4px rgba(43, 33, 64, 0.5);
+}
+.profile-avatar-edit .icon { width: 12px !important; height: 12px !important; }
+.avatar-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 10, 34, 0.55);
+  backdrop-filter: blur(4px);
+}
+.avatar-modal[hidden] { display: none; }
+.avatar-modal-card {
+  width: min(440px, 100%);
+  max-height: min(92vh, 720px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 70px -24px rgba(20, 10, 34, 0.65);
+  animation: gate-pop 0.2s ease;
+}
+.avatar-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.avatar-modal-head h2 { margin: 0; font-size: 1.08rem; color: var(--ink); }
+.avatar-modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.avatar-modal-close:hover { background: var(--brand-100); transform: rotate(90deg); }
+.avatar-modal-close .icon { width: 16px; height: 16px; }
+.avatar-modal-sub { margin: 6px 0 12px; font-size: 0.84rem; }
+.avatar-modal-preview {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  box-shadow: 0 14px 28px -16px rgba(52, 26, 80, 0.55);
+}
+.avatar-modal-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.avatar-choice {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.avatar-choice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.avatar-choice:hover { transform: translateY(-2px); border-color: #d7c7ec; }
+.avatar-choice.is-active {
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 4px var(--brand-100);
+}
+.avatar-choice-check {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-600);
+  color: #fff;
+  border: 2px solid #fff;
+}
+.avatar-choice-check .icon { width: 11px !important; height: 11px !important; }
+.avatar-upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-upload-hint { margin: 8px 0 14px; }
+.avatar-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 420px) {
+  .avatar-picker-grid { gap: 8px; }
+  .avatar-modal-card { padding: 16px; }
 }
 .profile-hero-main { min-width: 0; flex: 1 1 220px; }
 .profile-hero-main h2 { margin: 0 0 3px; font-size: 1.2rem; color: var(--ink); overflow-wrap: anywhere; }

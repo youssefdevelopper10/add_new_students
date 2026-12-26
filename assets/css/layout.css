@@ -188,7 +188,7 @@ html[dir="rtl"] .user-chip { padding: 5px 5px 5px 12px; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 4px 4px 10px;
+  padding: 4px 8px 4px 10px;
   border: 1px solid var(--brand-100);
   border-radius: 999px;
   background: var(--brand-50);
@@ -197,10 +197,10 @@ html[dir="rtl"] .user-chip { padding: 5px 5px 5px 12px; }
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
-  max-width: 190px;
+  max-width: 210px;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
+html[dir="rtl"] .account-btn { padding: 4px 10px 4px 8px; }
 .account-btn:hover,
 .account-btn[aria-expanded="true"] {
   background: var(--brand-100);
@@ -221,6 +221,19 @@ html[dir="rtl"] .account-btn { padding: 4px 10px 4px 4px; }
 .account-btn.is-guest .account-avatar,
 .account-menu.is-guest .account-head-avatar {
   background: linear-gradient(135deg, #2b2140, var(--brand-600));
+}
+.account-avatar.has-img,
+.account-head-avatar.has-img {
+  overflow: hidden;
+  background: var(--brand-100);
+}
+.account-avatar.has-img img,
+.account-head-avatar.has-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .account-name {
   overflow: hidden;
@@ -949,6 +962,14 @@ html[dir="rtl"] .lib-filter-btn { padding: 4px 10px 4px 4px; }
   height: 15px;
   opacity: 0.95;
 }
+.lib-filter-btn .account-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.lib-filter-btn[aria-expanded="true"] .account-chevron { transform: rotate(180deg); }
 .lib-filter-dropdown {
   position: absolute;
   top: calc(100% + 8px);
