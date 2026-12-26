@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /profil.html
+Disallow: /settings.html
+Disallow: /messages.html
+Disallow: /mes-fiches.html
+Disallow: /editeur.html
+Disallow: /reset-password.html
+Disallow: /partage.html
+
+Sitemap: https://youssefdevelopper10.github.io/add_new_students/sitemap.xml
