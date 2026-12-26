@@ -848,9 +848,9 @@ const LANGUAGE_NAMES: Record<string, string> = {
   es: "espagnol (Español)",
 };
 const LANGUAGE_HINTS: Record<string, string> = {
-  ar: "Consigne stricte : toute la fiche (titres des phases, objectifs, étapes, notes) doit être rédigée en arabe, jamais en français.",
-  en: "Strict rule: the whole fiche (phase titles, objectives, steps, notes) must be written in English only, never in French. Example phase title: “Phase 1: Warm-up and discovery (10 min)”.",
-  es: "Regla estricta: toda la ficha (títulos de las fases, objetivos, etapas, notas) debe estar redactada en español, nunca en francés. Ejemplo de título de fase: «Fase 1: Situación inicial y descubrimiento (10 min)». Strict rule: write everything in Spanish, never in French.",
+  ar: "Consigne stricte : toute la fiche (le titre de la leçon, les titres des phases, objectifs, étapes, notes) doit être rédigée en arabe, jamais en français ni en translittération latine.",
+  en: "Strict rule: the whole fiche (lesson title, phase titles, objectives, steps, notes) must be written in English only, never in French. Example phase title: “Phase 1: Warm-up and discovery (10 min)”.",
+  es: "Regla estricta: toda la ficha (título de la lección, títulos de las fases, objetivos, etapas, notas) debe estar redactada en español, nunca en francés. Ejemplo de título de fase: «Fase 1: Situación inicial y descubrimiento (10 min)». Strict rule: write everything in Spanish, never in French.",
 };
 const SUBJECT_NAMES: Record<string, string> = {
   arabe: "Langue arabe",
@@ -972,6 +972,7 @@ function buildPrompt(p: Record<string, any>): string {
     "",
     "Schéma JSON exact attendu :",
     "{",
+    `  "title": "string : titre de la leçon traduit et rédigé dans la langue de la fiche (${LANGUAGE_NAMES[lang] || "français"})",`,
     '  "lecon": "string : résumé de la leçon en 1 à 2 phrases",',
     '  "objectifs": ["string", "string", "..."],',
     '  "materiel": "string : matériel lisible, séparé par des virgules",',
@@ -987,6 +988,7 @@ function buildPrompt(p: Record<string, any>): string {
     "}",
     "",
     "Règles :",
+    "- Le champ \"title\" doit être le titre de la leçon TRADUIT et rédigé dans la même langue que le reste de la fiche. Exemple : si la matière est l'arabe et que l'enseignant a saisi un titre en français, en darija ou en translittération latine (ex. « al maf3oul almotla9 »), écris le titre en arabe correct (ex. « المفعول المطلق »). Ne recopie jamais un titre latin dans une fiche en arabe.",
     "- 2 à 6 objectifs formulés avec des verbes d'action, adaptés au niveau et au cycle indiqués (primaire, collège ou lycée/baccalauréat).",
     "- Exactement 3 phases dans l'ordre pédagogique (mise en situation/découverte, construction/entraînement, évaluation/clôture).",
     "- Chaque phase contient 1 à 3 étapes ; chaque étape décrit l'étape, l'activité du professeur et celle de l'apprenant.",
@@ -1001,7 +1003,7 @@ function buildPrompt(p: Record<string, any>): string {
     `- Matière : ${SUBJECT_NAMES[p.subject] || p.subject}`,
     `- Cycle : ${cycleName(p.level)}`,
     `- Unité : ${p.unit || "(non précisée)"}`,
-    `- Leçon (sujet choisi par l'enseignant) : ${p.title}`,
+    `- Leçon (sujet choisi par l'enseignant, à traduire dans le titre et le contenu de la fiche) : ${p.title}`,
     `- Durée totale : ${p.duration} minutes`,
     `- Matériel pédagogique : ${p.material || "(au choix de l'enseignant)"}`,
     `- Consignes supplémentaires : ${p.notes || "(aucune)"}`,
@@ -1066,17 +1068,18 @@ function normalizeContent(data: any, payload: Record<string, any>): any {
   if (!phases.length) throw new Error("phases");
   const rawDate = clean(data.date, 10);
   const contentDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : new Date().toISOString().slice(0, 10);
+  const title = clean(data.title, 120) || payload.title;
   return {
     meta: {
       level: payload.level,
       subject: payload.subject,
       unit: localizeUnit(payload.unit || "", payload.language || "fr"),
-      title: payload.title,
+      title,
       duration_min: payload.duration,
       language: payload.language,
       date: contentDate,
     },
-    lecon: clean(data.lecon, 800) || payload.title,
+    lecon: clean(data.lecon, 800) || title,
     objectifs,
     materiel: clean(data.materiel, 500) || payload.material || "",
     phases,

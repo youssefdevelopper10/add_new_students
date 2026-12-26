@@ -452,7 +452,9 @@
       { href: "bibliotheque.html", key: "nav.library", id: "library", icon: NS.icons.library },
       { href: "mes-fiches.html", key: "nav.myfiches", id: "myfiches", icon: NS.icons.file },
       { href: "feed.html", key: "nav.feed", id: "feed", icon: NS.icons.feed },
-      { href: "messages.html", key: "nav.messages", id: "messages", icon: NS.icons.mail }
+      { href: "messages.html", key: "nav.messages", id: "messages", icon: NS.icons.mail },
+      { href: "tarifs.html", key: "nav.pricing", id: "pricing", icon: NS.icons.star },
+      { href: "faq.html", key: "nav.faq", id: "faq", icon: NS.icons.info }
     ];
 
     const activeId = page;
@@ -1554,7 +1556,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=58", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=59", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

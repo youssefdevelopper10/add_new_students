@@ -23,6 +23,15 @@ window.JOUDADA_LOCALES.fr = {
   "account.guestHint": "Compte par défaut",
 
   "nav.profile": "Profil",
+  "nav.pricing": "Tarifs",
+  "nav.faq": "FAQ",
+  "resources.title": "Infos, aide et tarifs",
+  "resources.subtitle": "Tout savoir sur Fiches.ma : prix, questions fréquentes, à propos et contact.",
+  "resources.pricing.desc": "299 DH / an, sans essai gratuit — tout ce qui est inclus dans l'accès enseignant.",
+  "resources.faq.desc": "Réponses aux questions sur la génération, Word/PDF, le compte et l'abonnement.",
+  "resources.about.desc": "Qui sommes-nous et pourquoi Fiches.ma by Ousstadi.com a été créé.",
+  "resources.contact.desc": "Une question, un bug ou une demande d'activation ? Écris-nous.",
+  "resources.discover": "Découvrir",
 
   "lang.menuLabel": "Langue du site",
 

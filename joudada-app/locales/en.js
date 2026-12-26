@@ -23,6 +23,15 @@ window.JOUDADA_LOCALES.en = {
   "account.guestHint": "Default account",
 
   "nav.profile": "Profile",
+  "nav.pricing": "Pricing",
+  "nav.faq": "FAQ",
+  "resources.title": "Info, help and pricing",
+  "resources.subtitle": "Everything about Fiches.ma: pricing, FAQ, about and contact.",
+  "resources.pricing.desc": "299 MAD/year, no free trial — everything included in the teacher access.",
+  "resources.faq.desc": "Answers about generation, Word/PDF export, account and subscription.",
+  "resources.about.desc": "Who we are and why Fiches.ma by Ousstadi.com was created.",
+  "resources.contact.desc": "A question, a bug or an activation request? Write to us.",
+  "resources.discover": "Discover",
 
   "lang.menuLabel": "Site language",
 
