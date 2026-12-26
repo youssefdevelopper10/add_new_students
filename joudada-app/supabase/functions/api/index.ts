@@ -1674,6 +1674,21 @@ async function handleNotificationRead(req: Request, id: string): Promise<Respons
   return json({ ok: true, unread_count: await unreadNotificationsCount(uid) });
 }
 
+async function handleNotificationDelete(req: Request, id: string): Promise<Response> {
+  const uid = await currentUid(req);
+  if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
+  const { status } = await sbFetch(
+    "DELETE",
+    "/rest/v1/notifications?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(uid),
+    undefined,
+    { Prefer: "return=minimal" },
+  );
+  if (status !== 204 && status !== 200) {
+    return json({ error: "Suppression impossible.", code: "server_error" }, 503);
+  }
+  return json({ ok: true, unread_count: await unreadNotificationsCount(uid) });
+}
+
 async function handleNotificationReply(req: Request, id: string): Promise<Response> {
   const uid = await currentUid(req);
   if (!uid) return json({ error: "Connectez-vous d'abord.", code: "login_required" }, 401);
@@ -2095,6 +2110,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (req.method === "POST" && notifReplyMatch) {
       return await handleNotificationReply(req, decodeURIComponent(notifReplyMatch[1]));
     }
+    const notifDeleteMatch = path.match(/^\/notifications\/([^/]+)$/);
+    if (req.method === "DELETE" && notifDeleteMatch) {
+      return await handleNotificationDelete(req, decodeURIComponent(notifDeleteMatch[1]));
+    }
 
     // Feed public (lecture) + publication admin + réactions/commentaires connectés
     if (req.method === "GET" && path === "/feed/latest") return await handleFeedLatest();
@@ -2379,6 +2398,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
           await logAudit(adminUid, adminEmail, "notify", String(data.user_id || "all"), { title: data.title || "" });
         }
         return json(cloned || { error: "Erreur" }, response.status);
+      }
+      const adminNotifDeleteMatch = path.match(/^\/admin\/notifications\/([^/]+)$/);
+      if (req.method === "DELETE" && adminNotifDeleteMatch) {
+        const notifId = decodeURIComponent(adminNotifDeleteMatch[1]);
+        const { status, payload } = await sbFetch(
+          "DELETE",
+          "/rest/v1/notifications?id=eq." + encodeURIComponent(notifId),
+          undefined,
+          { Prefer: "return=representation" },
+        );
+        const deleted = status === 200 && Array.isArray(payload) && payload.length > 0;
+        if (!deleted) return json({ error: "Message introuvable.", code: "not_found" }, 404);
+        await logAudit(adminUid, adminEmail, "delete_notification", notifId, {});
+        return json({ ok: true });
       }
 
       // ----- Réglages -----

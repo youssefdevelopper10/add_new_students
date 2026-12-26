@@ -2828,8 +2828,43 @@ body.has-gate { overflow: hidden; }
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(27, 21, 37, 0.03);
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .message-card.is-unread { border-color: #c9b6e6; background: #fbf8ff; }
+.message-card.is-removing { opacity: 0; transform: translateY(-6px) scale(0.985); pointer-events: none; }
+.message-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.msg-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff5f5, #fee2e2);
+  color: #b42318;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+.msg-delete-btn .icon { width: 14px; height: 14px; flex-shrink: 0; }
+.msg-delete-btn:hover {
+  background: linear-gradient(135deg, #e5484d, #c93a40);
+  border-color: #e5484d;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -10px rgba(229, 72, 77, 0.65);
+}
+.msg-delete-btn:active { transform: scale(0.96); }
+.msg-delete-btn:disabled { opacity: 0.6; cursor: default; transform: none; box-shadow: none; }
 .message-head {
   display: flex;
   flex-wrap: wrap;
@@ -3977,7 +4012,7 @@ html[dir="rtl"] .lang-select {
 }
 
   </style>
-  <link rel="stylesheet" href="assets/css/print.css?v=54" media="print">
+  <link rel="stylesheet" href="assets/css/print.css?v=55" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -4149,15 +4184,15 @@ html[dir="rtl"] .lang-select {
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=54"></script>
-  <script defer src="locales/ar.js?v=54"></script>
-  <script defer src="locales/fr.js?v=54"></script>
-  <script defer src="locales/en.js?v=54"></script>
-  <script defer src="locales/es.js?v=54"></script>
-  <script defer src="assets/js/core.js?v=54"></script>
-  <script defer src="assets/js/data.js?v=54"></script>
-  <script defer src="assets/js/cloud.js?v=54"></script>
-  <script defer src="assets/js/library.js?v=54"></script>
-  <script defer src="assets/js/reviews.js?v=54"></script>
+  <script defer src="assets/js/config.js?v=55"></script>
+  <script defer src="locales/ar.js?v=55"></script>
+  <script defer src="locales/fr.js?v=55"></script>
+  <script defer src="locales/en.js?v=55"></script>
+  <script defer src="locales/es.js?v=55"></script>
+  <script defer src="assets/js/core.js?v=55"></script>
+  <script defer src="assets/js/data.js?v=55"></script>
+  <script defer src="assets/js/cloud.js?v=55"></script>
+  <script defer src="assets/js/library.js?v=55"></script>
+  <script defer src="assets/js/reviews.js?v=55"></script>
 </body>
 </html>

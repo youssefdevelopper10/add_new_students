@@ -346,6 +346,10 @@ window.JOUDADA_LOCALES.ar = {
   "messages.replySent": "تم إرسال الرد إلى المشرف.",
   "messages.replyError": "تعذر إرسال الرد.",
   "messages.new": "رسالة جديدة",
+  "messages.delete": "حذف",
+  "messages.deleteConfirm": "هل تريد حذف هذه الرسالة؟",
+  "messages.deleted": "تم حذف الرسالة.",
+  "messages.deleteError": "تعذر حذف الرسالة.",
   "messages.unread": "غير مقروءة",
   "messages.read": "مقروءة",
 

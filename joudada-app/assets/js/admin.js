@@ -357,7 +357,7 @@
     if (!body) return;
     const list = state.notifications || [];
     if (!list.length) {
-      body.innerHTML = '<tr><td class="cell-empty" colspan="6">Aucun message envoyé.</td></tr>';
+      body.innerHTML = '<tr><td class="cell-empty" colspan="7">Aucun message envoyé.</td></tr>';
       return;
     }
     body.innerHTML = list.map(function (n) {
@@ -372,6 +372,8 @@
         "<td>" + esc(String(n.body || "").slice(0, 100)) + "</td>" +
         "<td>" + replyCell + "</td>" +
         '<td><span class="admin-chip ' + (n.read_at ? "admin-chip-ok" : "admin-chip-teacher") + '">' + (n.read_at ? "Lu" : "Non lu") + "</span></td>" +
+        '<td class="nowrap"><button class="msg-delete-btn" type="button" data-delete-notification="' + esc(n.id) + '" aria-label="Supprimer ce message">' +
+        NS.icons.trash + "<span>Supprimer</span></button></td>" +
         "</tr>";
     }).join("");
   }
@@ -988,6 +990,31 @@ async function init() {
     if (refreshLibBtn) refreshLibBtn.addEventListener("click", function () { refreshLibrary().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
     const refreshNotifBtn = el("admin-notifications-refresh");
     if (refreshNotifBtn) refreshNotifBtn.addEventListener("click", function () { refreshNotifications().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
+    const notifBody = el("admin-notifications-body");
+    if (notifBody) {
+      notifBody.addEventListener("click", async function (event) {
+        const btn = event.target.closest("[data-delete-notification]");
+        if (!btn) return;
+        const notifId = btn.getAttribute("data-delete-notification");
+        if (!notifId) return;
+        if (!window.confirm("Supprimer ce message ?")) return;
+        btn.disabled = true;
+        btn.classList.add("is-loading");
+        try {
+          await api("/admin/notifications/" + encodeURIComponent(notifId), { method: "DELETE" });
+          state.notifications = (state.notifications || []).filter(function (n) {
+            return n.id !== notifId;
+          });
+          renderNotifications();
+          toast("Message supprimé.", "success");
+          await refreshAudit();
+        } catch (err) {
+          toast((err && err.message) || "Suppression impossible.", "error");
+          btn.disabled = false;
+          btn.classList.remove("is-loading");
+        }
+      });
+    }
     const refreshFeedBtn = el("admin-feed-refresh");
     if (refreshFeedBtn) refreshFeedBtn.addEventListener("click", function () { refreshFeedAdmin().catch(function (err) { toast(err.message || "Erreur", "error"); }); });
     const feedForm = el("admin-feed-form");

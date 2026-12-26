@@ -346,6 +346,10 @@ window.JOUDADA_LOCALES.fr = {
   "messages.replySent": "Réponse envoyée à l'administrateur.",
   "messages.replyError": "Impossible d'envoyer la réponse.",
   "messages.new": "Nouveau message",
+  "messages.delete": "Supprimer",
+  "messages.deleteConfirm": "Supprimer ce message ?",
+  "messages.deleted": "Message supprimé.",
+  "messages.deleteError": "Impossible de supprimer le message.",
   "messages.unread": "Non lu",
   "messages.read": "Lu",
 
