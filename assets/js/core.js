@@ -1526,7 +1526,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=53", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=54", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

@@ -7,8 +7,8 @@
   <meta name="description" content="Connexion et création de compte Fiches.ma.">
   <meta name="theme-color" content="#6A3D9A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/app.css?v=55">
-  <link rel="stylesheet" href="assets/css/print.css?v=55" media="print">
+  <link rel="stylesheet" href="assets/css/app.css?v=56">
+  <link rel="stylesheet" href="assets/css/print.css?v=56" media="print">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fiches.ma">
@@ -64,7 +64,8 @@
           </div>
           <div class="field">
             <label for="signup-password" data-i18n="auth.password">Mot de passe</label>
-            <input class="input" id="signup-password" type="password" autocomplete="new-password" required>
+            <input class="input" id="signup-password" type="password" autocomplete="new-password" required aria-describedby="signup-password-hint">
+            <p class="hint" id="signup-password-hint" data-i18n="auth.passwordRule">6 caractères min. avec une lettre, un chiffre et un caractère spécial (ex. . ! @ #).</p>
           </div>
           <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
             <label for="signup-website">Site web</label>
@@ -91,11 +92,11 @@
 
   <footer id="site-footer" class="site-footer"></footer>
 
-  <script defer src="assets/js/config.js?v=55"></script>
-  <script defer src="locales/ar.js?v=55"></script>
-  <script defer src="locales/fr.js?v=55"></script>
-  <script defer src="locales/en.js?v=55"></script>
-  <script defer src="assets/js/core.js?v=55"></script>
-  <script defer src="assets/js/auth.js?v=55"></script>
+  <script defer src="assets/js/config.js?v=56"></script>
+  <script defer src="locales/ar.js?v=56"></script>
+  <script defer src="locales/fr.js?v=56"></script>
+  <script defer src="locales/en.js?v=56"></script>
+  <script defer src="assets/js/core.js?v=56"></script>
+  <script defer src="assets/js/auth.js?v=56"></script>
 </body>
 </html>
