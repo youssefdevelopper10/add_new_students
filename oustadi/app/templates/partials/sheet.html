@@ -1,0 +1,129 @@
+{% set c = sheet.content %}
+{% set m = c.meta %}
+{% set lang = m.language %}
+{% set minutes = tl(lang, 'common.minutes') %}
+<article class="sheet" dir="{{ dir_for(lang) }}" lang="{{ lang }}">
+  <header class="sheet-head">
+    <div class="sheet-brand">Oustadi</div>
+    <h1 class="sheet-title">{{ tl(lang, 'sheet.title') }} : {{ m.title }}</h1>
+  </header>
+
+  <table class="sheet-meta">
+    <tbody>
+      <tr>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_level') }}</td>
+        <td>{{ tl(lang, 'levels.' + m.level) }}</td>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_subject') }}</td>
+        <td>{{ tl(lang, 'subjects.' + m.subject) }}</td>
+      </tr>
+      <tr>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_unit') }}</td>
+        <td>{{ m.unit or '—' }}</td>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_duration') }}</td>
+        <td>{{ m.duration_min }} {{ minutes }}</td>
+      </tr>
+      <tr>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_language') }}</td>
+        <td>{{ lang|upper }}</td>
+        <td class="lbl">{{ tl(lang, 'sheet.meta_date') }}</td>
+        <td>{{ m.date or '—' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="sheet-author">{{ tl(lang, 'sheet.meta_author') }} : {{ sheet.author_name }}</p>
+
+  {% if c.competence %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.competence') }}</h2>
+      <p>{{ c.competence }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.prerequis %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.prerequis') }}</h2>
+      <p>{{ c.prerequis }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.materiel %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.materiel') }}</h2>
+      <p>{{ c.materiel }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.objectifs %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.objectifs') }}</h2>
+      <ol class="sheet-objectifs">
+        {% for item in c.objectifs %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  <section class="sheet-block sheet-phases">
+    <h2>{{ tl(lang, 'sheet.phases') }}</h2>
+    {% for phase in c.phases %}
+      <div class="sheet-phase">
+        <h3 class="phase-title">
+          {{ phase.titre }}
+          {% if phase.duree %}<span class="phase-duration">({{ phase.duree }} {{ minutes }})</span>{% endif %}
+        </h3>
+        <table class="sheet-steps">
+          <thead>
+            <tr>
+              <th>{{ tl(lang, 'sheet.steps') }}</th>
+              <th>{{ tl(lang, 'sheet.teacher') }}</th>
+              <th>{{ tl(lang, 'sheet.learner') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for step in phase.etapes %}
+              <tr>
+                <td>{{ step.nom }}</td>
+                <td>{{ step.prof }}</td>
+                <td>{{ step.eleve }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+  </section>
+
+  {% if c.evaluation %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.evaluation') }}</h2>
+      <p>{{ c.evaluation }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.remediation %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.remediation') }}</h2>
+      <p>{{ c.remediation }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.prolongement %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.prolongement') }}</h2>
+      <p>{{ c.prolongement }}</p>
+    </section>
+  {% endif %}
+
+  {% if c.notes %}
+    <section class="sheet-block">
+      <h2>{{ tl(lang, 'sheet.notes') }}</h2>
+      <p>{{ c.notes }}</p>
+    </section>
+  {% endif %}
+
+  <footer class="sheet-footer">
+    <span>{{ tl(lang, 'sheet.generated_by') }}</span>
+    <span>{{ sheet.author_name }}</span>
+  </footer>
+</article>

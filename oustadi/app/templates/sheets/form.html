@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ t('generator.title') }}{% endblock %}
+{% block content %}
+<section class="section section-tight">
+  <div class="section-head">
+    <div>
+      <h1>{{ t('generator.title') }}</h1>
+      <p class="muted">{{ t('generator.subtitle') }}</p>
+    </div>
+  </div>
+
+  <div class="generate-grid">
+    <form method="post" action="{{ url_for('generate.index') }}" class="panel form-panel">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field-row">
+        <label class="field">
+          <span>{{ t('generator.level') }}</span>
+          <select class="select" name="level">
+            {% for l in levels %}
+              <option value="{{ l }}" {{ 'selected' if (form.get('level') or 'ce2') == l else '' }}>{{ t('levels.' + l) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ t('generator.subject') }}</span>
+          <select class="select" name="subject">
+            {% for s in subjects %}
+              <option value="{{ s }}" {{ 'selected' if (form.get('subject') or 'arabe') == s else '' }}>{{ t('subjects.' + s) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>{{ t('generator.lesson_title') }}</span>
+        <input class="input" type="text" name="title" value="{{ form.get('title') or '' }}" placeholder="{{ t('generator.title_placeholder') }}" required minlength="3" maxlength="120">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>{{ t('generator.unit') }}</span>
+          <input class="input" type="text" name="unit" value="{{ form.get('unit') or '' }}" placeholder="{{ t('generator.unit_placeholder') }}" maxlength="80">
+        </label>
+        <label class="field">
+          <span>{{ t('generator.duration') }}</span>
+          <input class="input" type="number" name="duration" value="{{ form.get('duration') or 45 }}" min="15" max="180" required>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>{{ t('generator.language') }}</span>
+        <select class="select" name="language">
+          {% for l in languages %}
+            <option value="{{ l }}" {{ 'selected' if (form.get('language') or locale()) == l else '' }}>{{ {'ar': 'العربية', 'fr': 'Français', 'en': 'English'}[l] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>{{ t('generator.notes') }} <em class="muted">{{ t('common.optional') }}</em></span>
+        <textarea class="textarea" name="notes" rows="4" maxlength="500" placeholder="{{ t('generator.notes_placeholder') }}">{{ form.get('notes') or '' }}</textarea>
+      </label>
+
+      <button class="btn btn-primary btn-lg" type="submit">{{ t('generator.submit') }}</button>
+      <p class="notice">{{ t('generator.template_notice') }}</p>
+    </form>
+
+    <aside class="panel info-panel">
+      <h2>{{ t('home.how_title') }}</h2>
+      <ol class="how-list">
+        <li><strong>{{ t('home.how1_title') }}</strong><span class="muted">{{ t('home.how1_desc') }}</span></li>
+        <li><strong>{{ t('home.how2_title') }}</strong><span class="muted">{{ t('home.how2_desc') }}</span></li>
+        <li><strong>{{ t('home.how3_title') }}</strong><span class="muted">{{ t('home.how3_desc') }}</span></li>
+      </ol>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ t('home.page_title') }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+    <h1>{{ t('home.title') }}</h1>
+    <p class="hero-sub">{{ t('home.subtitle') }}</p>
+    <div class="hero-actions">
+      {% if g.user %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('generate.index') }}">{{ t('home.cta') }}</a>
+      {% else %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.signup') }}">{{ t('home.cta') }}</a>
+      {% endif %}
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('main.library') }}">{{ t('home.secondary') }}</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>{{ total_public }}</strong><span>{{ t('home.stats.sheets') }}</span></div>
+      <div class="hero-stat"><strong>{{ levels|length }}</strong><span>{{ t('home.stats.levels') }}</span></div>
+      <div class="hero-stat"><strong>{{ subjects|length }}</strong><span>{{ t('home.stats.subjects') }}</span></div>
+      <div class="hero-stat"><strong>100%</strong><span>{{ t('home.stats.free') }}</span></div>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="mini-sheet">
+      <div class="mini-head">
+        <span class="mini-dot"></span>
+        <span class="mini-line w40"></span>
+      </div>
+      <div class="mini-table">
+        <span class="mini-line w80"></span>
+        <span class="mini-line w60"></span>
+        <span class="mini-line w70"></span>
+      </div>
+      <div class="mini-phase">
+        <span class="mini-line w50 strong"></span>
+        <span class="mini-line w90"></span>
+        <span class="mini-line w75"></span>
+      </div>
+      <div class="mini-phase">
+        <span class="mini-line w45 strong"></span>
+        <span class="mini-line w85"></span>
+        <span class="mini-line w65"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <h2>{{ t('home.latest') }}</h2>
+      <p class="muted">{{ t('home.latest_sub') }}</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('main.library') }}">{{ t('home.secondary') }} {{ '←' if locale() == 'ar' else '→' }}</a>
+  </div>
+  {% if latest %}
+    <div class="grid">
+      {% for sheet in latest %}
+        {% include "partials/card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="muted">{{ t('library.empty') }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{{ t('home.how_title') }}</h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <span class="step-number">1</span>
+      <h3>{{ t('home.how1_title') }}</h3>
+      <p class="muted">{{ t('home.how1_desc') }}</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">2</span>
+      <h3>{{ t('home.how2_title') }}</h3>
+      <p class="muted">{{ t('home.how2_desc') }}</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">3</span>
+      <h3>{{ t('home.how3_title') }}</h3>
+      <p class="muted">{{ t('home.how3_desc') }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ t('sheet.my_title') }}{% endblock %}
+{% block content %}
+<section class="section section-tight">
+  <div class="section-head">
+    <div>
+      <h1>{{ t('sheet.my_title') }}</h1>
+      <p class="muted">{{ t('sheet.my_subtitle') }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('generate.index') }}">+ {{ t('nav.generate') }}</a>
+  </div>
+
+  {% if sheets %}
+    <div class="my-list">
+      {% for sheet in sheets %}
+        {% set m = sheet.content.meta %}
+        <article class="my-row">
+          <div class="my-row-main">
+            <div class="pill-row">
+              <span class="badge">{{ tl(m.language, 'levels.' + m.level) }}</span>
+              <span class="badge badge-soft">{{ tl(m.language, 'subjects.' + m.subject) }}</span>
+              <span class="badge {{ 'badge-accent' if sheet.visibility == 'public' else 'badge-muted' }}">
+                {{ t('common.public') if sheet.visibility == 'public' else t('common.private') }}
+              </span>
+            </div>
+            <h3>{{ m.title }}</h3>
+            <p class="muted small">{{ m.unit or '—' }} · {{ m.duration_min }} {{ tl(m.language, 'common.minutes') }} · {{ m.date }}</p>
+          </div>
+          <div class="my-row-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('sheets.view', sheet_id=sheet.id) }}">{{ t('common.view') }}</a>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('sheets.edit', sheet_id=sheet.id) }}">{{ t('common.edit') }}</a>
+            <form method="post" action="{{ url_for('sheets.duplicate', sheet_id=sheet.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ t('common.duplicate') }}</button>
+            </form>
+            <form method="post" action="{{ url_for('sheets.publish', sheet_id=sheet.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ t('common.unpublish') if sheet.visibility == 'public' else t('common.publish') }}</button>
+            </form>
+            <form method="post" action="{{ url_for('sheets.delete', sheet_id=sheet.id) }}" class="inline-form" data-confirm="{{ t('common.confirm_delete') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-danger btn-sm" type="submit">{{ t('common.delete') }}</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">✎</div>
+      <p class="muted">{{ t('sheet.empty') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('generate.index') }}">{{ t('generator.submit') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
