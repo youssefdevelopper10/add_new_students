@@ -212,6 +212,7 @@ window.JOUDADA_LOCALES.en = {
   "common.loading": "Loading...",
   "common.empty": "Nothing yet.",
   "common.back": "Back",
+  "common.actions": "Actions",
   "common.required": "Required",
   "common.optional": "Optional",
   "common.demo": "Demo",

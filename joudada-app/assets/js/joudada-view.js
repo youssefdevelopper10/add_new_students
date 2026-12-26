@@ -18,8 +18,7 @@
     if (!button || !currentFiche) return;
 
     const active = NS.data.isFavorite(currentFiche.id);
-    button.classList.toggle("btn-accent", active);
-    button.classList.toggle("btn-secondary", !active);
+    button.classList.toggle("is-active", active);
     button.innerHTML =
       NS.icons.star +
       "<span>" + NS.escapeHtml(NS.i18n.t(active ? "common.unfavorite" : "common.favorite")) + "</span>";
@@ -162,6 +161,32 @@
   }
 
   function bindToolbar() {
+    const actions = el("joudada-actions");
+    const actionsBtn = el("joudada-actions-btn");
+    const actionsDrop = el("joudada-actions-dropdown");
+    if (actions && actionsBtn && actionsDrop) {
+      const closeActions = function () {
+        actions.classList.remove("is-open");
+        actionsBtn.setAttribute("aria-expanded", "false");
+      };
+      actionsBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const willOpen = !actions.classList.contains("is-open");
+        actions.classList.toggle("is-open", willOpen);
+        actionsBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      actionsDrop.addEventListener("click", function (event) {
+        if (!event.target.closest) return;
+        if (event.target.closest("button[role='menuitem']")) closeActions();
+      });
+      document.addEventListener("click", function (event) {
+        if (!event.target.closest || !event.target.closest("#joudada-actions")) closeActions();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeActions();
+      });
+    }
+
     const editBtn = el("btn-edit");
     if (editBtn) {
       editBtn.addEventListener("click", function () {
