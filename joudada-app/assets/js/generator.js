@@ -103,6 +103,7 @@
     } else if (fallback && values.indexOf(fallback) >= 0) {
       select.value = fallback;
     }
+    syncCustomSelect(select);
   }
 
   /* Niveaux groupés par cycle (Primaire / Collège / Lycée) */
@@ -115,6 +116,128 @@
     } else if (fallback && NS.config.levels.indexOf(fallback) >= 0) {
       select.value = fallback;
     }
+    syncCustomSelect(select);
+  }
+
+  /* ---------- Menus personnalisés façon barre de profil ---------- */
+  const customSelects = {};
+  const CHEVRON_SVG =
+    '<svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const ICON_LEVEL =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg>';
+  const ICON_SUBJECT =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7.5 4 4.5 4H3v14h2c2.6 0 4.8.7 7 2.2 2.2-1.5 4.4-2.2 7-2.2h2V4h-1.5c-3 0-5.5.8-7.5 2.5Z"/><path d="M12 6.5V20"/></svg>';
+  const ICON_LANG =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>';
+
+  function closeCustomSelects(except) {
+    Array.prototype.forEach.call(document.querySelectorAll(".gen-filter.is-open"), function (box) {
+      if (box === except) return;
+      box.classList.remove("is-open");
+      const btn = box.querySelector(".lib-filter-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function renderCustomSelect(entry) {
+    const select = entry.select;
+    const drop = entry.dropdown;
+    const currentSpan = entry.current;
+    const btn = entry.button;
+    const options = Array.prototype.slice.call(select.options || []);
+    const selected = options.filter(function (opt) { return opt.value === select.value; })[0] || options[0] || null;
+    if (currentSpan) currentSpan.textContent = selected ? selected.textContent : "";
+    if (!drop) return;
+    function optionHtml(opt) {
+      const value = opt.value;
+      const active = !!selected && value === selected.value && opt === selected;
+      return (
+        '<button class="lib-filter-item' + (active ? " is-active" : "") + '" type="button" role="option" ' +
+        'aria-selected="' + (active ? "true" : "false") + '" data-gen-value="' + NS.escapeHtml(value) + '">' +
+        "<span>" + NS.escapeHtml(opt.textContent || "") + "</span>" + (active ? NS.icons.check || "" : "") +
+        "</button>"
+      );
+    }
+    let html = "";
+    Array.prototype.forEach.call(select.children, function (node) {
+      if (node.tagName === "OPTGROUP") {
+        if (node.label) html += '<div class="lib-filter-group">' + NS.escapeHtml(node.label) + "</div>";
+        Array.prototype.forEach.call(node.children, function (opt) {
+          if (opt.tagName === "OPTION") html += optionHtml(opt);
+        });
+      } else if (node.tagName === "OPTION") {
+        html += optionHtml(node);
+      }
+    });
+    drop.innerHTML = html;
+    if (btn && entry.labelId) btn.setAttribute("aria-labelledby", entry.labelId + " " + entry.current.id);
+  }
+
+  function setupCustomSelect(selectId, iconSvg) {
+    const select = el(selectId);
+    if (!select || customSelects[selectId]) return;
+    const field = select.closest(".field");
+    const label = field ? field.querySelector("label") : null;
+    if (label && !label.id) label.id = selectId + "-label";
+    const wrapper = document.createElement("div");
+    wrapper.className = "lib-filter gen-filter";
+    wrapper.id = selectId + "-menu";
+    const currentId = selectId + "-current";
+    const btnId = selectId + "-btn";
+    wrapper.innerHTML =
+      '<button class="lib-filter-btn" id="' + btnId + '" type="button" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span class="lib-filter-current" id="' + currentId + '"></span>' +
+      '<span class="account-avatar" aria-hidden="true">' + iconSvg + "</span>" +
+      CHEVRON_SVG +
+      "</button>" +
+      '<div class="lib-filter-dropdown" id="' + selectId + '-dropdown" role="listbox"></div>';
+    select.parentNode.insertBefore(wrapper, select.nextSibling);
+    select.hidden = true;
+    select.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
+    const entry = {
+      select: select,
+      wrapper: wrapper,
+      button: wrapper.querySelector("button"),
+      current: wrapper.querySelector("#" + currentId),
+      dropdown: wrapper.querySelector("#" + selectId + "-dropdown"),
+      labelId: label ? label.id : ""
+    };
+    customSelects[selectId] = entry;
+    if (label) label.htmlFor = btnId;
+    if (entry.labelId) entry.button.setAttribute("aria-labelledby", entry.labelId + " " + currentId);
+    else entry.button.setAttribute("aria-labelledby", currentId);
+    entry.button.setAttribute("aria-controls", entry.dropdown.id);
+
+    entry.button.addEventListener("click", function (event) {
+      event.stopPropagation();
+      const willOpen = !wrapper.classList.contains("is-open");
+      closeCustomSelects(wrapper);
+      wrapper.classList.toggle("is-open", willOpen);
+      entry.button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) {
+        const active = entry.dropdown.querySelector(".lib-filter-item.is-active");
+        if (active && active.scrollIntoView) {
+          try { active.scrollIntoView({ block: "nearest" }); } catch (e) {}
+        }
+      }
+    });
+    entry.dropdown.addEventListener("click", function (event) {
+      const item = event.target.closest("[data-gen-value]");
+      if (!item) return;
+      event.stopPropagation();
+      select.value = item.getAttribute("data-gen-value") || "";
+      closeCustomSelects();
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      renderCustomSelect(entry);
+    });
+    renderCustomSelect(entry);
+  }
+
+  function syncCustomSelect(select) {
+    if (!select || !select.id) return;
+    const entry = customSelects[select.id];
+    if (entry) renderCustomSelect(entry);
   }
 
   /* Matières : uniquement celles du cycle du niveau sélectionné */
@@ -152,6 +275,7 @@
       } else {
         langSel.value = "";
       }
+      syncCustomSelect(langSel);
     }
   }
 
@@ -287,6 +411,9 @@
 
     setDesign(DESIGNS.indexOf(fiche.design) >= 0 ? fiche.design : "classic");
     setColor(fiche.color || NS.config.defaultColor || "#6A3D9A");
+    syncCustomSelect(el("gen-level"));
+    syncCustomSelect(el("gen-subject"));
+    syncCustomSelect(el("gen-language"));
   }
 
   function setLoading(button, loading) {
@@ -459,6 +586,15 @@
   function init() {
     fillQuickForm();
     fillFullForm();
+    setupCustomSelect("gen-level", ICON_LEVEL);
+    setupCustomSelect("gen-subject", ICON_SUBJECT);
+    setupCustomSelect("gen-language", ICON_LANG);
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest || !event.target.closest(".gen-filter")) closeCustomSelects();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeCustomSelects();
+    });
     bindStylePicker();
     prefillFullForm();
 
