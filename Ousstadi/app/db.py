@@ -7,6 +7,7 @@ so they can live safely next to the Fiches.ma tables in the same project.
 
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,7 +26,7 @@ class SupabaseClient:
         self.key = str(key or "")
         self.timeout = timeout
 
-    def request(self, method, table, params=None, data=None, prefer=None):
+    def request(self, method, table, params=None, data=None, prefer=None, retries=2):
         if not self.url or not self.key:
             raise SupabaseError(
                 "SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis."
@@ -46,17 +47,30 @@ class SupabaseClient:
             if data is not None
             else None
         )
-        req = urllib.request.Request(url, data=body, method=method, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                raw = resp.read().decode("utf-8")
-                payload = json.loads(raw) if raw else None
-                return payload, dict(resp.headers)
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            raise SupabaseError(f"Supabase {exc.code}: {detail[:400]}") from exc
-        except urllib.error.URLError as exc:
-            raise SupabaseError(f"Supabase inaccessible: {exc.reason}") from exc
+        last_error = None
+        for attempt in range(retries + 1):
+            req = urllib.request.Request(url, data=body, method=method, headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    raw = resp.read().decode("utf-8")
+                    payload = json.loads(raw) if raw else None
+                    return payload, dict(resp.headers)
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", errors="replace")
+                error = SupabaseError(f"Supabase {exc.code}: {detail[:400]}")
+                if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
+                    last_error = error
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+                raise error from exc
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                reason = getattr(exc, "reason", exc)
+                last_error = SupabaseError(f"Supabase inaccessible: {reason}")
+                if attempt < retries:
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+                raise last_error from exc
+        raise last_error or SupabaseError("Supabase inaccessible.")
 
 
 def get_db():
