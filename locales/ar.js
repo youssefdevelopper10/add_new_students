@@ -503,5 +503,11 @@ window.JOUDADA_LOCALES.ar = {
   "footer.legalTitle": "معلومات",
   "footer.terms": "شروط الاستخدام",
   "footer.privacy": "الخصوصية",
-  "footer.contact": "اتصل بنا"
+  "footer.contact": "اتصل بنا",
+  "footer.pricing": "الأسعار",
+  "footer.faq": "الأسئلة الشائعة",
+  "footer.about": "حول الموقع",
+  "footer.sales": "شروط البيع",
+  "footer.refund": "سياسة الاسترجاع",
+  "footer.legal": "المعلومات القانونية"
 };

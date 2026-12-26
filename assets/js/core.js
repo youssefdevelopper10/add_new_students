@@ -907,9 +907,21 @@
       '<nav class="footer-links" aria-label="Footer">' +
       '<a href="contact.html" data-i18n="footer.contact"></a>' +
       '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
+      '<a href="tarifs.html" data-i18n="footer.pricing"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="faq.html" data-i18n="footer.faq"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="a-propos.html" data-i18n="footer.about"></a>' +
       '<span class="footer-dot" aria-hidden="true">·</span>' +
       '<a href="cgu.html" data-i18n="footer.terms"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="cgv.html" data-i18n="footer.sales"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="remboursement.html" data-i18n="footer.refund"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="mentions-legales.html" data-i18n="footer.legal"></a>' +
+      '<span class="footer-dot" aria-hidden="true">·</span>' +
+      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
       langLinks +
       "</nav>" +
       "</div>" +
@@ -1542,7 +1554,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=57", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=58", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

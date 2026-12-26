@@ -503,5 +503,11 @@ window.JOUDADA_LOCALES.fr = {
   "footer.legalTitle": "Informations",
   "footer.terms": "Conditions d'utilisation",
   "footer.privacy": "Confidentialité",
-  "footer.contact": "Contact"
+  "footer.contact": "Contact",
+  "footer.pricing": "Tarifs",
+  "footer.faq": "FAQ",
+  "footer.about": "À propos",
+  "footer.sales": "CGV",
+  "footer.refund": "Remboursement",
+  "footer.legal": "Mentions légales"
 };

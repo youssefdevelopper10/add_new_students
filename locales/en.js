@@ -503,5 +503,11 @@ window.JOUDADA_LOCALES.en = {
   "footer.legalTitle": "Information",
   "footer.terms": "Terms of use",
   "footer.privacy": "Privacy",
-  "footer.contact": "Contact"
+  "footer.contact": "Contact",
+  "footer.pricing": "Pricing",
+  "footer.faq": "FAQ",
+  "footer.about": "About",
+  "footer.sales": "Terms of sale",
+  "footer.refund": "Refund policy",
+  "footer.legal": "Legal notice"
 };
