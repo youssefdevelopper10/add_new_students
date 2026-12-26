@@ -337,6 +337,24 @@ async function logGeneration(record: Record<string, any>): Promise<void> {
   }
 }
 
+// Règle mot de passe : 6 caractères minimum, avec lettre, chiffre et caractère spécial.
+function passwordError(password: string): string | null {
+  const pw = String(password || "");
+  if (pw.length < 6) {
+    return "Le mot de passe doit contenir au moins 6 caractères, dont une lettre, un chiffre et un caractère spécial (ex. . ! @ #).";
+  }
+  if (!/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/.test(pw)) {
+    return "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial (ex. . ! @ #).";
+  }
+  if (!/[0-9]/.test(pw)) {
+    return "Le mot de passe doit contenir au moins un chiffre et un caractère spécial (ex. . ! @ #).";
+  }
+  if (!/[^A-Za-z0-9\u00C0-\u024F\u0600-\u06FF\s]/.test(pw)) {
+    return "Le mot de passe doit contenir au moins un caractère spécial (ex. . ! @ #).";
+  }
+  return null;
+}
+
 // ---------- Auth routes ----------
 async function handleSignup(req: Request): Promise<Response> {
   const data = (await req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -347,7 +365,8 @@ async function handleSignup(req: Request): Promise<Response> {
 
   if (name.length < 2) return json({ error: "Le nom est requis (2 caractères minimum).", code: "validation.name" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
-  if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+  const pwErr = passwordError(password);
+  if (pwErr) return json({ error: pwErr, code: "validation.password" }, 400);
 
   const ip =
     req.headers.get("cf-connecting-ip") ||
@@ -478,8 +497,9 @@ async function handleChangePassword(req: Request): Promise<Response> {
   const data = (await req.json().catch(() => ({}))) as Record<string, any>;
   const current = String(data.current_password || "");
   const next = String(data.new_password || "");
-  if (next.length < 6) {
-    return json({ error: "Nouveau mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+  const pwErr = passwordError(next);
+  if (pwErr) {
+    return json({ error: pwErr, code: "validation.password" }, 400);
   }
   const authUser = await adminGetUser(uid);
   if (!authUser || !authUser.email) return json({ error: "Compte introuvable.", code: "not_found" }, 404);
@@ -514,8 +534,9 @@ async function handleResetPassword(req: Request): Promise<Response> {
   const data = (await req.json().catch(() => ({}))) as Record<string, any>;
   const accessToken = String(data.access_token || "").trim();
   const next = String(data.new_password || "");
-  if (next.length < 6) {
-    return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+  const pwErr = passwordError(next);
+  if (pwErr) {
+    return json({ error: pwErr, code: "validation.password" }, 400);
   }
   if (!accessToken) return json({ error: "Lien de réinitialisation invalide.", code: "invalid_token" }, 400);
   const { status, payload } = await sbFetch(
@@ -1882,10 +1903,25 @@ async function handleAdminExport(type: string, period = "30"): Promise<Response>
 }
 
 function randomPassword(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  const bytes = new Uint8Array(10);
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const special = "!@#$%&*.-_";
+  const all = upper + lower + digits + special;
+  const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((b) => chars[b % chars.length]).join("");
+  const chars = [
+    upper[bytes[0] % upper.length],
+    lower[bytes[1] % lower.length],
+    digits[bytes[2] % digits.length],
+    special[bytes[3] % special.length],
+  ];
+  for (let i = 4; i < bytes.length; i++) chars.push(all[bytes[i] % all.length]);
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = bytes[i] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
 }
 
 // ---------- Feed : news admin + réactions + commentaires ----------
@@ -2169,7 +2205,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           const role = "teacher";
           if (name.length < 2) return json({ error: "Le nom est requis (2 caractères minimum).", code: "validation.name" }, 400);
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "E-mail invalide.", code: "validation.email" }, 400);
-          if (password.length < 6) return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+          const pwErr = passwordError(password);
+          if (pwErr) return json({ error: pwErr, code: "validation.password" }, 400);
           const { status, payload } = await sbFetch("POST", "/auth/v1/admin/users", {
             email,
             password,
@@ -2270,8 +2307,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (req.method === "POST" && action === "password") {
           const data = (await req.json().catch(() => ({}))) as Record<string, any>;
           const password = String(data.password || "").trim() || randomPassword();
-          if (password.length < 6) {
-            return json({ error: "Mot de passe trop court (6 caractères minimum).", code: "validation.password" }, 400);
+          const pwErr = passwordError(password);
+          if (pwErr) {
+            return json({ error: pwErr, code: "validation.password" }, 400);
           }
           const { status } = await sbFetch(
             "PUT",

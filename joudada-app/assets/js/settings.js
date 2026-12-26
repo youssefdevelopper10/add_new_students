@@ -13,6 +13,16 @@
     return document.getElementById(id);
   }
 
+  function strongPassword(value) {
+    const pw = String(value || "");
+    return (
+      pw.length >= 6 &&
+      /[A-Za-z\u00C0-\u024F\u0600-\u06FF]/.test(pw) &&
+      /[0-9]/.test(pw) &&
+      /[^A-Za-z0-9\u00C0-\u024F\u0600-\u06FF\s]/.test(pw)
+    );
+  }
+
   function closeLangMenu() {
     const drop = el("settings-lang-dropdown");
     if (drop) drop.classList.remove("is-open");
@@ -86,8 +96,8 @@
       NS.toast("Saisissez votre mot de passe actuel.", "error");
       return;
     }
-    if (next.length < 6) {
-      NS.toast("Nouveau mot de passe trop court (6 caractères minimum).", "error");
+    if (!strongPassword(next)) {
+      NS.toast("Le mot de passe doit contenir au moins 6 caractères, dont une lettre, un chiffre et un caractère spécial (ex. . ! @ #).", "error");
       return;
     }
     try {

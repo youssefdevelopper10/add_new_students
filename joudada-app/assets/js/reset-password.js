@@ -24,6 +24,16 @@
     return out;
   }
 
+  function strongPassword(value) {
+    const pw = String(value || "");
+    return (
+      pw.length >= 6 &&
+      /[A-Za-z\u00C0-\u024F\u0600-\u06FF]/.test(pw) &&
+      /[0-9]/.test(pw) &&
+      /[^A-Za-z0-9\u00C0-\u024F\u0600-\u06FF\s]/.test(pw)
+    );
+  }
+
   function showMessage(text, type) {
     const box = el("reset-message");
     if (!box) return;
@@ -52,7 +62,9 @@
         event.preventDefault();
         const pw = el("reset-password") ? el("reset-password").value || "" : "";
         const confirm = el("reset-confirm") ? el("reset-confirm").value || "" : "";
-        if (pw.length < 6) return showMessage("Mot de passe trop court (6 caractères minimum).", "error");
+        if (!strongPassword(pw)) {
+          return showMessage("Le mot de passe doit contenir au moins 6 caractères, dont une lettre, un chiffre et un caractère spécial (ex. . ! @ #).", "error");
+        }
         if (pw !== confirm) return showMessage("Les deux mots de passe ne correspondent pas.", "error");
         const button = el("reset-submit");
         if (button) button.disabled = true;

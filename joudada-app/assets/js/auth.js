@@ -73,7 +73,8 @@
     ar: {
       name: "الاسم مطلوب (حرفان على الأقل).",
       email: "البريد الإلكتروني غير صالح.",
-      password: "كلمة المرور قصيرة جدا (6 أحرف على الأقل).",
+      password: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل، وتتضمن حرفًا ورقمًا ورمزًا خاصًا (مثل . ! @ #).",
+      passwordMissing: "كلمة المرور مطلوبة.",
       exists: "هذا البريد مستعمل بالفعل.",
       invalid: "بيانات الدخول غير صحيحة.",
       suspended: "تم حظر حسابك من طرف الإدارة.",
@@ -83,7 +84,8 @@
     fr: {
       name: "Le nom est requis (2 caractères minimum).",
       email: "E-mail invalide.",
-      password: "Mot de passe trop court (6 caractères minimum).",
+      password: "Le mot de passe doit contenir au moins 6 caractères, dont une lettre, un chiffre et un caractère spécial (ex. . ! @ #).",
+      passwordMissing: "Mot de passe requis.",
       exists: "Cet e-mail est déjà utilisé.",
       invalid: "Identifiants incorrects.",
       suspended: "Votre compte a été bloqué par l'administrateur.",
@@ -93,7 +95,8 @@
     en: {
       name: "Name is required (2 characters minimum).",
       email: "Invalid email.",
-      password: "Password too short (6 characters minimum).",
+      password: "Password must be at least 6 characters and include a letter, a number and a special character (e.g. . ! @ #).",
+      passwordMissing: "Password required.",
       exists: "This email is already used.",
       invalid: "Incorrect credentials.",
       suspended: "Your account has been blocked by the administrator.",
@@ -101,6 +104,16 @@
       server: "Unable to reach the server. Please try again."
     }
   };
+
+  function strongPassword(value) {
+    const pw = String(value || "");
+    return (
+      pw.length >= 6 &&
+      /[A-Za-z\u00C0-\u024F\u0600-\u06FF]/.test(pw) &&
+      /[0-9]/.test(pw) &&
+      /[^A-Za-z0-9\u00C0-\u024F\u0600-\u06FF\s]/.test(pw)
+    );
+  }
 
   const CODE_TO_KEY = {
     "validation.name": "name",
@@ -191,7 +204,7 @@
     const password = el("login-password").value || "";
 
     if (!validEmail(email)) return showError(msg("email"));
-    if (password.length < 6) return showError(msg("password"));
+    if (!password) return showError(msg("passwordMissing"));
 
     setLoading(form, true);
     try {
@@ -231,7 +244,7 @@
 
     if (name.length < 2) return showError(msg("name"));
     if (!validEmail(email)) return showError(msg("email"));
-    if (password.length < 6) return showError(msg("password"));
+    if (!strongPassword(password)) return showError(msg("password"));
 
     setLoading(form, true);
     try {
