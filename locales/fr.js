@@ -212,6 +212,7 @@ window.JOUDADA_LOCALES.fr = {
   "common.loading": "Chargement...",
   "common.empty": "Rien pour le moment.",
   "common.back": "Retour",
+  "common.actions": "Actions",
   "common.required": "Requis",
   "common.optional": "Optionnel",
   "common.demo": "Démo",

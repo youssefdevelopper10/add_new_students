@@ -212,6 +212,7 @@ window.JOUDADA_LOCALES.ar = {
   "common.loading": "جار التحميل...",
   "common.empty": "لا يوجد شيء بعد.",
   "common.back": "رجوع",
+  "common.actions": "إجراءات",
   "common.required": "مطلوب",
   "common.optional": "اختياري",
   "common.demo": "نسخة تجريبية",

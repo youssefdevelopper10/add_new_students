@@ -1643,6 +1643,30 @@ html[dir="rtl"] .pv-stat .pv-k { letter-spacing: 0; }
   gap: 10px;
 }
 .joudada-toolbar .spacer { flex: 1; }
+/* Menu d'actions de la fiche (même style que la barre de profil) */
+.ja-menu { margin-inline-start: auto; }
+.ja-btn { max-width: none; }
+.ja-label { white-space: nowrap; }
+.ja-avatar .icon { width: 15px !important; height: 15px !important; color: #fff; opacity: 0.95; }
+.ja-dropdown {
+  inset-inline-end: 0;
+  width: 240px;
+  max-width: calc(100vw - 24px);
+  z-index: 140;
+}
+.ja-menu.is-open .ja-dropdown {
+  display: block;
+  animation: accountPop 0.14s ease;
+}
+.ja-item .icon { color: var(--brand-600); opacity: 0.9; }
+.ja-item.is-active { background: var(--brand-50); color: var(--brand-700); font-weight: 800; }
+.ja-item-accent { color: var(--brand-700); font-weight: 800; }
+.ja-item-accent:hover { background: var(--brand-50); color: var(--brand-700); }
+.ja-item-accent .icon { color: var(--brand-600); opacity: 1; }
+@media (max-width: 420px) {
+  .joudada-toolbar { flex-wrap: nowrap; gap: 8px; }
+  .ja-label { font-size: 0.8rem; }
+}
 
 /* ---------- Auth / réglages ---------- */
 .auth-wrap {
