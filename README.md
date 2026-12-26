@@ -3,6 +3,9 @@
 Générateur de **joudadas** (جذاذات تربوية) pour les enseignants au Maroc : primaire, collège et lycée.
 Site public : **https://youssefdevelopper10.github.io/add_new_students/**
 
+Dossier local unique : **`C:\Users\LENOVO\Documents\Ousstadi`** (dépôt Git local connecté à GitHub, branche `gh-pages`).
+Voir `GITHUB_ET_DEPLOIEMENT.md` pour Git et le déploiement.
+
 ## Architecture (100 % cloud, sans serveur à héberger)
 
 | Brique | Rôle |
