@@ -1,0 +1,191 @@
+/* ============================================================
+   print.css — export PDF via l'impression du navigateur
+   Format A4, une affiche propre, sans navigation.
+   ============================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  :root { --bg: #fff; }
+
+  html, body {
+    background: #fff !important;
+    color: #000;
+    font-size: 10.5pt;
+  }
+
+  /* On masque tout ce qui n'est pas l'affiche */
+  .site-header,
+  .site-footer,
+  .no-print,
+  .toast-stack,
+  .joudada-toolbar,
+  .page-head,
+  .hero,
+  .filters,
+  .results-line {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .joudada-layout { display: block; }
+
+  .affiche {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .affiche-title { font-size: 16pt; padding-bottom: 6pt; }
+  .affiche-title::after { display: none; }
+
+  .fiche-meta-table {
+    margin: 8pt 0 12pt;
+  }
+
+  .fiche-meta-table td {
+    border-color: #c9bfe0;
+    padding: 5pt 7pt;
+    font-size: 9.5pt;
+  }
+
+  .fiche-meta-table td.lbl {
+    background: var(--doc-accent-soft) !important;
+    color: var(--doc-accent-strong) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .phase-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .phase-title {
+    background: var(--doc-accent-soft) !important;
+    border-inline-start-color: var(--doc-accent);
+    color: var(--doc-accent-strong);
+    margin: 10pt 0 4pt;
+    padding: 4pt 7pt;
+    font-size: 10pt;
+    border-radius: 4pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .step-table {
+    font-size: 9pt;
+    margin-bottom: 8pt;
+  }
+
+  .step-table th,
+  .step-table td {
+    border-color: var(--doc-accent-border);
+    padding: 4pt 6pt;
+  }
+
+  .step-table th {
+    background: var(--doc-accent-soft) !important;
+    color: var(--doc-accent-strong) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .step-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .affiche-notes {
+    background: var(--doc-accent-softer) !important;
+    border-color: var(--doc-accent-border);
+    border-inline-start-color: var(--doc-accent);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Respect des designs à l'impression */
+  .affiche--modern .affiche-title,
+  .affiche--modern .fiche-meta-table td.lbl,
+  .affiche--modern .phase-title {
+    background: var(--doc-accent) !important;
+    color: var(--doc-accent-contrast) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .affiche--minimal .fiche-meta-table td.lbl,
+  .affiche--minimal .step-table th {
+    background: transparent !important;
+  }
+  .affiche--minimal .phase-title {
+    background: transparent !important;
+    border-inline-start-color: transparent;
+    border-bottom-color: var(--doc-accent);
+    color: var(--doc-accent-strong);
+  }
+  .affiche--minimal .step-table td,
+  .affiche--minimal .step-table th {
+    border-color: #d9d9e3 !important;
+  }
+  .affiche--royal {
+    border: 1.5pt solid var(--doc-accent) !important;
+    outline: none;
+  }
+  .affiche--royal .phase-title {
+    background: var(--doc-accent-soft) !important;
+    border-top-color: var(--doc-accent);
+    border-bottom-color: var(--doc-accent);
+    color: var(--doc-accent-strong) !important;
+  }
+
+  .affiche-usage {
+    display: none !important;
+  }
+
+  .affiche-footer {
+    margin-top: 12pt;
+  }
+
+  /* Évite les veuves/orphelines dans les listes */
+  .objectifs-list li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Impression depuis la modale plein écran : seule l'affiche est imprimée */
+  body.modal-open .site-header,
+  body.modal-open .site-footer,
+  body.modal-open #main {
+    display: none !important;
+  }
+  body.modal-open .joudada-modal {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    display: block;
+    overflow: visible;
+    background: #fff;
+  }
+  body.modal-open .modal-bar {
+    display: none !important;
+  }
+  body.modal-open .modal-body {
+    overflow: visible;
+    padding: 0;
+    height: auto;
+  }
+}

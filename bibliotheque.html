@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiches.ma — Bibliothèque de joudadas</title>
+  <meta name="description" content="Bibliothèque de joudadas (fiches pédagogiques) pour le primaire, le collège et le lycée au Maroc : filtrez par niveau et matière, recherchez par objectif et ouvrez la fiche.">
+  <link rel="canonical" href="https://youssefdevelopper10.github.io/add_new_students/bibliotheque.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fiches.ma">
+  <meta property="og:title" content="Bibliothèque de joudadas — Fiches.ma">
+  <meta property="og:description" content="Des fiches prêtes pour tous les niveaux et toutes les matières : choisissez-en une et ouvrez-la en un clic.">
+  <meta property="og:url" content="https://youssefdevelopper10.github.io/add_new_students/bibliotheque.html">
+  <meta property="og:image" content="https://youssefdevelopper10.github.io/add_new_students/assets/img/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#6A3D9A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/app.css?v=64">
+  <link rel="stylesheet" href="assets/css/print.css?v=64" media="print">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fiches.ma">
+</head>
+<body data-page="library" data-title-key="library.title">
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="doc-main">
+    <!-- Barre de recherche (façon documentation) -->
+    <div class="doc-search">
+      <div class="doc-search-inner">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="home.searchPlaceholder" data-i18n-aria="filters.search">
+      </div>
+    </div>
+
+    <div class="doc-content">
+      <section id="library">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
+          <span class="crumb-sep" aria-hidden="true">›</span>
+          <span data-i18n="nav.library">Bibliothèque</span>
+        </nav>
+
+        <div class="doc-title-row">
+          <h1 data-i18n="library.title">Bibliothèque de fiches</h1>
+          <span class="count-pill" id="results-count"></span>
+        </div>
+        <hr class="doc-rule">
+        <p class="doc-lead" data-i18n="library.subtitle">Des fiches prêtes pour tous les niveaux et toutes les matières : choisissez-en une et ouvrez-la en un clic.</p>
+
+        <div class="filters doc-filters">
+          <div class="field">
+            <span class="field-label" id="level-filter-label" data-i18n="filters.level">Niveau</span>
+            <div class="lib-filter" id="level-filter-menu">
+              <input type="hidden" id="level-filter" value="all">
+              <button class="lib-filter-btn" id="level-filter-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="level-filter-label level-filter-current">
+                <span class="lib-filter-current" id="level-filter-current">Tous les niveaux</span>
+                <span class="account-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg></span>
+                <svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="lib-filter-dropdown" id="level-filter-dropdown" role="listbox" aria-labelledby="level-filter-label"></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="subject-filter-label" data-i18n="filters.subject">Matière</span>
+            <div class="lib-filter" id="subject-filter-menu">
+              <input type="hidden" id="subject-filter" value="all">
+              <button class="lib-filter-btn" id="subject-filter-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="subject-filter-label subject-filter-current">
+                <span class="lib-filter-current" id="subject-filter-current">Toutes les matières</span>
+                <span class="account-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7.5 4 4.5 4H3v14h2c2.6 0 4.8.7 7 2.2 2.2-1.5 4.4-2.2 7-2.2h2V4h-1.5c-3 0-5.5.8-7.5 2.5Z"/><path d="M12 6.5V20"/></svg></span>
+                <svg class="icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="lib-filter-dropdown" id="subject-filter-dropdown" role="listbox" aria-labelledby="subject-filter-label"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="docs-list" id="fiches-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- ================= Modale plein écran de la joudada ================= -->
+  <div class="joudada-modal" id="joudada-modal" hidden role="dialog" aria-modal="true" aria-label="Joudada">
+    <div class="modal-bar no-print">
+      <span class="modal-bar-title" data-i18n="modal.title">Fiche pédagogique</span>
+      <span class="badge badge-muted modal-source hidden" id="modal-source"></span>
+      <span class="spacer"></span>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="modal-word" type="button">
+          <span data-i18n="common.word">Télécharger Word</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="modal-pdf" type="button">
+          <span data-i18n="common.pdf">Télécharger PDF</span>
+        </button>
+        <button class="btn btn-ghost btn-sm modal-close" id="modal-close" type="button" data-i18n-aria="common.close">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+
+  <script defer src="assets/js/config.js?v=64"></script>
+  <script defer src="locales/ar.js?v=64"></script>
+  <script defer src="locales/fr.js?v=64"></script>
+  <script defer src="locales/en.js?v=64"></script>
+  <script defer src="locales/es.js?v=64"></script>
+  <script defer src="assets/js/core.js?v=64"></script>
+  <script defer src="assets/js/data.js?v=64"></script>
+  <script defer src="assets/js/cloud.js?v=64"></script>
+  <script defer src="assets/js/affiche.js?v=64"></script>
+  <script defer src="assets/js/api.js?v=64"></script>
+  <script defer src="assets/js/export-word.js?v=64"></script>
+  <script defer src="assets/js/export-pdf.js?v=64"></script>
+  <script defer src="assets/js/modal.js?v=64"></script>
+  <script defer src="assets/js/library.js?v=64"></script>
+</body>
+</html>
