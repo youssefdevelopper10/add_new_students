@@ -1,0 +1,9 @@
+# Site statique uniquement : ne pas déployer ces fichiers locaux sur Vercel
+run.py
+.env
+.env.example
+.gitignore
+README.md
+GITHUB_ET_DEPLOIEMENT.md
+docs/
+supabase/
