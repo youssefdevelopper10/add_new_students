@@ -4,7 +4,7 @@ Générateur de **joudadas** (جذاذات تربوية) pour les enseignants au
 Site public : **https://youssefdevelopper10.github.io/add_new_students/**
 
 Dossier local unique : **`C:\Users\LENOVO\Documents\Ousstadi`** (dépôt Git local connecté à GitHub, branche `gh-pages`).
-Voir `GITHUB_ET_DEPLOIEMENT.md` pour Git et le déploiement.
+Voir `docs/GITHUB_ET_DEPLOIEMENT.md` pour Git et le déploiement.
 
 ## Architecture (100 % cloud, sans serveur à héberger)
 
@@ -56,7 +56,7 @@ Ousstadi/
 ├─ assets/js/              config, core, data, cloud, api, affiche, auth, settings,
 │                          generator, library, mes-fiches, joudada-view, modal,
 │                          editeur, partage, export-word, export-pdf, admin, reset-password
-├─ assets/img/ + video/    logo, icônes, avatars, vidéo promo
+├─ assets/images/ + video/    logo, icônes, avatars, vidéo promo
 ├─ locales/                fr, ar, en, es
 ├─ supabase/
 │  ├─ functions/api/index.ts   API complète (Edge Function Deno)

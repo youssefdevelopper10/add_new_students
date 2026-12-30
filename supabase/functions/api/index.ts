@@ -189,12 +189,14 @@ async function requireAdmin(req: Request): Promise<{ uid: string } | Response> {
   return { uid };
 }
 
-const AVATAR_PRESET_RE = /^assets\/img\/avatars\/avatar-[1-6]\.svg$/;
+const AVATAR_PRESET_RE = /^assets\/images\/avatars\/avatar-[1-6]\.svg$/;
+const AVATAR_LEGACY_RE = /^assets\/img\/avatars\/avatar-[1-6]\.svg$/;
 const AVATAR_DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
 function cleanAvatar(value: unknown): string | null {
-  const s = String(value || "").trim();
+  let s = String(value || "").trim();
   if (!s) return "";
+  if (AVATAR_LEGACY_RE.test(s)) s = s.replace("assets/img/", "assets/images/");
   if (AVATAR_PRESET_RE.test(s)) return s;
   if (AVATAR_DATA_RE.test(s) && s.length <= 350000) return s;
   return null;
@@ -207,7 +209,8 @@ function publicUser(u: any, profile?: any): any {
     (profile && profile.full_name) || meta.full_name || meta.name || email.split("@")[0] || "",
   );
   const role = (profile && profile.role) || "teacher";
-  const avatar = profile ? String(profile.avatar || "") : "";
+  let avatar = profile ? String(profile.avatar || "") : "";
+  if (AVATAR_LEGACY_RE.test(avatar)) avatar = avatar.replace("assets/img/", "assets/images/");
   return {
     id: u.id,
     name,

@@ -433,8 +433,9 @@
   };
 
   NS.safeAvatarUrl = function (value) {
-    const s = String(value || "");
-    if (/^assets\/img\/avatars\/avatar-[1-6]\.svg$/.test(s)) return s;
+    const s = String(value || "").trim();
+    const preset = s.match(/^assets\/(?:img|images)\/avatars\/(avatar-[1-6]\.svg)$/);
+    if (preset) return "assets/images/avatars/" + preset[1];
     if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 350000) return s;
     return "";
   };
@@ -1431,7 +1432,7 @@
       let disabled = false;
       try { disabled = localStorage.getItem("joudada.notifications_disabled") === "1"; } catch (e) {}
       if (typeof Notification !== "undefined" && Notification.permission === "granted" && !disabled) {
-        new Notification(i18n.t("messages.new"), { icon: "assets/img/logo.svg" });
+        new Notification(i18n.t("messages.new"), { icon: "assets/images/logo.svg" });
       }
     } catch (e) {}
   }
@@ -1554,7 +1555,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=62", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=63", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

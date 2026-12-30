@@ -38,7 +38,7 @@
     layout.classList.add("has-video");
 
     const source = document.createElement("source");
-    source.src = "assets/video/promo.mp4";
+    source.src = "assets/images/video/promo.mp4";
     source.type = "video/mp4";
     video.appendChild(source);
     video.muted = true;

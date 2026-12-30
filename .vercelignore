@@ -4,6 +4,5 @@ run.py
 .env.example
 .gitignore
 README.md
-GITHUB_ET_DEPLOIEMENT.md
 docs/
 supabase/

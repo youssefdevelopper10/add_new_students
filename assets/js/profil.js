@@ -7,12 +7,12 @@
 
   const NS = window.Joudada;
   const AVATARS = [
-    "assets/img/avatars/avatar-1.svg",
-    "assets/img/avatars/avatar-2.svg",
-    "assets/img/avatars/avatar-3.svg",
-    "assets/img/avatars/avatar-4.svg",
-    "assets/img/avatars/avatar-5.svg",
-    "assets/img/avatars/avatar-6.svg"
+    "assets/images/avatars/avatar-1.svg",
+    "assets/images/avatars/avatar-2.svg",
+    "assets/images/avatars/avatar-3.svg",
+    "assets/images/avatars/avatar-4.svg",
+    "assets/images/avatars/avatar-5.svg",
+    "assets/images/avatars/avatar-6.svg"
   ];
   let currentUser = null;
   let unreadCount = 0;
@@ -247,6 +247,12 @@
     savingAvatar = true;
     if (saveBtn) saveBtn.disabled = true;
     try {
+      /* Compatibilité avec l'API Supabase déployée : les avatars prédéfinis sont
+         stockés sous l'ancien chemin assets/img/... et réaffichés via assets/images/... */
+      const avatarToSend =
+        pendingAvatar.indexOf("assets/images/avatars/") === 0
+          ? pendingAvatar.replace("assets/images/avatars/", "assets/img/avatars/")
+          : pendingAvatar;
       const res = await fetch(NS.apiUrl("/api/auth/profile"), {
         method: "POST",
         credentials: "same-origin",
@@ -254,7 +260,7 @@
         body: JSON.stringify({
           name: currentUser.name || "",
           school: currentUser.school || "",
-          avatar: pendingAvatar
+          avatar: avatarToSend
         })
       });
       const data = await res.json().catch(function () {

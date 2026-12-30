@@ -14,7 +14,7 @@
 
   const DEFAULT_REVIEWS = [
     {
-      avatar: "assets/img/avatars/avatar-1.svg",
+      avatar: "assets/images/avatars/avatar-1.svg",
       rating: 5,
       name: { fr: "Fatima Zahra", en: "Fatima Zahra", ar: "فاطمة الزهراء" },
       role: { fr: "Enseignante primaire", en: "Primary school teacher", ar: "أستاذة التعليم الابتدائي" },
@@ -26,7 +26,7 @@
       }
     },
     {
-      avatar: "assets/img/avatars/avatar-2.svg",
+      avatar: "assets/images/avatars/avatar-2.svg",
       rating: 5,
       name: { fr: "Youssef Benali", en: "Youssef Benali", ar: "يوسف بنعلي" },
       role: { fr: "Professeur de maths", en: "Maths teacher", ar: "أستاذ الرياضيات" },
@@ -38,7 +38,7 @@
       }
     },
     {
-      avatar: "assets/img/avatars/avatar-3.svg",
+      avatar: "assets/images/avatars/avatar-3.svg",
       rating: 5,
       name: { fr: "Khadija El Amrani", en: "Khadija El Amrani", ar: "خديجة العمراني" },
       role: { fr: "Enseignante de français", en: "French teacher", ar: "أستاذة اللغة الفرنسية" },
@@ -50,7 +50,7 @@
       }
     },
     {
-      avatar: "assets/img/avatars/avatar-4.svg",
+      avatar: "assets/images/avatars/avatar-4.svg",
       rating: 5,
       name: { fr: "Mehdi Ait Ali", en: "Mehdi Ait Ali", ar: "مهدي آيت علي" },
       role: { fr: "Professeur de SVT", en: "Biology teacher", ar: "أستاذ علوم الحياة والأرض" },
@@ -62,7 +62,7 @@
       }
     },
     {
-      avatar: "assets/img/avatars/avatar-5.svg",
+      avatar: "assets/images/avatars/avatar-5.svg",
       rating: 4,
       name: { fr: "Salma Berrada", en: "Salma Berrada", ar: "سلمى برادة" },
       role: { fr: "Enseignante primaire", en: "Primary school teacher", ar: "أستاذة التعليم الابتدائي" },
@@ -74,7 +74,7 @@
       }
     },
     {
-      avatar: "assets/img/avatars/avatar-6.svg",
+      avatar: "assets/images/avatars/avatar-6.svg",
       rating: 5,
       name: { fr: "Rachid El Mansouri", en: "Rachid El Mansouri", ar: "رشيد المنصوري" },
       role: { fr: "Professeur de physique", en: "Physics teacher", ar: "أستاذ الفيزياء" },
@@ -129,7 +129,7 @@
     const str = String(name || "Fiches.ma");
     let hash = 0;
     for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 6;
-    return "assets/img/avatars/avatar-" + (hash + 1) + ".svg";
+    return "assets/images/avatars/avatar-" + (hash + 1) + ".svg";
   }
 
   function starsHtml(rating) {
@@ -166,7 +166,7 @@
         name: r.name || t("reviews.anonymous"),
         role: t("reviews.ownRole"),
         city: "",
-        avatar: r.avatar || pickAvatar(r.name),
+        avatar: String(r.avatar || pickAvatar(r.name)).replace("assets/img/", "assets/images/"),
         rating: Number(r.rating) || 5,
         text: r.text,
         own: true
