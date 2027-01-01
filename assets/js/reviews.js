@@ -8,8 +8,7 @@
 
   const NS = window.Joudada;
   const REVIEWS_KEY = "joudada.reviews";
-  const FIRST_KEY = "joudada.review_first_prompted";
-  const PROMPT_AFTER_KEY = "joudada.review_after_2_shown";
+  const LAST_PROMPT_KEY = "joudada.review_last_prompted_count";
   const GENERATED_KEY = "joudada.generated_fiche_ids";
   const STAR_SVG =
     '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>';
@@ -312,11 +311,18 @@
       const raw = JSON.parse(localStorage.getItem(GENERATED_KEY) || "[]");
       const list = Array.isArray(raw) ? raw : [];
       if (id && list.indexOf(id) < 0) list.push(id);
-      localStorage.setItem(GENERATED_KEY, JSON.stringify(list.slice(-50)));
+      localStorage.setItem(GENERATED_KEY, JSON.stringify(list.slice(-100)));
       return list.length;
     } catch (e) {
       return 0;
     }
+  }
+
+  function initHome() {
+    renderHome();
+    const cta = document.getElementById("open-review-btn");
+    if (cta) cta.addEventListener("click", openModal);
+    document.addEventListener("joudada:locale", renderHome);
   }
 
   function initGenerated() {
@@ -324,15 +330,14 @@
     if (!NS.getParam || NS.getParam("created") !== "1") return;
     const id = NS.getParam("id") || "";
     const count = recordGenerated(id);
-    if (count < 2) return;
     if (getOwnReviews().length) return;
-    let alreadyPrompted = false;
+    let lastPrompted = 0;
     try {
-      alreadyPrompted = localStorage.getItem(PROMPT_AFTER_KEY) === "1";
+      lastPrompted = Number(localStorage.getItem(LAST_PROMPT_KEY) || "0") || 0;
     } catch (e) {
-      alreadyPrompted = false;
+      lastPrompted = 0;
     }
-    if (alreadyPrompted) return;
+    if (count < 2 || count - lastPrompted < 2) return;
     let tries = 0;
     const timer = setInterval(function () {
       tries++;
@@ -344,7 +349,7 @@
       if (!blocking && tries >= 2) {
         clearInterval(timer);
         try {
-          localStorage.setItem(PROMPT_AFTER_KEY, "1");
+          localStorage.setItem(LAST_PROMPT_KEY, String(count));
         } catch (e) {}
         openModal();
         return;
@@ -354,6 +359,7 @@
   }
 
   NS.ready(function () {
+    initHome();
     initGenerated();
   });
 })();
