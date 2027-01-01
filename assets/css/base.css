@@ -1,23 +1,23 @@
 /* ============================================================
    base.css — variables, reset, typographie
-   Identité : violet royal (#6A3D9A) + blanc + encre profonde,
+   Identité : violet royal (#3b5bfd) + blanc + encre profonde,
    touches colorées réservées au logo et aux accents discrets.
    ============================================================ */
 
 :root {
   /* Violet royal */
-  --brand-50: #f7f3fc;
-  --brand-100: #efe7fa;
-  --brand-200: #e1d2f4;
-  --brand-300: #c9b1e9;
-  --brand-500: #7b4bb7;
-  --brand-600: #6a3d9a;
-  --brand-700: #583083;
-  --brand-800: #47256b;
-  --brand-900: #341a50;
+  --brand-50: #f3f6ff;
+  --brand-100: #e8eeff;
+  --brand-200: #cfdcff;
+  --brand-300: #a9c0ff;
+  --brand-500: #5b7cff;
+  --brand-600: #3b5bfd;
+  --brand-700: #2c45d9;
+  --brand-800: #2236a8;
+  --brand-900: #1a2a7a;
 
-  --accent: #6a3d9a;
-  --accent-soft: #efe7fa;
+  --accent: #3b5bfd;
+  --accent-soft: #e8eeff;
 
   /* Couleurs du logo (livres 📗📕📘📙) */
   --book-green: #2fb37a;
@@ -26,13 +26,13 @@
   --book-red: #e5484d;
 
   /* Encre & neutres */
-  --ink: #1b1525;
-  --ink-2: #352d42;
-  --muted: #6a6278;
-  --muted-2: #8b8399;
-  --line: #eae4f4;
-  --border: #ddd5ec;
-  --bg: #f5f3fa;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --muted-2: #94a3b8;
+  --line: #e6ebf5;
+  --border: #d7e0f2;
+  --bg: #f6f8fd;
   --surface: #ffffff;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
@@ -41,10 +41,10 @@
   --radius: 16px;
   --radius-lg: 24px;
 
-  --shadow-xs: 0 1px 2px rgba(27, 21, 37, 0.05);
-  --shadow-sm: 0 1px 2px rgba(27, 21, 37, 0.04), 0 10px 26px -14px rgba(52, 26, 80, 0.18);
-  --shadow: 0 2px 4px rgba(27, 21, 37, 0.04), 0 18px 40px -18px rgba(52, 26, 80, 0.24);
-  --shadow-lg: 0 28px 64px -24px rgba(52, 26, 80, 0.32);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(30, 48, 120, 0.18);
+  --shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 18px 40px -18px rgba(30, 48, 120, 0.24);
+  --shadow-lg: 0 28px 64px -24px rgba(30, 48, 120, 0.32);
 
   --font-latin: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-ar: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -133,7 +133,7 @@ code {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(106, 61, 154, 0.42);
+  outline: 3px solid rgba(59, 91, 253, 0.42);
   outline-offset: 2px;
   border-radius: 6px;
 }

@@ -293,7 +293,7 @@
         '<td><div class="cell-main" dir="auto">' + esc(m.title || "Sans titre") + '</div><div class="cell-sub">' + esc(f.id) + "</div></td>" +
         '<td><div class="cell-main">' + esc(f.author || "—") + '</div><div class="cell-sub">' + esc(f.author_email || "") + "</div></td>" +
         "<td>" + esc(NS.i18n.t("levels." + m.level)) + " · " + esc(NS.i18n.t("subjects." + m.subject)) + "</td>" +
-        '<td class="nowrap"><span class="admin-dot" style="--dot:' + esc(f.color || "#6A3D9A") + '"></span>' + esc(DESIGN_LABELS[f.design] || f.design || "Classique") + "</td>" +
+        '<td class="nowrap"><span class="admin-dot" style="--dot:' + esc(f.color || "#3b5bfd") + '"></span>' + esc(DESIGN_LABELS[f.design] || f.design || "Classique") + "</td>" +
         '<td><span class="admin-chip ' + (isPublic ? "admin-chip-public" : "admin-chip-private") + '">' + (isPublic ? "Publique" : "Privée") + "</span></td>" +
         '<td class="nowrap">' + esc(formatDate(f.updated_at || f.created_at)) + "</td>" +
         '<td><div class="admin-actions">' +
@@ -425,8 +425,8 @@
     if (el("edit-title")) el("edit-title").value = m.title || "";
     if (el("edit-unit")) el("edit-unit").value = m.unit || "";
     if (el("edit-design")) el("edit-design").value = fiche.design || "classic";
-    if (el("edit-color")) el("edit-color").value = fiche.color || "#6A3D9A";
-    if (el("edit-color-code")) el("edit-color-code").textContent = (fiche.color || "#6A3D9A").toUpperCase();
+    if (el("edit-color")) el("edit-color").value = fiche.color || "#3b5bfd";
+    if (el("edit-color-code")) el("edit-color-code").textContent = (fiche.color || "#3b5bfd").toUpperCase();
     if (el("edit-visibility")) el("edit-visibility").value = fiche.visibility || "public";
     if (el("edit-lecon")) el("edit-lecon").value = c.lecon || "";
     if (el("edit-notes")) el("edit-notes").value = c.notes || "";
@@ -542,11 +542,11 @@
     if (el("set-maintenance-mode")) el("set-maintenance-mode").checked = s.maintenance_mode === true;
     if (el("set-maintenance-message")) el("set-maintenance-message").value = s.maintenance_message || "";
     if (el("set-design")) el("set-design").value = s.default_design || "classic";
-    if (el("set-color")) el("set-color").value = s.default_color || "#6A3D9A";
-    if (el("set-color-code")) el("set-color-code").textContent = (s.default_color || "#6A3D9A").toUpperCase();
+    if (el("set-color")) el("set-color").value = s.default_color || "#3b5bfd";
+    if (el("set-color-code")) el("set-color-code").textContent = (s.default_color || "#3b5bfd").toUpperCase();
     if (el("set-site-name")) el("set-site-name").value = s.site_name || "Fiches.ma";
-    if (el("set-site-color")) el("set-site-color").value = s.site_color || "#6A3D9A";
-    if (el("set-site-color-code")) el("set-site-color-code").textContent = (s.site_color || "#6A3D9A").toUpperCase();
+    if (el("set-site-color")) el("set-site-color").value = s.site_color || "#3b5bfd";
+    if (el("set-site-color-code")) el("set-site-color-code").textContent = (s.site_color || "#3b5bfd").toUpperCase();
     if (el("set-site-tagline")) el("set-site-tagline").value = s.site_tagline || "";
     if (el("set-announcement")) el("set-announcement").value = s.announcement || "";
     if (el("set-analytics-enabled")) el("set-analytics-enabled").checked = s.analytics_enabled !== false;
@@ -867,9 +867,9 @@
       maintenance_mode: !!(el("set-maintenance-mode") && el("set-maintenance-mode").checked),
       maintenance_message: el("set-maintenance-message") ? el("set-maintenance-message").value.trim() : "",
       default_design: el("set-design") ? el("set-design").value : "classic",
-      default_color: el("set-color") ? el("set-color").value : "#6A3D9A",
+      default_color: el("set-color") ? el("set-color").value : "#3b5bfd",
       site_name: el("set-site-name") ? el("set-site-name").value.trim() : "Fiches.ma",
-      site_color: el("set-site-color") ? el("set-site-color").value : "#6A3D9A",
+      site_color: el("set-site-color") ? el("set-site-color").value : "#3b5bfd",
       site_tagline: el("set-site-tagline") ? el("set-site-tagline").value.trim() : "",
       announcement: el("set-announcement") ? el("set-announcement").value.trim() : "",
       analytics_enabled: !!(el("set-analytics-enabled") && el("set-analytics-enabled").checked),

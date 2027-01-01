@@ -70,7 +70,7 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 .admin-tab:hover { background: var(--brand-50); color: var(--brand-700); }
-.admin-tab.is-active { background: linear-gradient(135deg, #5f348f, #8b5cd6); color: #fff; }
+.admin-tab.is-active { background: linear-gradient(135deg, #2f49f0, #8b5cd6); color: #fff; }
 
 .admin-panel { min-width: 0; }
 .admin-panel-head {
@@ -157,7 +157,7 @@
   height: 9px;
   margin-inline-end: 5px;
   border-radius: 50%;
-  background: var(--dot, #6a3d9a);
+  background: var(--dot, #3b5bfd);
   vertical-align: middle;
 }
 
@@ -193,7 +193,7 @@
   max-width: 26px;
   min-height: 3px;
   border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #8b5cd6, #6a3d9a);
+  background: linear-gradient(180deg, #8b5cd6, #3b5bfd);
 }
 .admin-bar.is-zero { background: #ece6f5; }
 .admin-bar-label { font-size: 0.62rem; color: var(--muted-2); white-space: nowrap; }
@@ -359,7 +359,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  background: linear-gradient(135deg, var(--brand-600), #6d83ff);
   color: #fff;
   font-size: 1rem;
   font-weight: 800;
@@ -373,7 +373,7 @@
   height: 30px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--brand-600), #8a55d0);
+  background: linear-gradient(135deg, var(--brand-600), #6d83ff);
   color: #fff;
   font-size: 0.72rem;
   font-weight: 800;

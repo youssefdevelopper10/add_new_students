@@ -12,7 +12,7 @@
 
   /* ---------- Designs & couleurs de la fiche ---------- */
   const DESIGNS = ["classic", "modern", "minimal", "royal"];
-  const DEFAULT_COLOR = "#6A3D9A";
+  const DEFAULT_COLOR = "#3b5bfd";
 
   function safeColor(value) {
     const s = String(value || "").trim();

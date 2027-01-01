@@ -240,7 +240,7 @@
         ? NS.affiche.resolveStyle(fiche)
         : {
             design: "classic",
-            accent: "#6A3D9A",
+            accent: "#3b5bfd",
             strong: "#4c2c6f",
             soft: "#F3EEFA",
             softer: "#FAF8FD",

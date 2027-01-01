@@ -440,13 +440,13 @@
     return "";
   };
 
-  /* ---------- Barre supérieure + sidebar de navigation (façon docs) ---------- */
+  /* ---------- En-tête horizontal public (sans sidebar) ---------- */
   function renderHeader() {
     const host = document.getElementById("site-header");
     if (!host) return;
 
     const page = document.body.getAttribute("data-page") || "";
-    /* Sidebar : Accueil, Générateur, Bibliothèque, Fiches générées. */
+    /* Navigation horizontale : Accueil, Générateur, Bibliothèque, Mes fiches, Actualités. */
     const links = [
       { href: "index.html", key: "nav.home", id: "home", icon: NS.icons.home },
       { href: "generator.html", key: "nav.generator", id: "generator", icon: NS.icons.sparkles },
@@ -589,6 +589,28 @@
       "</div>" +
       "</div>";
 
+    const headerLangLabels = { ar: "AR", fr: "FR", en: "EN" };
+    const headerLangHtml =
+      '<div class="header-lang" role="group" aria-label="' + escapeHtml(i18n.t("lang.menuLabel")) + '">' +
+      localeList
+        .map(function (l) {
+          return (
+            '<button class="header-lang-btn' + (currentLocale === l ? " is-active" : "") + '" type="button" ' +
+            'data-header-lang="' + l + '" lang="' + l + '" title="' + escapeHtml(langNames[l] || l) + '">' +
+            (headerLangLabels[l] || l.toUpperCase()) + "</button>"
+          );
+        })
+        .join("") +
+      "</div>";
+
+    const primaryCta =
+      '<a class="btn btn-primary btn-sm topbar-cta" href="generator.html">' + NS.icons.plus +
+      '<span class="topbar-cta-label" data-i18n="landing.header.cta"></span></a>';
+    const guestActions =
+      '<a class="btn btn-secondary btn-sm topbar-login" href="auth.html"><span data-i18n="nav.login"></span></a>' +
+      primaryCta;
+    const memberActions = notifHtml + accountHtml + primaryCta;
+
     host.innerHTML =
       '<div class="topbar">' +
       '<button class="menu-toggle" id="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">' +
@@ -597,42 +619,41 @@
       "</button>" +
       '<a class="brand" href="index.html" aria-label="Fiches.ma">' +
       '<span class="brand-mark">' + NS.icons.books + "</span>" +
+      '<span class="brand-stack">' +
       '<span class="brand-text">Fiches<span>.ma</span></span>' +
+      '<span class="brand-sub" data-i18n="brand.parent"></span>' +
+      "</span>" +
       "</a>" +
-      '<div class="topbar-actions">' +
-      notifHtml +
-      accountHtml +
-      "</div>" +
-      "</div>" +
-      '<aside class="docs-side" id="docs-side">' +
-      '<div class="docs-side-title" data-i18n="docs.explore"></div>' +
       '<nav class="main-nav" id="main-nav" aria-label="Navigation">' + navHtml + "</nav>" +
-      '<div class="docs-side-note"><strong>Ousstadi.com</strong><span data-i18n="brand.tagline"></span></div>' +
-      "</aside>" +
+      '<div class="topbar-actions">' +
+      headerLangHtml +
+      (user ? memberActions : guestActions) +
+      "</div>" +
+      "</div>" +
       '<div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>';
 
     i18n.apply(host);
 
-    /* Menu mobile (bouton hamburger + tiroir contenant tous les liens). */
+    /* Menu mobile (bouton hamburger + panneau déroulant sous l'en-tête). */
     const menuBtn = host.querySelector("#mobile-menu-btn");
-    const side = host.querySelector("#docs-side");
+    const navPanel = host.querySelector("#main-nav");
     const backdrop = host.querySelector("#mobile-nav-backdrop");
     const closeMenu = function () {
-      if (side) side.classList.remove("is-open");
+      if (navPanel) navPanel.classList.remove("is-open");
       if (backdrop) backdrop.classList.remove("is-open");
       if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
       document.body.classList.remove("nav-open");
     };
-    if (menuBtn && side) {
+    if (menuBtn && navPanel) {
       menuBtn.addEventListener("click", function () {
-        const open = !side.classList.contains("is-open");
-        side.classList.toggle("is-open", open);
+        const open = !navPanel.classList.contains("is-open");
+        navPanel.classList.toggle("is-open", open);
         if (backdrop) backdrop.classList.toggle("is-open", open);
         menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
         document.body.classList.toggle("nav-open", open);
       });
       if (backdrop) backdrop.addEventListener("click", closeMenu);
-      Array.prototype.forEach.call(side.querySelectorAll("a"), function (link) {
+      Array.prototype.forEach.call(navPanel.querySelectorAll("a"), function (link) {
         link.addEventListener("click", closeMenu);
       });
       document.addEventListener("keydown", function (event) {
@@ -715,6 +736,12 @@
         i18n.set(btn.getAttribute("data-account-lang"));
       });
     });
+    Array.prototype.forEach.call(host.querySelectorAll("[data-header-lang]"), function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        i18n.set(btn.getAttribute("data-header-lang"));
+      });
+    });
     if (NS._headerClickHandler) document.removeEventListener("click", NS._headerClickHandler);
     NS._headerClickHandler = function (event) {
       headerMenus.forEach(function (m) {
@@ -736,6 +763,7 @@
     if (NS._headerResizeHandler) window.removeEventListener("resize", NS._headerResizeHandler);
     NS._headerResizeHandler = function () {
       closeAllHeaderPanels();
+      closeMenu();
     };
     window.addEventListener("resize", NS._headerResizeHandler);
 
@@ -896,42 +924,48 @@
       })
       .map(function (item) {
         return (
-          '<span class="footer-dot" aria-hidden="true">·</span>' +
           '<a href="#" data-footer-lang="' + item.code + '" lang="' + item.code + '" title="' + item.name + '">' +
           item.label + "</a>"
         );
       })
+      .join('<span class="footer-dot" aria-hidden="true">·</span>');
+    const year = new Date().getFullYear();
+    const footerLinks = [
+      ["contact.html", "footer.contact"],
+      ["tarifs.html", "footer.pricing"],
+      ["faq.html", "footer.faq"],
+      ["a-propos.html", "footer.about"],
+      ["cgu.html", "footer.terms"],
+      ["cgv.html", "footer.sales"],
+      ["remboursement.html", "footer.refund"],
+      ["mentions-legales.html", "footer.legal"],
+      ["confidentialite.html", "footer.privacy"]
+    ]
+      .map(function (item) {
+        return '<a href="' + item[0] + '" data-i18n="' + item[1] + '"></a>';
+      })
       .join("");
     host.innerHTML =
-      '<div class="container footer-inner">' +
+      '<div class="container footer-main">' +
+      '<div class="footer-brand">' +
+      '<a class="brand" href="index.html" aria-label="Fiches.ma">' +
+      '<span class="brand-mark">' + NS.icons.books + "</span>" +
+      '<span class="brand-stack">' +
+      '<span class="brand-text">Fiches<span>.ma</span></span>' +
+      '<span class="brand-sub" data-i18n="brand.tagline"></span>' +
+      "</span>" +
+      "</a>" +
       '<p class="footer-ai" data-i18n="footer.aiNotice"></p>' +
-      '<nav class="footer-links" aria-label="Footer">' +
-      '<a href="contact.html" data-i18n="footer.contact"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="tarifs.html" data-i18n="footer.pricing"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="faq.html" data-i18n="footer.faq"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="a-propos.html" data-i18n="footer.about"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="cgu.html" data-i18n="footer.terms"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="cgv.html" data-i18n="footer.sales"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="remboursement.html" data-i18n="footer.refund"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="mentions-legales.html" data-i18n="footer.legal"></a>' +
-      '<span class="footer-dot" aria-hidden="true">·</span>' +
-      '<a href="confidentialite.html" data-i18n="footer.privacy"></a>' +
-      langLinks +
-      "</nav>" +
+      "</div>" +
+      '<nav class="footer-links" aria-label="Footer">' + footerLinks + "</nav>" +
       "</div>" +
       '<div class="footer-bottom-bar">' +
-      '<div class="container footer-brand-row">' +
-      '<a class="footer-brand-mini" href="index.html" aria-label="Fiches.ma">' +
-      '<span class="brand-mark">' + NS.icons.books + "</span>" +
-      '<span class="brand-text">Fiches<span>.ma</span></span>' +
-      "</a>" +
+      '<div class="container footer-bottom-row">' +
+      "<span>© " + year + ' Fiches.ma — <span data-i18n="footer.rights"></span></span>' +
+      '<span class="footer-langs">' +
+      '<span class="footer-made" data-i18n="footer.madeIn"></span>' +
+      (langLinks ? '<span class="footer-dot" aria-hidden="true">·</span>' + langLinks : "") +
+      "</span>" +
       "</div>" +
       "</div>";
     i18n.apply(host);
@@ -969,7 +1003,7 @@
   }
 
   function themeMix(hex, target, ratio) {
-    const h = String(hex || "#6A3D9A").replace("#", "");
+    const h = String(hex || "#3b5bfd").replace("#", "");
     const rgb = [
       parseInt(h.slice(0, 2), 16) || 106,
       parseInt(h.slice(2, 4), 16) || 61,
@@ -1026,7 +1060,7 @@
         el.textContent = settings.site_tagline;
       });
     }
-    applyThemeColor(settings.site_color || "#6A3D9A");
+    applyThemeColor(settings.site_color || "#3b5bfd");
   }
 
   function showGateScreen(id, variant, title, message, footHtml) {
@@ -1555,7 +1589,7 @@
     /* PWA : service worker enregistré après le chargement pour ne pas ralentir la page. */
     if ("serviceWorker" in navigator && /^https?:$/i.test(window.location.protocol || "")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=65", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=66", { updateViaCache: "none" }).catch(function () {});
       });
     }
 

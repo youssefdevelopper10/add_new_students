@@ -50,16 +50,16 @@
   const PALETTE =
     Array.isArray(NS.config.designColors) && NS.config.designColors.length
       ? NS.config.designColors
-      : ["#6A3D9A"];
+      : ["#3b5bfd"];
 
   function normalizeColor(value) {
     const s = String(value || "").trim();
-    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : "#6A3D9A";
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : "#3b5bfd";
   }
 
   let selectedDesign =
     DESIGNS.indexOf(NS.config.defaultDesign) >= 0 ? NS.config.defaultDesign : "classic";
-  let selectedColor = normalizeColor(NS.config.defaultColor || "#6A3D9A");
+  let selectedColor = normalizeColor(NS.config.defaultColor || "#3b5bfd");
   let styleTouched = false;
 
   const MESSAGES = {
@@ -410,7 +410,7 @@
     if (el("gen-notes")) el("gen-notes").value = content.notes || "";
 
     setDesign(DESIGNS.indexOf(fiche.design) >= 0 ? fiche.design : "classic");
-    setColor(fiche.color || NS.config.defaultColor || "#6A3D9A");
+    setColor(fiche.color || NS.config.defaultColor || "#3b5bfd");
     syncCustomSelect(el("gen-level"));
     syncCustomSelect(el("gen-subject"));
     syncCustomSelect(el("gen-language"));

@@ -32,7 +32,7 @@
           visibility: fiche.visibility || "private",
           provider: fiche.provider || "",
           design: fiche.design || "classic",
-          color: fiche.color || "#6A3D9A",
+          color: fiche.color || "#3b5bfd",
           school: fiche.school || "",
           usage: fiche.usage || null,
           content: fiche.content,

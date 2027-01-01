@@ -93,8 +93,8 @@
     el("ed-objectifs").value = Array.isArray(fiche.content.objectifs) ? fiche.content.objectifs.join("\n") : "";
     el("ed-notes").value = fiche.content.notes || "";
     el("ed-design").value = fiche.design || "classic";
-    el("ed-color").value = fiche.color || "#6A3D9A";
-    el("ed-color-code").textContent = (fiche.color || "#6A3D9A").toUpperCase();
+    el("ed-color").value = fiche.color || "#3b5bfd";
+    el("ed-color-code").textContent = (fiche.color || "#3b5bfd").toUpperCase();
     el("ed-visibility").value = fiche.visibility === "private" ? "private" : "public";
     const phases = Array.isArray(fiche.content.phases) ? fiche.content.phases : [];
     el("ed-phases").innerHTML = (phases.length ? phases : [{}]).map(phaseCard).join("");
@@ -158,7 +158,7 @@
         id: fiche.id,
         content: content,
         design: el("ed-design").value || "classic",
-        color: el("ed-color").value || "#6A3D9A",
+        color: el("ed-color").value || "#3b5bfd",
         visibility: visibility,
         status: visibility === "public" ? "published" : "draft"
       });

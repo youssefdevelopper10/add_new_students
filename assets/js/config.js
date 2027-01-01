@@ -25,7 +25,7 @@ window.JOUDADA_CONFIG = {
   /* Designs et couleurs disponibles pour la fiche générée */
   designs: ["classic", "modern", "minimal", "royal"],
   designColors: [
-    "#6A3D9A",
+    "#3B5BFD",
     "#2563EB",
     "#0F766E",
     "#C2414B",
@@ -35,7 +35,7 @@ window.JOUDADA_CONFIG = {
     "#334155"
   ],
   defaultDesign: "classic",
-  defaultColor: "#6A3D9A",
+  defaultColor: "#3B5BFD",
 
   /* En mode automatique, chaque matière linguistique donne sa propre langue.
      Les autres matières suivent l'interface / le script saisi (arabe ou français). */
