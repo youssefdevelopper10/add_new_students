@@ -9,6 +9,8 @@
   const NS = window.Joudada;
   const REVIEWS_KEY = "joudada.reviews";
   const FIRST_KEY = "joudada.review_first_prompted";
+  const PROMPT_AFTER_KEY = "joudada.review_after_2_shown";
+  const GENERATED_KEY = "joudada.generated_fiche_ids";
   const STAR_SVG =
     '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>';
 
@@ -305,19 +307,32 @@
     });
   }
 
-  function initHome() {
-    renderHome();
-    const cta = document.getElementById("open-review-btn");
-    if (cta) cta.addEventListener("click", openModal);
-    document.addEventListener("joudada:locale", renderHome);
+  function recordGenerated(id) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GENERATED_KEY) || "[]");
+      const list = Array.isArray(raw) ? raw : [];
+      if (id && list.indexOf(id) < 0) list.push(id);
+      localStorage.setItem(GENERATED_KEY, JSON.stringify(list.slice(-50)));
+      return list.length;
+    } catch (e) {
+      return 0;
+    }
+  }
 
+  function initGenerated() {
+    if (document.body.getAttribute("data-page") !== "joudada") return;
+    if (!NS.getParam || NS.getParam("created") !== "1") return;
+    const id = NS.getParam("id") || "";
+    const count = recordGenerated(id);
+    if (count < 2) return;
+    if (getOwnReviews().length) return;
     let alreadyPrompted = false;
     try {
-      alreadyPrompted = localStorage.getItem(FIRST_KEY) === "1";
+      alreadyPrompted = localStorage.getItem(PROMPT_AFTER_KEY) === "1";
     } catch (e) {
       alreadyPrompted = false;
     }
-    if (alreadyPrompted || getOwnReviews().length) return;
+    if (alreadyPrompted) return;
     let tries = 0;
     const timer = setInterval(function () {
       tries++;
@@ -326,10 +341,10 @@
         return;
       }
       const blocking = document.querySelector(".auth-gate, .joudada-modal, #maintenance-screen, .gate-screen, .modal-open");
-      if (!blocking && tries >= 3) {
+      if (!blocking && tries >= 2) {
         clearInterval(timer);
         try {
-          localStorage.setItem(FIRST_KEY, "1");
+          localStorage.setItem(PROMPT_AFTER_KEY, "1");
         } catch (e) {}
         openModal();
         return;
@@ -338,16 +353,7 @@
     }, 600);
   }
 
-  function initGenerated() {
-    if (document.body.getAttribute("data-page") !== "joudada") return;
-    if (NS.getParam && NS.getParam("created") !== "1") return;
-    setTimeout(function () {
-      openModal();
-    }, 1300);
-  }
-
   NS.ready(function () {
-    initHome();
     initGenerated();
   });
 })();
